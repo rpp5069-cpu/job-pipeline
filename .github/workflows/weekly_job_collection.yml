@@ -87,4 +87,7 @@ jobs:
               print('::error::Collection incomplete. Empty source/domains:', s.get('empty_source_domains'),
                     '| Jooble:', s.get('Jooble_requests'))
               sys.exit(1)
+          if s.get('depth_limited'):
+              print('::warning::Jooble daily quota reached after every keyword was covered; later pages skipped.',
+                    'Pages fetched:', s.get('Jooble_pages_fetched'), '| stopped at:', s.get('Jooble_requests', {}).get('stopped_at'))
           PY
