@@ -1,0 +1,916 @@
+{
+ "labels": "onet_clean",
+ "n_null": 1000,
+ "tau": 0.3,
+ "taus": [
+  0.25,
+  0.3,
+  0.4
+ ],
+ "seed": 2027,
+ "strata": [
+  {
+   "stratum": "USAJobs",
+   "labels": "onet_clean",
+   "postings": 11019,
+   "mapped": 7079,
+   "match_rate": 0.6424357927216626,
+   "skills_per_posting": 1.9126995338324622,
+   "domains": {
+    "AI": 499,
+    "CS": 3907,
+    "MBA": 5349,
+    "DATA_ANALYTICS": 1264
+   },
+   "undirected": {
+    "edges": 236,
+    "density": 0.39663865546218485,
+    "components": 1,
+    "apl_lcc": 1.6722689075630253,
+    "lcc_nodes": 35,
+    "Q": 0.26703337942115196,
+    "rho_bc_conventions": -0.3321141743857878,
+    "rho_p": 0.051273478676584806,
+    "top10_bc": [
+     {
+      "skill": "Programming",
+      "bc": 0.389,
+      "bc_inv": 0.0,
+      "burt": 0.268,
+      "freq": 897,
+      "share": 0.127
+     },
+     {
+      "skill": "Time Management",
+      "bc": 0.232,
+      "bc_inv": 0.0,
+      "burt": 0.278,
+      "freq": 1148,
+      "share": 0.162
+     },
+     {
+      "skill": "Judgment and Decision Making",
+      "bc": 0.212,
+      "bc_inv": 0.055,
+      "burt": 0.203,
+      "freq": 209,
+      "share": 0.03
+     },
+     {
+      "skill": "Management of Personnel Resources",
+      "bc": 0.205,
+      "bc_inv": 0.0,
+      "burt": 0.485,
+      "freq": 251,
+      "share": 0.035
+     },
+     {
+      "skill": "Technology Design",
+      "bc": 0.162,
+      "bc_inv": 0.041,
+      "burt": 0.264,
+      "freq": 271,
+      "share": 0.038
+     },
+     {
+      "skill": "Reading Comprehension",
+      "bc": 0.157,
+      "bc_inv": 0.0,
+      "burt": 0.271,
+      "freq": 532,
+      "share": 0.075
+     },
+     {
+      "skill": "Operation and Control",
+      "bc": 0.141,
+      "bc_inv": 0.004,
+      "burt": 0.193,
+      "freq": 145,
+      "share": 0.02
+     },
+     {
+      "skill": "Negotiation",
+      "bc": 0.118,
+      "bc_inv": 0.0,
+      "burt": 0.338,
+      "freq": 370,
+      "share": 0.052
+     },
+     {
+      "skill": "Monitoring",
+      "bc": 0.111,
+      "bc_inv": 0.187,
+      "burt": 0.173,
+      "freq": 368,
+      "share": 0.052
+     },
+     {
+      "skill": "Quality Control Analysis",
+      "bc": 0.103,
+      "bc_inv": 0.002,
+      "burt": 0.195,
+      "freq": 223,
+      "share": 0.032
+     }
+    ]
+   },
+   "directed": {
+    "0.25": {
+     "edges": 45,
+     "density": 0.037815126050420166,
+     "reciprocity": 0.17777777777777778,
+     "weak_components": 8,
+     "skills_dbc_nonzero": 6,
+     "top_dbc": [
+      [
+       "Troubleshooting",
+       0.005
+      ],
+      [
+       "Complex Problem Solving",
+       0.004
+      ],
+      [
+       "Technology Design",
+       0.002
+      ],
+      [
+       "Judgment and Decision Making",
+       0.001
+      ],
+      [
+       "Monitoring",
+       0.001
+      ],
+      [
+       "Service Orientation",
+       0.001
+      ]
+     ]
+    },
+    "0.3": {
+     "edges": 38,
+     "density": 0.031932773109243695,
+     "reciprocity": 0.15789473684210525,
+     "weak_components": 11,
+     "skills_dbc_nonzero": 6,
+     "top_dbc": [
+      [
+       "Complex Problem Solving",
+       0.002
+      ],
+      [
+       "Troubleshooting",
+       0.002
+      ],
+      [
+       "Judgment and Decision Making",
+       0.001
+      ],
+      [
+       "Monitoring",
+       0.001
+      ],
+      [
+       "Service Orientation",
+       0.001
+      ],
+      [
+       "Writing",
+       0.001
+      ]
+     ]
+    },
+    "0.4": {
+     "edges": 18,
+     "density": 0.015126050420168067,
+     "reciprocity": 0.2222222222222222,
+     "weak_components": 21,
+     "skills_dbc_nonzero": 2,
+     "top_dbc": [
+      [
+       "Complex Problem Solving",
+       0.002
+      ],
+      [
+       "Judgment and Decision Making",
+       0.001
+      ]
+     ]
+    }
+   },
+   "occ_families": 16,
+   "top10_sci": [
+    {
+     "skill": "Operations Monitoring",
+     "sci": 2.67,
+     "ubiquity": 2,
+     "dbc": 0.0,
+     "out_in": "0/4"
+    },
+    {
+     "skill": "Management of Financial Resources",
+     "sci": 1.71,
+     "ubiquity": 2,
+     "dbc": 0.0,
+     "out_in": "3/0"
+    },
+    {
+     "skill": "Troubleshooting",
+     "sci": 1.54,
+     "ubiquity": 3,
+     "dbc": 0.002,
+     "out_in": "1/3"
+    },
+    {
+     "skill": "Repairing",
+     "sci": 1.26,
+     "ubiquity": 3,
+     "dbc": 0.0,
+     "out_in": "0/0"
+    },
+    {
+     "skill": "Active Learning",
+     "sci": 0.9,
+     "ubiquity": 4,
+     "dbc": 0.0,
+     "out_in": "1/1"
+    },
+    {
+     "skill": "Systems Analysis",
+     "sci": 0.77,
+     "ubiquity": 4,
+     "dbc": 0.0,
+     "out_in": "0/2"
+    },
+    {
+     "skill": "Negotiation",
+     "sci": 0.76,
+     "ubiquity": 4,
+     "dbc": 0.0,
+     "out_in": "1/1"
+    },
+    {
+     "skill": "Management of Material Resources",
+     "sci": 0.71,
+     "ubiquity": 4,
+     "dbc": 0.0,
+     "out_in": "1/1"
+    },
+    {
+     "skill": "Technology Design",
+     "sci": 0.52,
+     "ubiquity": 5,
+     "dbc": 0.0,
+     "out_in": "1/2"
+    },
+    {
+     "skill": "Speaking",
+     "sci": 0.46,
+     "ubiquity": 4,
+     "dbc": 0.0,
+     "out_in": "0/2"
+    }
+   ],
+   "hybrid_top10": [
+    {
+     "skill": "Troubleshooting",
+     "dbc": 0.002,
+     "sci": 1.54,
+     "H": 0.0027,
+     "Ht_0.25": 0.823,
+     "Ht_0.5": 0.878,
+     "Ht_0.75": 0.937,
+     "out_deg": 1,
+     "in_deg": 3
+    },
+    {
+     "skill": "Complex Problem Solving",
+     "dbc": 0.002,
+     "sci": 0.26,
+     "H": 0.0005,
+     "Ht_0.25": 0.606,
+     "Ht_0.5": 0.716,
+     "Ht_0.75": 0.846,
+     "out_deg": 3,
+     "in_deg": 1
+    },
+    {
+     "skill": "Judgment and Decision Making",
+     "dbc": 0.001,
+     "sci": 0.37,
+     "H": 0.0003,
+     "Ht_0.25": 0.525,
+     "Ht_0.5": 0.517,
+     "Ht_0.75": 0.508,
+     "out_deg": 1,
+     "in_deg": 1
+    },
+    {
+     "skill": "Service Orientation",
+     "dbc": 0.001,
+     "sci": 0.28,
+     "H": 0.0002,
+     "Ht_0.25": 0.511,
+     "Ht_0.5": 0.507,
+     "Ht_0.75": 0.504,
+     "out_deg": 2,
+     "in_deg": 1
+    },
+    {
+     "skill": "Writing",
+     "dbc": 0.001,
+     "sci": 0.0,
+     "H": 0.0,
+     "Ht_0.25": 0.469,
+     "Ht_0.5": 0.479,
+     "Ht_0.75": 0.489,
+     "out_deg": 1,
+     "in_deg": 2
+    },
+    {
+     "skill": "Monitoring",
+     "dbc": 0.001,
+     "sci": -0.39,
+     "H": 0.0,
+     "Ht_0.25": 0.407,
+     "Ht_0.5": 0.436,
+     "Ht_0.75": 0.467,
+     "out_deg": 1,
+     "in_deg": 2
+    }
+   ],
+   "focus": {
+    "Complex Problem Solving": {
+     "dbc": 0.002,
+     "sci": 0.26,
+     "rank_Ht50": 2,
+     "freq": 251
+    },
+    "Instructing": {
+     "dbc": 0.0,
+     "sci": -0.58,
+     "rank_Ht50": null,
+     "freq": 241
+    },
+    "Programming": {
+     "dbc": 0.0,
+     "sci": -2.27,
+     "rank_Ht50": null,
+     "freq": 897
+    }
+   },
+   "seconds": 56
+  },
+  {
+   "stratum": "Jooble",
+   "labels": "onet_clean",
+   "postings": 55092,
+   "mapped": 39754,
+   "match_rate": 0.7215929717563349,
+   "skills_per_posting": 1.8510590129295166,
+   "domains": {
+    "AI": 15970,
+    "MBA": 13122,
+    "DATA_ANALYTICS": 10493,
+    "CS": 15507
+   },
+   "undirected": {
+    "edges": 168,
+    "density": 0.2823529411764706,
+    "components": 1,
+    "apl_lcc": 1.8974789915966386,
+    "lcc_nodes": 35,
+    "Q": 0.39264223456565595,
+    "rho_bc_conventions": -0.011938858506936953,
+    "rho_p": 0.9457311673769296,
+    "top10_bc": [
+     {
+      "skill": "Systems Evaluation",
+      "bc": 0.23,
+      "bc_inv": 0.05,
+      "burt": 0.285,
+      "freq": 444,
+      "share": 0.011
+     },
+     {
+      "skill": "Quality Control Analysis",
+      "bc": 0.214,
+      "bc_inv": 0.007,
+      "burt": 0.284,
+      "freq": 1490,
+      "share": 0.037
+     },
+     {
+      "skill": "Coordination",
+      "bc": 0.198,
+      "bc_inv": 0.0,
+      "burt": 0.367,
+      "freq": 2976,
+      "share": 0.075
+     },
+     {
+      "skill": "Speaking",
+      "bc": 0.194,
+      "bc_inv": 0.053,
+      "burt": 0.246,
+      "freq": 223,
+      "share": 0.006
+     },
+     {
+      "skill": "Programming",
+      "bc": 0.166,
+      "bc_inv": 0.0,
+      "burt": 0.598,
+      "freq": 7953,
+      "share": 0.2
+     },
+     {
+      "skill": "Management of Material Resources",
+      "bc": 0.157,
+      "bc_inv": 0.105,
+      "burt": 0.224,
+      "freq": 496,
+      "share": 0.012
+     },
+     {
+      "skill": "Operations Analysis",
+      "bc": 0.15,
+      "bc_inv": 0.128,
+      "burt": 0.234,
+      "freq": 556,
+      "share": 0.014
+     },
+     {
+      "skill": "Management of Financial Resources",
+      "bc": 0.137,
+      "bc_inv": 0.007,
+      "burt": 0.224,
+      "freq": 1653,
+      "share": 0.042
+     },
+     {
+      "skill": "Installation",
+      "bc": 0.128,
+      "bc_inv": 0.0,
+      "burt": 0.388,
+      "freq": 5311,
+      "share": 0.134
+     },
+     {
+      "skill": "Monitoring",
+      "bc": 0.118,
+      "bc_inv": 0.018,
+      "burt": 0.249,
+      "freq": 3402,
+      "share": 0.086
+     }
+    ]
+   },
+   "directed": {
+    "0.25": {
+     "edges": 13,
+     "density": 0.010924369747899159,
+     "reciprocity": 0.3076923076923077,
+     "weak_components": 24,
+     "skills_dbc_nonzero": 2,
+     "top_dbc": [
+      [
+       "Operation and Control",
+       0.002
+      ],
+      [
+       "Monitoring",
+       0.001
+      ]
+     ]
+    },
+    "0.3": {
+     "edges": 10,
+     "density": 0.008403361344537815,
+     "reciprocity": 0.2,
+     "weak_components": 26,
+     "skills_dbc_nonzero": 1,
+     "top_dbc": [
+      [
+       "Monitoring",
+       0.001
+      ]
+     ]
+    },
+    "0.4": {
+     "edges": 5,
+     "density": 0.004201680672268907,
+     "reciprocity": 0.4,
+     "weak_components": 31,
+     "skills_dbc_nonzero": 0,
+     "top_dbc": []
+    }
+   },
+   "occ_families": 22,
+   "top10_sci": [
+    {
+     "skill": "Systems Analysis",
+     "sci": 2.71,
+     "ubiquity": 2,
+     "dbc": 0.0,
+     "out_in": "0/1"
+    },
+    {
+     "skill": "Operation and Control",
+     "sci": 2.56,
+     "ubiquity": 2,
+     "dbc": 0.0,
+     "out_in": "2/0"
+    },
+    {
+     "skill": "Complex Problem Solving",
+     "sci": 1.51,
+     "ubiquity": 5,
+     "dbc": 0.0,
+     "out_in": "1/1"
+    },
+    {
+     "skill": "Mathematics",
+     "sci": 1.22,
+     "ubiquity": 4,
+     "dbc": 0.0,
+     "out_in": "0/0"
+    },
+    {
+     "skill": "Programming",
+     "sci": 0.89,
+     "ubiquity": 5,
+     "dbc": 0.0,
+     "out_in": "1/0"
+    },
+    {
+     "skill": "Learning Strategies",
+     "sci": 0.74,
+     "ubiquity": 6,
+     "dbc": 0.0,
+     "out_in": "0/1"
+    },
+    {
+     "skill": "Repairing",
+     "sci": 0.7,
+     "ubiquity": 7,
+     "dbc": 0.0,
+     "out_in": "0/0"
+    },
+    {
+     "skill": "Installation",
+     "sci": 0.64,
+     "ubiquity": 5,
+     "dbc": 0.0,
+     "out_in": "0/1"
+    },
+    {
+     "skill": "Equipment Selection",
+     "sci": 0.49,
+     "ubiquity": 6,
+     "dbc": 0.0,
+     "out_in": "0/0"
+    },
+    {
+     "skill": "Monitoring",
+     "sci": 0.49,
+     "ubiquity": 6,
+     "dbc": 0.001,
+     "out_in": "1/1"
+    }
+   ],
+   "hybrid_top10": [
+    {
+     "skill": "Monitoring",
+     "dbc": 0.001,
+     "sci": 0.49,
+     "H": 0.0004,
+     "Ht_0.25": 0.574,
+     "Ht_0.5": 0.69,
+     "Ht_0.75": 0.831,
+     "out_deg": 1,
+     "in_deg": 1
+    }
+   ],
+   "focus": {
+    "Complex Problem Solving": {
+     "dbc": 0.0,
+     "sci": 1.51,
+     "rank_Ht50": null,
+     "freq": 1090
+    },
+    "Instructing": {
+     "dbc": 0.0,
+     "sci": -1.42,
+     "rank_Ht50": null,
+     "freq": 1137
+    },
+    "Programming": {
+     "dbc": 0.0,
+     "sci": 0.89,
+     "rank_Ht50": null,
+     "freq": 7953
+    }
+   },
+   "seconds": 478
+  },
+  {
+   "stratum": "All",
+   "labels": "onet_clean",
+   "postings": 66111,
+   "mapped": 46833,
+   "match_rate": 0.7083995099151427,
+   "skills_per_posting": 1.8603762304358038,
+   "domains": {
+    "AI": 16469,
+    "MBA": 18471,
+    "DATA_ANALYTICS": 11757,
+    "CS": 19414
+   },
+   "undirected": {
+    "edges": 175,
+    "density": 0.29411764705882354,
+    "components": 1,
+    "apl_lcc": 1.8605042016806723,
+    "lcc_nodes": 35,
+    "Q": 0.37614385650711135,
+    "rho_bc_conventions": 0.18413199254468504,
+    "rho_p": 0.28966143234767505,
+    "top10_bc": [
+     {
+      "skill": "Monitoring",
+      "bc": 0.248,
+      "bc_inv": 0.018,
+      "burt": 0.221,
+      "freq": 3770,
+      "share": 0.08
+     },
+     {
+      "skill": "Technology Design",
+      "bc": 0.239,
+      "bc_inv": 0.089,
+      "burt": 0.437,
+      "freq": 2674,
+      "share": 0.057
+     },
+     {
+      "skill": "Repairing",
+      "bc": 0.201,
+      "bc_inv": 0.182,
+      "burt": 0.272,
+      "freq": 435,
+      "share": 0.009
+     },
+     {
+      "skill": "Coordination",
+      "bc": 0.187,
+      "bc_inv": 0.03,
+      "burt": 0.38,
+      "freq": 3217,
+      "share": 0.069
+     },
+     {
+      "skill": "Installation",
+      "bc": 0.184,
+      "bc_inv": 0.0,
+      "burt": 0.368,
+      "freq": 5729,
+      "share": 0.122
+     },
+     {
+      "skill": "Reading Comprehension",
+      "bc": 0.18,
+      "bc_inv": 0.096,
+      "burt": 0.224,
+      "freq": 1120,
+      "share": 0.024
+     },
+     {
+      "skill": "Equipment Selection",
+      "bc": 0.166,
+      "bc_inv": 0.0,
+      "burt": 0.46,
+      "freq": 4687,
+      "share": 0.1
+     },
+     {
+      "skill": "Social Perceptiveness",
+      "bc": 0.16,
+      "bc_inv": 0.316,
+      "burt": 0.232,
+      "freq": 95,
+      "share": 0.002
+     },
+     {
+      "skill": "Troubleshooting",
+      "bc": 0.105,
+      "bc_inv": 0.173,
+      "burt": 0.293,
+      "freq": 764,
+      "share": 0.016
+     },
+     {
+      "skill": "Quality Control Analysis",
+      "bc": 0.086,
+      "bc_inv": 0.0,
+      "burt": 0.254,
+      "freq": 1713,
+      "share": 0.037
+     }
+    ]
+   },
+   "directed": {
+    "0.25": {
+     "edges": 20,
+     "density": 0.01680672268907563,
+     "reciprocity": 0.2,
+     "weak_components": 17,
+     "skills_dbc_nonzero": 3,
+     "top_dbc": [
+      [
+       "Operation and Control",
+       0.002
+      ],
+      [
+       "Complex Problem Solving",
+       0.001
+      ],
+      [
+       "Monitoring",
+       0.001
+      ]
+     ]
+    },
+    "0.3": {
+     "edges": 13,
+     "density": 0.010924369747899159,
+     "reciprocity": 0.15384615384615385,
+     "weak_components": 23,
+     "skills_dbc_nonzero": 1,
+     "top_dbc": [
+      [
+       "Complex Problem Solving",
+       0.001
+      ]
+     ]
+    },
+    "0.4": {
+     "edges": 5,
+     "density": 0.004201680672268907,
+     "reciprocity": 0.4,
+     "weak_components": 31,
+     "skills_dbc_nonzero": 0,
+     "top_dbc": []
+    }
+   },
+   "occ_families": 23,
+   "top10_sci": [
+    {
+     "skill": "Repairing",
+     "sci": 2.5,
+     "ubiquity": 4,
+     "dbc": 0.0,
+     "out_in": "0/0"
+    },
+    {
+     "skill": "Systems Analysis",
+     "sci": 2.49,
+     "ubiquity": 2,
+     "dbc": 0.0,
+     "out_in": "0/1"
+    },
+    {
+     "skill": "Operation and Control",
+     "sci": 1.89,
+     "ubiquity": 3,
+     "dbc": 0.0,
+     "out_in": "2/0"
+    },
+    {
+     "skill": "Complex Problem Solving",
+     "sci": 1.78,
+     "ubiquity": 5,
+     "dbc": 0.001,
+     "out_in": "2/1"
+    },
+    {
+     "skill": "Persuasion",
+     "sci": 0.86,
+     "ubiquity": 6,
+     "dbc": 0.0,
+     "out_in": "0/0"
+    },
+    {
+     "skill": "Management of Financial Resources",
+     "sci": 0.74,
+     "ubiquity": 6,
+     "dbc": 0.0,
+     "out_in": "0/0"
+    },
+    {
+     "skill": "Equipment Selection",
+     "sci": 0.63,
+     "ubiquity": 6,
+     "dbc": 0.0,
+     "out_in": "0/0"
+    },
+    {
+     "skill": "Operations Monitoring",
+     "sci": 0.62,
+     "ubiquity": 6,
+     "dbc": 0.0,
+     "out_in": "0/2"
+    },
+    {
+     "skill": "Troubleshooting",
+     "sci": 0.5,
+     "ubiquity": 7,
+     "dbc": 0.0,
+     "out_in": "1/1"
+    },
+    {
+     "skill": "Mathematics",
+     "sci": 0.49,
+     "ubiquity": 6,
+     "dbc": 0.0,
+     "out_in": "0/0"
+    }
+   ],
+   "hybrid_top10": [
+    {
+     "skill": "Complex Problem Solving",
+     "dbc": 0.001,
+     "sci": 1.78,
+     "H": 0.0016,
+     "Ht_0.25": 0.86,
+     "Ht_0.5": 0.904,
+     "Ht_0.75": 0.951,
+     "out_deg": 2,
+     "in_deg": 1
+    }
+   ],
+   "focus": {
+    "Complex Problem Solving": {
+     "dbc": 0.001,
+     "sci": 1.78,
+     "rank_Ht50": 1,
+     "freq": 1341
+    },
+    "Instructing": {
+     "dbc": 0.0,
+     "sci": -1.43,
+     "rank_Ht50": null,
+     "freq": 1378
+    },
+    "Programming": {
+     "dbc": 0.0,
+     "sci": -0.37,
+     "rank_Ht50": null,
+     "freq": 8850
+    }
+   },
+   "seconds": 563
+  }
+ ],
+ "jooble_themes": {
+  "n_docs": 55092,
+  "themes": [
+   {
+    "terms": "engineer, devops, cloud, security, network",
+    "n": 12649,
+    "share": 0.23
+   },
+   {
+    "terms": "analyst, business, intelligence, financial, reporting",
+    "n": 10869,
+    "share": 0.197
+   },
+   {
+    "terms": "manager, program, product, technical, operations",
+    "n": 9544,
+    "share": 0.173
+   },
+   {
+    "terms": "ai, generative, product, researcher, llm",
+    "n": 6312,
+    "share": 0.115
+   },
+   {
+    "terms": "data, analytics, engineer, visualization, lead",
+    "n": 5397,
+    "share": 0.098
+   },
+   {
+    "terms": "learning, machine, engineer, computer, vision",
+    "n": 5268,
+    "share": 0.096
+   },
+   {
+    "terms": "developer, stack, backend, java, software",
+    "n": 5053,
+    "share": 0.092
+   }
+  ]
+ }
+}

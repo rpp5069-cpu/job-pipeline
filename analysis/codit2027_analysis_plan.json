@@ -340,7 +340,8 @@
    ],
    "labels": "onet_clean primary; onet_stored as sensitivity.",
    "status_of_claims": "These are descriptive rankings. No skill is called a validated bridge until T1-T5 are run as specified.",
-   "code": "analysis/codit_core.py (functions copied verbatim from CoDIT2027Pipeline.ipynb), analysis/pooled_profile.py"
+   "code": "analysis/codit_core.py (functions copied verbatim from CoDIT2027Pipeline.ipynb), analysis/pooled_profile.py",
+   "outputs": "analysis/results/longitudinal_2026-07_2026-11/pooled_profile_onet_clean.json, pooled_profile_onet_stored.json (2026-12-01)"
   }
  ]
 }
