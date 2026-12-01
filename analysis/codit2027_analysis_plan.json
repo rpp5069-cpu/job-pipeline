@@ -320,6 +320,27 @@
    "first_run_output": "monthly_profile_onet_clean.json (2026-12-01, pre-amendment-3) is kept unaltered alongside the re-run outputs.",
    "window_input_sha256": "895856bb652ff2f7ab6dd4c852bb66c3be7123e53443d72ca3fe8cfdebec0fda",
    "outputs": "analysis/results/longitudinal_2026-07_2026-11/ (monthly_profile_onet_clean.json, monthly_profile_onet_stored.json, monthly_profile_summary.csv, fig_monthly_profile.pdf/.png; first run kept as monthly_profile_onet_clean_FIRSTRUN_pre_amendment3.json)"
+  },
+  {
+   "n": 4,
+   "date_utc": "2026-12-01T00:31:54Z",
+   "before_results": true,
+   "before_results_note": "Logged before any pooled (Jul-Nov merged) network metric was computed. The monthly profile (amendments 2-3) had already been seen.",
+   "reason": "The manuscript's Results section is being rewritten on the merged dataset (Rp, 2026-11-30), so pooled numbers are needed on the same corpus and measurement rules as the monthly profile.",
+   "pooled_corpus_for_manuscript": "Union of the amendment-2 monthly windows (Jul-Nov 2026, per-source completeness, 67-keyword frame, era = current), with the amendment-3 USAJobs 600-character harmonization; one record per hash_id (first-seen text). This replaces corpus_20261123 for manuscript tables. corpus_20261123 remains the frozen corpus for T1-T5 until those tests are run.",
+   "strata": "Jooble and USAJobs analysed separately with identical methods, as in 'strata'. A pooled-across-sources run is reported only as a reference row for comparison with the original single-snapshot manuscript.",
+   "metrics": [
+    "postings, O*NET match rate, skills per posting",
+    "undirected PPMI graph: edges, density, APL (largest component if disconnected), Louvain Q",
+    "undirected betweenness (PPMI as length) top skills",
+    "directed backbone (exact curveball null, N_NULL = 1000, Bonferroni 0.05/595, tau = 0.30, sensitivity tau in {0.25, 0.40}): edges, density, reciprocity r, directed betweenness",
+    "Fitness-Complexity SCI (occupation families >= 30 postings)",
+    "H and H-tilde at alpha in {0.25, 0.50, 0.75}; skills with zero dBC are reported as unranked",
+    "Jooble themes: TF-IDF + NMF (7 components, seed 2027), the reproducible fallback already named in Methods III-E"
+   ],
+   "labels": "onet_clean primary; onet_stored as sensitivity.",
+   "status_of_claims": "These are descriptive rankings. No skill is called a validated bridge until T1-T5 are run as specified.",
+   "code": "analysis/codit_core.py (functions copied verbatim from CoDIT2027Pipeline.ipynb), analysis/pooled_profile.py"
   }
  ]
 }
