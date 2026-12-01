@@ -1,0 +1,528 @@
+{
+ "labels": "onet_clean",
+ "n_null": 1000,
+ "tau": 0.3,
+ "seed": 2027,
+ "rows": [
+  {
+   "month": "2026-07",
+   "source": "Jooble",
+   "releases": 4,
+   "postings": 17273,
+   "mapped": 12580,
+   "match_rate": 0.7283042899322643,
+   "match_rate_stored": 0.8433393156950153,
+   "skills_present": 35,
+   "backbone_edges": 12,
+   "backbone_density": 0.010084033613445379,
+   "reciprocity": 0.3333333333333333,
+   "occ_families": 20,
+   "min_family_size": 10,
+   "top5_H_blend": [
+    "Operation and Control",
+    "Active Learning",
+    "Active Listening",
+    "Complex Problem Solving",
+    "Coordination"
+   ],
+   "top5_dBC": [
+    "Operation and Control",
+    "Active Learning",
+    "Active Listening",
+    "Complex Problem Solving",
+    "Coordination"
+   ],
+   "focus": {
+    "Complex Problem Solving": {
+     "H_blend": 0.0,
+     "rank_H": 4,
+     "dBC": 0.0,
+     "rank_dBC": 4,
+     "SCI": 1.757
+    },
+    "Instructing": {
+     "H_blend": 0.0,
+     "rank_H": 10,
+     "dBC": 0.0,
+     "rank_dBC": 10,
+     "SCI": -0.991
+    },
+    "Programming": {
+     "H_blend": 0.0,
+     "rank_H": 22,
+     "dBC": 0.0,
+     "rank_dBC": 22,
+     "SCI": 1.196
+    }
+   }
+  },
+  {
+   "month": "2026-07",
+   "source": "USAJobs",
+   "releases": 4,
+   "postings": 2677,
+   "mapped": 1735,
+   "match_rate": 0.6481135599551737,
+   "match_rate_stored": 0.999252895031752,
+   "skills_present": 34,
+   "backbone_edges": 27,
+   "backbone_density": 0.0226890756302521,
+   "reciprocity": 0.2962962962962963,
+   "occ_families": 15,
+   "min_family_size": 10,
+   "top5_H_blend": [
+    "Complex Problem Solving",
+    "Service Orientation",
+    "Technology Design",
+    "Writing",
+    "Installation"
+   ],
+   "top5_dBC": [
+    "Complex Problem Solving",
+    "Installation",
+    "Service Orientation",
+    "Writing",
+    "Technology Design"
+   ],
+   "focus": {
+    "Complex Problem Solving": {
+     "H_blend": 0.182,
+     "rank_H": 1,
+     "dBC": 0.0045,
+     "rank_dBC": 1,
+     "SCI": -0.131
+    },
+    "Instructing": {
+     "H_blend": 0.0,
+     "rank_H": 12,
+     "dBC": 0.0,
+     "rank_dBC": 12,
+     "SCI": -0.153
+    },
+    "Programming": {
+     "H_blend": 0.0,
+     "rank_H": 25,
+     "dBC": 0.0,
+     "rank_dBC": 25,
+     "SCI": -0.327
+    }
+   }
+  },
+  {
+   "month": "2026-08",
+   "source": "Jooble",
+   "releases": 5,
+   "postings": 16960,
+   "mapped": 12197,
+   "match_rate": 0.7191627358490567,
+   "match_rate_stored": 0.8343160377358491,
+   "skills_present": 35,
+   "backbone_edges": 9,
+   "backbone_density": 0.007563025210084034,
+   "reciprocity": 0.2222222222222222,
+   "occ_families": 22,
+   "min_family_size": 10,
+   "top5_H_blend": [
+    "Active Learning",
+    "Active Listening",
+    "Complex Problem Solving",
+    "Coordination",
+    "Critical Thinking"
+   ],
+   "top5_dBC": [
+    "Active Learning",
+    "Active Listening",
+    "Complex Problem Solving",
+    "Coordination",
+    "Critical Thinking"
+   ],
+   "focus": {
+    "Complex Problem Solving": {
+     "H_blend": 0.0,
+     "rank_H": 3,
+     "dBC": 0.0,
+     "rank_dBC": 3,
+     "SCI": 1.113
+    },
+    "Instructing": {
+     "H_blend": 0.0,
+     "rank_H": 9,
+     "dBC": 0.0,
+     "rank_dBC": 9,
+     "SCI": -1.551
+    },
+    "Programming": {
+     "H_blend": 0.0,
+     "rank_H": 22,
+     "dBC": 0.0,
+     "rank_dBC": 22,
+     "SCI": 0.574
+    }
+   }
+  },
+  {
+   "month": "2026-08",
+   "source": "USAJobs",
+   "releases": 5,
+   "postings": 3480,
+   "mapped": 2246,
+   "match_rate": 0.6454022988505748,
+   "match_rate_stored": 1.0,
+   "skills_present": 34,
+   "backbone_edges": 30,
+   "backbone_density": 0.025210084033613446,
+   "reciprocity": 0.26666666666666666,
+   "occ_families": 18,
+   "min_family_size": 10,
+   "top5_H_blend": [
+    "Complex Problem Solving",
+    "Troubleshooting",
+    "Judgment and Decision Making",
+    "Service Orientation",
+    "Technology Design"
+   ],
+   "top5_dBC": [
+    "Complex Problem Solving",
+    "Troubleshooting",
+    "Judgment and Decision Making",
+    "Service Orientation",
+    "Technology Design"
+   ],
+   "focus": {
+    "Complex Problem Solving": {
+     "H_blend": 0.219,
+     "rank_H": 1,
+     "dBC": 0.0027,
+     "rank_dBC": 1,
+     "SCI": -0.048
+    },
+    "Instructing": {
+     "H_blend": 0.0,
+     "rank_H": 13,
+     "dBC": 0.0,
+     "rank_dBC": 13,
+     "SCI": -0.266
+    },
+    "Programming": {
+     "H_blend": 0.0,
+     "rank_H": 25,
+     "dBC": 0.0,
+     "rank_dBC": 25,
+     "SCI": -0.326
+    }
+   }
+  },
+  {
+   "month": "2026-09",
+   "source": "Jooble",
+   "releases": 4,
+   "postings": 15488,
+   "mapped": 11098,
+   "match_rate": 0.7165547520661157,
+   "match_rate_stored": 0.8312887396694215,
+   "skills_present": 35,
+   "backbone_edges": 8,
+   "backbone_density": 0.0067226890756302525,
+   "reciprocity": 0.25,
+   "occ_families": 21,
+   "min_family_size": 10,
+   "top5_H_blend": [
+    "Active Learning",
+    "Active Listening",
+    "Complex Problem Solving",
+    "Coordination",
+    "Critical Thinking"
+   ],
+   "top5_dBC": [
+    "Active Learning",
+    "Active Listening",
+    "Complex Problem Solving",
+    "Coordination",
+    "Critical Thinking"
+   ],
+   "focus": {
+    "Complex Problem Solving": {
+     "H_blend": 0.0,
+     "rank_H": 3,
+     "dBC": 0.0,
+     "rank_dBC": 3,
+     "SCI": 0.462
+    },
+    "Instructing": {
+     "H_blend": 0.0,
+     "rank_H": 9,
+     "dBC": 0.0,
+     "rank_dBC": 9,
+     "SCI": -0.819
+    },
+    "Programming": {
+     "H_blend": 0.0,
+     "rank_H": 22,
+     "dBC": 0.0,
+     "rank_dBC": 22,
+     "SCI": 0.822
+    }
+   }
+  },
+  {
+   "month": "2026-09",
+   "source": "USAJobs",
+   "releases": 4,
+   "postings": 2898,
+   "mapped": 1814,
+   "match_rate": 0.6259489302967564,
+   "match_rate_stored": 1.0,
+   "skills_present": 35,
+   "backbone_edges": 33,
+   "backbone_density": 0.02773109243697479,
+   "reciprocity": 0.24242424242424243,
+   "occ_families": 14,
+   "min_family_size": 10,
+   "top5_H_blend": [
+    "Troubleshooting",
+    "Complex Problem Solving",
+    "Writing",
+    "Monitoring",
+    "Service Orientation"
+   ],
+   "top5_dBC": [
+    "Complex Problem Solving",
+    "Troubleshooting",
+    "Judgment and Decision Making",
+    "Monitoring",
+    "Service Orientation"
+   ],
+   "focus": {
+    "Complex Problem Solving": {
+     "H_blend": 0.733,
+     "rank_H": 2,
+     "dBC": 0.0036,
+     "rank_dBC": 1,
+     "SCI": 0.909
+    },
+    "Instructing": {
+     "H_blend": 0.0,
+     "rank_H": 14,
+     "dBC": 0.0,
+     "rank_dBC": 14,
+     "SCI": -0.068
+    },
+    "Programming": {
+     "H_blend": 0.0,
+     "rank_H": 25,
+     "dBC": 0.0,
+     "rank_dBC": 25,
+     "SCI": -1.226
+    }
+   }
+  },
+  {
+   "month": "2026-10",
+   "source": "Jooble",
+   "releases": 4,
+   "postings": 15049,
+   "mapped": 10992,
+   "match_rate": 0.730413980995415,
+   "match_rate_stored": 0.8354707954016878,
+   "skills_present": 35,
+   "backbone_edges": 9,
+   "backbone_density": 0.007563025210084034,
+   "reciprocity": 0.2222222222222222,
+   "occ_families": 22,
+   "min_family_size": 10,
+   "top5_H_blend": [
+    "Active Learning",
+    "Active Listening",
+    "Complex Problem Solving",
+    "Coordination",
+    "Critical Thinking"
+   ],
+   "top5_dBC": [
+    "Active Learning",
+    "Active Listening",
+    "Complex Problem Solving",
+    "Coordination",
+    "Critical Thinking"
+   ],
+   "focus": {
+    "Complex Problem Solving": {
+     "H_blend": 0.0,
+     "rank_H": 3,
+     "dBC": 0.0,
+     "rank_dBC": 3,
+     "SCI": 0.941
+    },
+    "Instructing": {
+     "H_blend": 0.0,
+     "rank_H": 9,
+     "dBC": 0.0,
+     "rank_dBC": 9,
+     "SCI": -0.211
+    },
+    "Programming": {
+     "H_blend": 0.0,
+     "rank_H": 22,
+     "dBC": 0.0,
+     "rank_dBC": 22,
+     "SCI": 0.428
+    }
+   }
+  },
+  {
+   "month": "2026-10",
+   "source": "USAJobs",
+   "releases": 4,
+   "postings": 2815,
+   "mapped": 1824,
+   "match_rate": 0.6479573712255773,
+   "match_rate_stored": 0.9996447602131439,
+   "skills_present": 34,
+   "backbone_edges": 30,
+   "backbone_density": 0.025210084033613446,
+   "reciprocity": 0.2,
+   "occ_families": 13,
+   "min_family_size": 10,
+   "top5_H_blend": [
+    "Service Orientation",
+    "Complex Problem Solving",
+    "Writing",
+    "Judgment and Decision Making",
+    "Installation"
+   ],
+   "top5_dBC": [
+    "Complex Problem Solving",
+    "Service Orientation",
+    "Writing",
+    "Installation",
+    "Judgment and Decision Making"
+   ],
+   "focus": {
+    "Complex Problem Solving": {
+     "H_blend": 0.199,
+     "rank_H": 2,
+     "dBC": 0.0018,
+     "rank_dBC": 1,
+     "SCI": -0.152
+    },
+    "Instructing": {
+     "H_blend": 0.0,
+     "rank_H": 12,
+     "dBC": 0.0,
+     "rank_dBC": 12,
+     "SCI": -0.074
+    },
+    "Programming": {
+     "H_blend": 0.0,
+     "rank_H": 24,
+     "dBC": 0.0,
+     "rank_dBC": 24,
+     "SCI": -0.396
+    }
+   }
+  },
+  {
+   "month": "2026-11",
+   "source": "Jooble",
+   "releases": 5,
+   "postings": 10037,
+   "mapped": 7359,
+   "match_rate": 0.7331872073328684,
+   "match_rate_stored": 0.8414864999501843,
+   "skills_present": 35,
+   "backbone_edges": 9,
+   "backbone_density": 0.007563025210084034,
+   "reciprocity": 0.2222222222222222,
+   "occ_families": 22,
+   "min_family_size": 10,
+   "top5_H_blend": [
+    "Monitoring",
+    "Active Learning",
+    "Active Listening",
+    "Complex Problem Solving",
+    "Coordination"
+   ],
+   "top5_dBC": [
+    "Monitoring",
+    "Active Learning",
+    "Active Listening",
+    "Complex Problem Solving",
+    "Coordination"
+   ],
+   "focus": {
+    "Complex Problem Solving": {
+     "H_blend": 0.0,
+     "rank_H": 4,
+     "dBC": 0.0,
+     "rank_dBC": 4,
+     "SCI": 0.948
+    },
+    "Instructing": {
+     "H_blend": 0.0,
+     "rank_H": 10,
+     "dBC": 0.0,
+     "rank_dBC": 10,
+     "SCI": -0.41
+    },
+    "Programming": {
+     "H_blend": 0.0,
+     "rank_H": 22,
+     "dBC": 0.0,
+     "rank_dBC": 22,
+     "SCI": 0.55
+    }
+   }
+  },
+  {
+   "month": "2026-11",
+   "source": "USAJobs",
+   "releases": 5,
+   "postings": 3232,
+   "mapped": 2246,
+   "match_rate": 0.6949257425742574,
+   "match_rate_stored": 1.0,
+   "skills_present": 35,
+   "backbone_edges": 81,
+   "backbone_density": 0.0680672268907563,
+   "reciprocity": 0.3950617283950617,
+   "occ_families": 15,
+   "min_family_size": 10,
+   "top5_H_blend": [
+    "Complex Problem Solving",
+    "Troubleshooting",
+    "Judgment and Decision Making",
+    "Equipment Selection",
+    "Coordination"
+   ],
+   "top5_dBC": [
+    "Speaking",
+    "Judgment and Decision Making",
+    "Complex Problem Solving",
+    "Writing",
+    "Coordination"
+   ],
+   "focus": {
+    "Complex Problem Solving": {
+     "H_blend": 0.593,
+     "rank_H": 1,
+     "dBC": 0.1319,
+     "rank_dBC": 3,
+     "SCI": 0.566
+    },
+    "Instructing": {
+     "H_blend": 0.173,
+     "rank_H": 12,
+     "dBC": 0.0446,
+     "rank_dBC": 8,
+     "SCI": -0.781
+    },
+    "Programming": {
+     "H_blend": 0.0,
+     "rank_H": 26,
+     "dBC": 0.0,
+     "rank_dBC": 26,
+     "SCI": -1.047
+    }
+   }
+  }
+ ]
+}

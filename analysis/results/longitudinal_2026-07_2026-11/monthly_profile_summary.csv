@@ -1,0 +1,21 @@
+labels,month,source,releases,postings,match_rate_%,skills_per_posting,backbone_edges,backbone_density,reciprocity_r,skills_dBC>0,top_H_blend,CPS_rank_H,Instructing_rank_H,Programming_rank_H
+onet_clean,2026-07,Jooble,4,17273,72.8,1.86,12,0.01,0.333,1,Operation and Control,unranked,unranked,unranked
+onet_clean,2026-07,USAJobs,4,2677,64.8,1.96,27,0.023,0.296,5,Complex Problem Solving; Service Orientation; Technology Design,1,unranked,unranked
+onet_clean,2026-08,Jooble,5,16960,71.9,1.81,9,0.008,0.222,0,—,unranked,unranked,unranked
+onet_clean,2026-08,USAJobs,5,3480,64.5,1.88,30,0.025,0.267,5,Complex Problem Solving; Troubleshooting; Judgment and Decision Making,1,unranked,unranked
+onet_clean,2026-09,Jooble,4,15488,71.7,1.84,8,0.007,0.25,0,—,unranked,unranked,unranked
+onet_clean,2026-09,USAJobs,4,2898,62.6,1.85,33,0.028,0.242,6,Troubleshooting; Complex Problem Solving; Writing,2,unranked,unranked
+onet_clean,2026-10,Jooble,4,15049,73.0,1.85,9,0.008,0.222,0,—,unranked,unranked,unranked
+onet_clean,2026-10,USAJobs,4,2815,64.8,1.92,30,0.025,0.2,5,Service Orientation; Complex Problem Solving; Writing,2,unranked,unranked
+onet_clean,2026-11,Jooble,5,10037,73.3,1.84,9,0.008,0.222,1,Monitoring,unranked,unranked,unranked
+onet_clean,2026-11,USAJobs,5,3232,66.6,1.94,30,0.025,0.267,4,Troubleshooting; Complex Problem Solving; Service Orientation,2,unranked,unranked
+onet_stored,2026-07,Jooble,4,17273,84.3,2.09,12,0.01,0.333,1,Operation and Control,unranked,unranked,unranked
+onet_stored,2026-07,USAJobs,4,2677,99.9,11.28,135,0.113,0.637,19,Learning Strategies; Complex Problem Solving; Technology Design,2,4,unranked
+onet_stored,2026-08,Jooble,5,16960,83.4,2.06,11,0.009,0.182,1,Installation,unranked,unranked,unranked
+onet_stored,2026-08,USAJobs,5,3480,100.0,11.15,145,0.122,0.593,22,Complex Problem Solving; Negotiation; Technology Design,1,unranked,unranked
+onet_stored,2026-09,Jooble,4,15488,83.1,2.07,9,0.008,0.222,0,—,unranked,unranked,unranked
+onet_stored,2026-09,USAJobs,4,2898,100.0,11.1,118,0.099,0.661,17,Complex Problem Solving; Technology Design; Learning Strategies,1,unranked,unranked
+onet_stored,2026-10,Jooble,4,15049,83.5,2.1,9,0.008,0.222,0,—,unranked,unranked,unranked
+onet_stored,2026-10,USAJobs,4,2815,100.0,11.35,116,0.097,0.707,16,Complex Problem Solving; Learning Strategies; Technology Design,1,11,unranked
+onet_stored,2026-11,Jooble,5,10037,84.1,2.09,9,0.008,0.222,0,—,unranked,unranked,unranked
+onet_stored,2026-11,USAJobs,5,3232,100.0,11.27,130,0.109,0.677,19,Learning Strategies; Complex Problem Solving; Negotiation,2,12,unranked
