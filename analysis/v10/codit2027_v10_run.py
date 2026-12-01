@@ -19,7 +19,8 @@ RAW = open(CORPUS_FILE, 'rb').read(); SHA = hashlib.sha256(RAW).hexdigest()
 assert SHA == AM['corpus_sha256'], 'corpus does not match amendment 2'
 CORPUS = json.loads(gzip.decompress(RAW)); df = pd.DataFrame(CORPUS['postings'])
 ns = {}; exec(open(os.path.join(HERE, 'onet_map_v4.py')).read(), ns); SKILLS = sorted(ns['ONET_SKILLS_MAP']); assert len(SKILLS) == 35
-exec(open(os.path.join(HERE, 'core_v10_parts.py')).read())   # defines incidence, cooc, ppmi_graph, backbone, null_cooc, family, complexity, salary_model, ...
+sys.path.insert(0, HERE); import core_v10_parts as core; core.SKILLS = SKILLS   # null model, backbone, complexity, families, salary model
+from core_v10_parts import *
 
 PP = PLAN['parameters']; DEV = os.environ.get('CODIT_DEV') == '1'
 N_NULL, N_NULL_GRAPH, N_NULL_STORE = (200, 30, 10) if DEV else (PP['N_NULL'], PP['N_NULL_GRAPH'], PP['N_NULL_STORE'])

@@ -3,6 +3,7 @@ import math, random, itertools, collections, re
 import numpy as np, pandas as pd, networkx as nx
 from scipy.stats import hypergeom, spearmanr, norm
 import community as community_louvain
+import statsmodels.api as sm
 from numba import njit
 
 ALPHA_FWER = 0.05 / 595          # Bonferroni over 35·34/2 skill pairs
