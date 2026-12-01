@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'dashboard/**'
+      - 'scripts/build_cumulative.py'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -18,12 +20,21 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
 
       - name: Fetch latest data from gh-pages
         run: |
           git fetch origin gh-pages
           mkdir -p data
           git show origin/gh-pages:data/latest.json > data/latest.json 2>/dev/null || echo "No existing data found, skipping"
+          git show origin/gh-pages:data/all.json > /tmp/prev_all.json 2>/dev/null || rm -f /tmp/prev_all.json
+
+      - name: Build cumulative dashboard data (every release since June)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/build_cumulative.py data/all.json --previous /tmp/prev_all.json
 
       - name: Build publish root
         run: |
@@ -35,4 +46,4 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: .
           keep_files: true
-          exclude_assets: '.github,*.ipynb,*.py,*.sh,*.json.example'
+          exclude_assets: '.github,*.ipynb,*.py,*.sh,*.json.example,gha-creds-*.json'
