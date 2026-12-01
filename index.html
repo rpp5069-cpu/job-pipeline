@@ -662,6 +662,10 @@ input.keyword-input::placeholder { color: var(--text-muted); }
     <div class="filter-group">
       <span class="filter-label">Date range</span>
       <div class="date-range-group">
+        <select class="date-input" id="date-basis" title="Which date the range filters on">
+          <option value="collected">Collected</option>
+          <option value="posted">Posted</option>
+        </select>
         <input type="date" class="date-input" id="date-from" title="From date">
         <span class="date-sep">–</span>
         <input type="date" class="date-input" id="date-to" title="To date">
@@ -843,7 +847,7 @@ input.keyword-input::placeholder { color: var(--text-muted); }
   /* ── State ── */
   var allPostings = [];
   var allSources  = [];
-  var filterState = { domain: 'ALL', tiers: ['HIGH','MEDIUM','LOW'], source: 'ALL', era: 'ALL', keyword: '', dateFrom: '', dateTo: '', states: [] };
+  var filterState = { domain: 'ALL', tiers: ['HIGH','MEDIUM','LOW'], source: 'ALL', era: 'ALL', keyword: '', dateFrom: '', dateTo: '', dateBasis: 'collected', states: [] };
   var latestTag = '';
 
   /* ── Helpers ── */
@@ -893,8 +897,10 @@ input.keyword-input::placeholder { color: var(--text-muted); }
   function init() {
     el('loader-label').textContent = 'Loading data…';
 
-    /* ── Priority 1: same-origin data/latest.json (GitHub Pages, no CORS) ── */
-    fetchWithProgress('data/latest.json', onProgress)
+    /* ── Priority 1: same-origin data/all.json — every posting collected since June 2026 ── */
+    /* ── Priority 2: same-origin data/latest.json — the latest weekly snapshot only ── */
+    fetchWithProgress('data/all.json', onProgress)
+      .catch(function () { return fetchWithProgress('data/latest.json', onProgress); })
       .then(parseText)
       .then(function (json) { onDataReady(json); })
       .catch(function () {
@@ -998,6 +1004,12 @@ input.keyword-input::placeholder { color: var(--text-muted); }
     /* Footer */
     el('footer-tag').textContent       = latestTag;
     el('footer-generated').textContent = meta.generated_at || '—';
+    if (meta.kind === 'cumulative') {
+      el('footer-tag').textContent = 'all ' + meta.releases.length + ' weekly releases since ' + meta.first_collected;
+    } else {
+      el('date-basis').value = 'posted'; filterState.dateBasis = 'posted';
+      el('date-basis').disabled = true;
+    }
     el('footer-records').textContent   = fmtFull(meta.total_records || allPostings.length);
     el('footer-sources').textContent   = (meta.sources || allSources).join(', ');
     el('site-footer').style.display = 'flex';
@@ -1026,8 +1038,9 @@ input.keyword-input::placeholder { color: var(--text-muted); }
       if (filterState.source !== 'ALL' && p.source !== filterState.source) return false;
       if (filterState.era !== 'ALL' && p.era !== filterState.era) return false;
       if (kw && p.title && p.title.toLowerCase().indexOf(kw) === -1) return false;
-      if (filterState.dateFrom && p.posted_date && p.posted_date < filterState.dateFrom) return false;
-      if (filterState.dateTo   && p.posted_date && p.posted_date > filterState.dateTo)   return false;
+      var d = (filterState.dateBasis === 'collected' && p.first_seen) ? p.first_seen : p.posted_date;
+      if (filterState.dateFrom && d && d < filterState.dateFrom) return false;
+      if (filterState.dateTo   && d && d > filterState.dateTo)   return false;
       if (filterState.states.length > 0) {
         var st = extractState(p.location);
         if (!st || filterState.states.indexOf(st) === -1) return false;
@@ -1277,6 +1290,10 @@ input.keyword-input::placeholder { color: var(--text-muted); }
     /* Date range */
     el('date-from').addEventListener('change', function () {
       filterState.dateFrom = this.value;
+      renderAll();
+    });
+    el('date-basis').addEventListener('change', function () {
+      filterState.dateBasis = this.value;
       renderAll();
     });
     el('date-to').addEventListener('change', function () {
