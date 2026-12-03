@@ -267,6 +267,15 @@ input.keyword-input::placeholder { color: var(--text-muted); }
   letter-spacing: 0.01em;
 }
 .chart-plot { width: 100%; }
+/* ── Tracker tables (replace two-category donut charts) ── */
+.tracker-wrap { padding: 10px 16px 0; }
+.tracker { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.tracker th { text-align: right; font-weight: 600; font-size: 11px; color: var(--text-muted); text-transform: uppercase;
+  letter-spacing: .03em; padding: 6px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.tracker td { text-align: right; padding: 7px 8px; border-bottom: 1px solid #EDF2F7; }
+.tracker th:first-child, .tracker td:first-child { text-align: left; }
+.tracker tr.total td { font-weight: 600; border-bottom: none; border-top: 1px solid var(--border); }
+.tracker .bar { display: inline-block; height: 6px; border-radius: 3px; background: var(--blue); vertical-align: middle; margin-left: 6px; }
 
 /* ── Footer ── */
 .site-footer {
@@ -719,23 +728,18 @@ input.keyword-input::placeholder { color: var(--text-muted); }
         <div class="chart-insight" id="insight-tier"></div>
       </div>
       <div class="chart-card" id="card-source">
-        <div class="chart-title">Postings by Source</div>
-        <div class="chart-plot" id="chart-source"></div>
+        <div class="chart-title">Source Tracker</div>
+        <div class="tracker-wrap" id="tracker-source"></div>
         <div class="chart-insight" id="insight-source"></div>
-      </div>
-      <div class="chart-card" id="card-era">
-        <div class="chart-title">Current vs Historical</div>
-        <div class="chart-plot" id="chart-era"></div>
-        <div class="chart-insight" id="insight-era"></div>
-      </div>
-      <div class="chart-card" id="card-trend">
-        <div class="chart-title">Monthly Postings by Domain</div>
-        <div class="chart-plot" id="chart-trend"></div>
       </div>
       <div class="chart-card" id="card-score">
         <div class="chart-title">Relevance Score Distribution</div>
         <div class="chart-plot" id="chart-score"></div>
         <div class="chart-insight" id="insight-score"></div>
+      </div>
+      <div class="chart-card full-width" id="card-trend">
+        <div class="chart-title">Monthly Postings by Domain</div>
+        <div class="chart-plot" id="chart-trend"></div>
       </div>
       <div class="chart-card full-width" id="card-skills">
         <div class="chart-title">Top 15 Required Skills</div>
@@ -1089,8 +1093,7 @@ input.keyword-input::placeholder { color: var(--text-muted); }
   function renderCharts(data) {
     renderDomainChart(data);
     renderTierChart(data);
-    renderSourceChart(data);
-    renderEraChart(data);
+    renderSourceTracker(data);
     renderTrendChart(data);
     renderScoreDistChart(data);
     renderSkillsChart(data);
@@ -1147,33 +1150,34 @@ input.keyword-input::placeholder { color: var(--text-muted); }
     Plotly.react('chart-tier', [trace], lay, PLOTLY_CONFIG);
   }
 
-  function renderSourceChart(data) {
-    var counts = countBy(data, 'source');
-    var labels = Object.keys(counts);
-    var vals   = labels.map(function (l) { return counts[l]; });
-
-    var palette = ['#1F3864','#2A78D6','#4B9AE8','#93C5FD','#CBD5E1'];
-
-    var trace = {
-      type: 'pie',
-      labels: labels, values: vals,
-      hole: 0.5,
-      marker: { colors: palette.slice(0, labels.length) },
-      textinfo: 'percent',
-      hovertemplate: '<b>%{label}</b><br>%{value:,} postings<br>%{percent}<extra></extra>',
-      sort: true,
-      direction: 'clockwise'
-    };
-    var lay = layout({
-      height: 220,
-      margin: { l: 10, r: 10, t: 20, b: 10 },
-      showlegend: true,
-      legend: {
-        orientation: 'v', x: 0.75, y: 0.5,
-        font: { size: 11 }, bgcolor: 'rgba(0,0,0,0)'
-      }
+  /* ── Source tracker: a table instead of two-category donuts; the current-vs-historical split is dropped because every posting is current ── */
+  function renderSourceTracker(data) {
+    var latest = '';
+    data.forEach(function (p) { if (p.first_seen && p.first_seen > latest) latest = p.first_seen; });
+    var rows = {}, order = [];
+    data.forEach(function (p) {
+      var k = p.source || 'Unknown';
+      if (!rows[k]) { rows[k] = { n: 0, cur: 0, mapped: 0, fresh: 0 }; order.push(k); }
+      var r = rows[k]; r.n++;
+      if (p.era === 'current') r.cur++;
+      if (p.onet_skills && p.onet_skills.length) r.mapped++;
+      if (latest && p.first_seen === latest) r.fresh++;
     });
-    Plotly.react('chart-source', [trace], lay, PLOTLY_CONFIG);
+    order.sort(function (a, b) { return rows[b].n - rows[a].n; });
+    var total = data.length || 1, tot = { n: 0, cur: 0, mapped: 0, fresh: 0 };
+    var pct = function (x, d) { return d ? Math.round(100 * x / d) + '%' : '—'; };
+    var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var html = '<table class="tracker"><thead><tr><th>Source</th><th>Postings</th><th>Share</th><th>O*NET-mapped</th>' +
+               (latest ? '<th>Added ' + esc(latest.slice(5).replace('-', '/')) + '</th>' : '') + '</tr></thead><tbody>';
+    order.forEach(function (k) {
+      var r = rows[k]; ['n', 'cur', 'mapped', 'fresh'].forEach(function (f) { tot[f] += r[f]; });
+      html += '<tr><td>' + esc(k) + '</td><td>' + fmtFull(r.n) + '</td><td>' + pct(r.n, total) +
+              '<span class="bar" style="width:' + Math.round(40 * r.n / total) + 'px"></span></td><td>' + pct(r.mapped, r.n) + '</td>' + (latest ? '<td>' + fmtFull(r.fresh) + '</td>' : '') + '</tr>';
+    });
+    if (order.length > 1) {
+      html += '<tr class="total"><td>Total</td><td>' + fmtFull(tot.n) + '</td><td>100%</td><td>' + pct(tot.mapped, tot.n) + '</td>' + (latest ? '<td>' + fmtFull(tot.fresh) + '</td>' : '') + '</tr>';
+    }
+    el('tracker-source').innerHTML = html + '</tbody></table>';
   }
 
   function renderSkillsChart(data) {
@@ -1326,32 +1330,6 @@ input.keyword-input::placeholder { color: var(--text-muted); }
     });
   }
 
-  /* ── Era donut chart ── */
-  function renderEraChart(data) {
-    var cur = 0, hist = 0;
-    data.forEach(function (p) {
-      if (p.era === 'current') cur++; else hist++;
-    });
-    var trace = {
-      type: 'pie',
-      labels: ['Current (≥ 2026)', 'Historical'],
-      values: [cur, hist],
-      hole: 0.5,
-      marker: { colors: ['#1F3864', '#93C5FD'] },
-      textinfo: 'percent',
-      hovertemplate: '<b>%{label}</b><br>%{value:,} postings<br>%{percent}<extra></extra>',
-      sort: false,
-      direction: 'clockwise'
-    };
-    var lay = layout({
-      height: 220,
-      margin: { l: 10, r: 10, t: 20, b: 10 },
-      showlegend: true,
-      legend: { orientation: 'v', x: 0.72, y: 0.5, font: { size: 11 }, bgcolor: 'rgba(0,0,0,0)' }
-    });
-    Plotly.react('chart-era', [trace], lay, PLOTLY_CONFIG);
-  }
-
   /* ── Monthly trend line chart ── */
   function renderTrendChart(data) {
     var DOMAINS = ['CS', 'MBA', 'DATA_ANALYTICS', 'AI'];
@@ -1501,9 +1479,6 @@ input.keyword-input::placeholder { color: var(--text-muted); }
       setInsight('insight-source', 'All postings are from ' + srcList[0] + ' under current filters.');
     } else { setInsight('insight-source', ''); }
 
-    /* Era */
-    var curCount = data.filter(function (p) { return p.era === 'current'; }).length;
-    setInsight('insight-era', Math.round((curCount / total) * 100) + '% of postings are current (published ≥ Jan 2026).');
 
     /* Score */
     var scores = data.map(function (p) { return p.relevance_score || 0; }).sort(function (a, b) { return a - b; });
