@@ -597,6 +597,27 @@ input.keyword-input::placeholder { color: var(--text-muted); }
   .listings-panel { padding: 16px; }
 }
 
+/* ── City bubble map (right of the hex map) ── */
+.geo-body { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+.geo-left { flex: 0 0 auto; max-width: 100%; }
+.city-map-panel { flex: 1 1 380px; min-width: 300px; border-left: 1px solid var(--border); padding-left: 24px; }
+.city-map-panel[hidden] { display: none; }
+.city-map-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.city-map-title { font-size: 13px; font-weight: 600; color: var(--navy); }
+.city-map-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.city-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 11px; color: var(--text-muted); align-items: center; }
+.city-legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+.city-map-plot { height: 330px; margin-top: 4px; }
+.city-top { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+.city-top button {
+  font-family: inherit; font-size: 11px; padding: 2px 8px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer;
+}
+.city-top button:hover, .city-top button.on { border-color: #E07B39; background: #FFF4EC; color: var(--navy); }
+.city-top .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+.city-map-note { font-size: 11px; color: var(--text-muted); margin-top: 6px; }
+@media (max-width: 900px) { .city-map-panel { border-left: none; padding-left: 0; border-top: 1px solid var(--border); padding-top: 12px; } }
+
 /* ── Sticky filters + active-filter chips ── */
 .filter-sticky {
   position: sticky;
@@ -771,8 +792,24 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
         <a href="#" id="geo-clear">Clear</a>
       </div>
     </div>
-    <div id="state-map-container"></div>
-    <div class="geo-legend"><span>Fewer</span><span class="ramp"></span><span>More postings</span><span>· click states to filter</span></div>
+    <div class="geo-body">
+      <div class="geo-left">
+        <div id="state-map-container"></div>
+        <div class="geo-legend"><span>Fewer</span><span class="ramp"></span><span>More postings</span><span>· click states to filter</span></div>
+      </div>
+      <div class="city-map-panel" id="city-map-panel" hidden>
+        <div class="city-map-head">
+          <div>
+            <div class="city-map-title" id="city-map-title">Where the jobs are</div>
+            <div class="city-map-sub" id="city-map-sub"></div>
+          </div>
+          <div class="city-legend" id="city-legend" aria-label="Bubble colour shows the domain with the most postings in that city"></div>
+        </div>
+        <div class="city-map-plot" id="city-map"></div>
+        <div class="city-top" id="city-top"></div>
+        <div class="city-map-note" id="city-map-note"></div>
+      </div>
+    </div>
   </div>
 
   <div class="kpi-strip">
@@ -944,7 +981,7 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
   /* ── State ── */
   var allPostings = [];
   var allSources  = [];
-  var DEFAULT_FILTERS = { domain: 'ALL', tiers: ['HIGH','MEDIUM','LOW'], source: 'ALL', era: 'ALL', keyword: '', dateFrom: '', dateTo: '', dateBasis: 'collected', states: [], skill: '', onet: '' };
+  var DEFAULT_FILTERS = { domain: 'ALL', tiers: ['HIGH','MEDIUM','LOW'], source: 'ALL', era: 'ALL', keyword: '', dateFrom: '', dateTo: '', dateBasis: 'collected', states: [], skill: '', onet: '', city: '' };
   var filterState = JSON.parse(JSON.stringify(DEFAULT_FILTERS));
   var latestTag = '';
   var latestRun = '';      /* most recent first_seen date across all postings */
@@ -1012,8 +1049,43 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
       seen[key] = 1;
       return true;
     });
+    out.forEach(assignPlace);
     cleanStats = stats;
     return out;
+  }
+
+  /* ── City places: "City, ST" key for each posting (coordinates come from geo/us_places.json) ── */
+  var STATE_NAMES = { AL:'alabama',AK:'alaska',AZ:'arizona',AR:'arkansas',CA:'california',CO:'colorado',CT:'connecticut',DE:'delaware',
+    DC:'district of columbia',FL:'florida',GA:'georgia',HI:'hawaii',ID:'idaho',IL:'illinois',IN:'indiana',IA:'iowa',KS:'kansas',KY:'kentucky',
+    LA:'louisiana',ME:'maine',MD:'maryland',MA:'massachusetts',MI:'michigan',MN:'minnesota',MS:'mississippi',MO:'missouri',MT:'montana',
+    NE:'nebraska',NV:'nevada',NH:'new hampshire',NJ:'new jersey',NM:'new mexico',NY:'new york',NC:'north carolina',ND:'north dakota',
+    OH:'ohio',OK:'oklahoma',OR:'oregon',PA:'pennsylvania',RI:'rhode island',SC:'south carolina',SD:'south dakota',TN:'tennessee',
+    TX:'texas',UT:'utah',VT:'vermont',VA:'virginia',WA:'washington',WV:'west virginia',WI:'wisconsin',WY:'wyoming' };
+  var cityLabelCounts = {};
+  var cityLabels = {};   /* internal key "pittsburgh|PA" -> "Pittsburgh, PA" */
+  /* Must match norm_city() in scripts/build_us_places.py */
+  function normCity(c) {
+    c = (c || '').toLowerCase().replace(/&/g, ' and ').replace(/[.'’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    c = c.replace(/^st\b/, 'saint').replace(/^ft\b/, 'fort').replace(/^mt\b/, 'mount').replace(/\bafb\b/g, 'air force base');
+    return c.replace(/\s+/g, '');   /* "Mc Lean" and "McLean" share one key */
+  }
+  function assignPlace(p) {
+    p._pk = ''; p._pst = '';
+    var parts = (p.location || '').split(',').map(function (t) { return t.trim(); })
+      .filter(function (t) { return t && t !== 'US'; });
+    var st = null;
+    for (var i = parts.length - 1; i >= 0; i--) { if (/^[A-Z]{2}$/.test(parts[i])) { st = parts[i]; break; } }
+    if (!st) return;
+    p._pst = st;
+    var city = parts[0], nc = normCity(city);
+    if (city === st || !nc || nc === 'remote' || nc === 'united states') return;
+    if (STATE_NAMES[st] === nc && st !== 'NY' && st !== 'DC') return;   /* "California, CA" = statewide */
+    p._pk = nc + '|' + st;
+    /* Show the most common spelling ("McLean" over "Mc Lean") */
+    var lc = cityLabelCounts[p._pk] || (cityLabelCounts[p._pk] = {});
+    var lab = city + ', ' + st;
+    lc[lab] = (lc[lab] || 0) + 1;
+    if (!cityLabels[p._pk] || lc[lab] > lc[cityLabels[p._pk]]) cityLabels[p._pk] = lab;
   }
 
   function renderDataNotes() {
@@ -1025,6 +1097,7 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
     if (s.garbled) items.push(fmtFull(s.garbled) + ' postings with an unreadable employer name are shown as “Employer name unavailable”.');
     if (s.dupes) items.push(fmtFull(s.dupes) + ' exact duplicates (same title, employer, location and posted date) were removed.');
     items.push('Exports include the cleaned values plus the originals in location_raw / company_raw where changed.');
+    items.push('City map coordinates: zipcodes (BSD-3), GeoNames (CC-BY 4.0) and US Census county data; military installations placed by hand.');
     el('data-notes-list').innerHTML = items.map(function (t) { return '<li>' + escHtml(t) + '</li>'; }).join('');
     el('data-notes').hidden = false;
   }
@@ -1208,6 +1281,7 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
     renderDataNotes();
     renderAll();
     initChartClicks();   /* Plotly attaches .on() only after the first plot */
+    loadPlaces();
     initTour();
     initSpotlight();
     initExports();
@@ -1221,6 +1295,7 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
     opts = opts || {};
     var kw = filterState.keyword.toLowerCase();
     return allPostings.filter(function (p) {
+      if (filterState.city && !opts.ignoreCity && p._pk !== filterState.city) return false;
       if (filterState.skill && (p.required_skills || []).indexOf(filterState.skill) === -1) return false;
       if (filterState.onet && (p.onet_skills || []).indexOf(filterState.onet) === -1) return false;
       if (filterState.domain !== 'ALL' && p.domain !== filterState.domain) return false;
@@ -1251,6 +1326,7 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
     updateExportNote(filtered);
     updateHexColors();
     updateGeoCount();
+    renderCityMap();
     renderActiveFilters();
     writeHash();
     closeSpotlight();
@@ -2152,7 +2228,7 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
      CA/TX/VA don't wash out everyone else). Selected states get an orange outline. */
   function updateHexColors() {
     var counts = {};
-    getFiltered({ ignoreStates: true }).forEach(function (p) {
+    getFiltered({ ignoreStates: true, ignoreCity: true }).forEach(function (p) {
       var st = extractState(p.location);
       if (st) counts[st] = (counts[st] || 0) + 1;
     });
@@ -2248,6 +2324,7 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
     if (f.states.length) out.push({ label: 'States: ' + (f.states.length > 4 ? f.states.slice(0, 4).join(', ') + ' +' + (f.states.length - 4) : f.states.join(', ')), clear: function () { f.states = []; } });
     if (f.skill) out.push({ label: 'Skill: ' + f.skill, clear: function () { f.skill = ''; } });
     if (f.onet) out.push({ label: 'O*NET: ' + f.onet, clear: function () { f.onet = ''; } });
+    if (f.city) out.push({ label: 'City: ' + (cityLabels[f.city] || f.city), clear: function () { f.city = ''; } });
     return out;
   }
   var activeChips = [];
@@ -2302,6 +2379,7 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
     if (f.states.length) add('states', f.states.join(','));
     if (f.skill) add('skill', f.skill);
     if (f.onet) add('onet', f.onet);
+    if (f.city) add('city', f.city);
     lastHash = q.length ? '#' + q.join('&') : '';
     if (location.hash !== lastHash) history.replaceState(null, '', location.pathname + location.search + lastHash);
   }
@@ -2322,8 +2400,151 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
       else if (k === 'states') filterState.states = v.split(',').filter(function (s) { return STATE_GRID.some(function (g) { return g[0] === s; }); });
       else if (k === 'skill') filterState.skill = v;
       else if (k === 'onet') filterState.onet = v;
+      else if (k === 'city' && /^[a-z0-9]+\|[A-Z]{2}$/.test(v)) filterState.city = v;
     });
   }
+
+  /* ── City bubble map ──
+     Nationwide when no state is selected; zooms to the selected state(s) otherwise.
+     One bubble per city (postings only carry a city, not an address), sized by postings,
+     coloured by the domain with the most postings there. Click a bubble to filter to that city. */
+  var placeCoords = null;      /* {ST: {normcity: [lat, lon]}} once loaded */
+  var cityMapReady = false;
+
+  function loadPlaces() {
+    var tryUrl = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
+    tryUrl('dashboard/geo/us_places.json')
+      .catch(function () { return tryUrl('geo/us_places.json'); })
+      .then(function (j) {
+        placeCoords = j.places || {};
+        el('city-map-panel').hidden = false;
+        renderCityMap();
+      })
+      .catch(function () { /* map stays hidden; everything else still works */ });
+  }
+
+  function coordsFor(pk) {
+    if (!pk) return null;
+    var i = pk.lastIndexOf('|'), st = pk.slice(i + 1), c = pk.slice(0, i);
+    return placeCoords[st] && placeCoords[st][c] || null;
+  }
+
+  function renderCityMap() {
+    if (!placeCoords || !window.Plotly) return;
+    var data = getFiltered({ ignoreCity: true });
+    var cities = {}, stateOnly = 0, unplaced = 0;
+    data.forEach(function (p) {
+      if (!p._pst) return;
+      if (!p._pk) { stateOnly++; return; }
+      var ll = coordsFor(p._pk);
+      if (!ll) { unplaced++; return; }
+      var c = cities[p._pk] || (cities[p._pk] = { n: 0, dom: {}, co: {}, ll: ll });
+      c.n++;
+      c.dom[p.domain] = (c.dom[p.domain] || 0) + 1;
+      if (p.company) c.co[p.company] = (c.co[p.company] || 0) + 1;
+    });
+    var keys = Object.keys(cities).sort(function (a, b) { return cities[b].n - cities[a].n; });
+    var max = keys.length ? cities[keys[0]].n : 1;
+    var sel = filterState.states.slice();
+    var zoomed = sel.length > 0;
+
+    var top = function (o, k) { return Object.keys(o).sort(function (a, b) { return o[b] - o[a]; }).slice(0, k); };
+    var lat = [], lon = [], size = [], color = [], text = [], cd = [];
+    keys.forEach(function (k) {
+      var c = cities[k], lead = top(c.dom, 1)[0];
+      var mix = DOMAINS.filter(function (d) { return c.dom[d]; })
+        .map(function (d) { return dLabel(d) + ' ' + Math.round(100 * c.dom[d] / c.n) + '%'; }).join(' · ');
+      lat.push(c.ll[0]); lon.push(c.ll[1]); size.push(c.n);
+      color.push(DOMAIN_COLORS[lead] || '#64748B');
+      cd.push(k);
+      text.push('<b>' + escHtml(cityLabels[k]) + '</b><br>' + fmtFull(c.n) + ' posting' + (c.n === 1 ? '' : 's') +
+                '<br>' + mix + '<br><span style="color:#64748B">Top employers: ' +
+                top(c.co, 3).map(function (n) { return escHtml(n.length > 32 ? n.slice(0, 31) + '…' : n); }).join(', ') + '</span>');
+    });
+
+    var maxPx = zoomed ? 38 : 30;
+    var traces = [];
+    if (zoomed) {
+      traces.push({
+        type: 'choropleth', locationmode: 'USA-states', locations: sel, z: sel.map(function () { return 1; }),
+        colorscale: [[0, '#EEF4FD'], [1, '#EEF4FD']], showscale: false, hoverinfo: 'skip',
+        marker: { line: { color: '#1F3864', width: 1.2 } }
+      });
+    }
+    traces.push({
+      type: 'scattergeo', locationmode: 'USA-states', lat: lat, lon: lon, customdata: cd,
+      text: text, hovertemplate: '%{text}<extra></extra>',
+      marker: {
+        size: size, sizemode: 'area', sizeref: 2 * max / (maxPx * maxPx), sizemin: zoomed ? 4 : 2.5,
+        color: color, opacity: 0.8, line: { color: '#fff', width: 0.6 }
+      }
+    });
+    if (filterState.city && cities[filterState.city]) {
+      var sc = cities[filterState.city];
+      traces.push({
+        type: 'scattergeo', lat: [sc.ll[0]], lon: [sc.ll[1]], hoverinfo: 'skip', customdata: [filterState.city],
+        marker: { size: [sc.n], sizemode: 'area', sizeref: 2 * max / (maxPx * maxPx), sizemin: zoomed ? 4 : 2.5,
+                  color: 'rgba(0,0,0,0)', line: { color: '#E07B39', width: 3 } }
+      });
+    }
+
+    var geo = {
+      scope: 'usa', projection: { type: 'albers usa' },
+      showland: true, landcolor: '#F4F7FB', showlakes: false,
+      subunitcolor: '#CBD5E1', subunitwidth: 0.6, countrycolor: '#CBD5E1',
+      bgcolor: 'rgba(0,0,0,0)'
+    };
+    if (zoomed) geo.fitbounds = 'locations';
+    Plotly.react('city-map', traces, layout({ height: 330, margin: { l: 0, r: 0, t: 0, b: 0 }, geo: geo, dragmode: false }),
+                 Object.assign({}, PLOTLY_CONFIG, { scrollZoom: false }));
+
+    if (!cityMapReady) {
+      cityMapReady = true;
+      el('city-map').on('plotly_click', function (ev) {
+        var pt = ev && ev.points && ev.points[0];
+        var k = pt && pt.customdata;
+        if (!k || typeof k !== 'string' || k.indexOf('|') < 0) return;
+        filterState.city = (filterState.city === k) ? '' : k;
+        renderAll();
+      });
+      el('city-top').addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-city]');
+        if (!b) return;
+        filterState.city = (filterState.city === b.dataset.city) ? '' : b.dataset.city;
+        renderAll();
+      });
+      el('city-legend').innerHTML = '<span>Colour = leading domain:</span>' + DOMAINS.map(function (d) {
+        return '<span><span class="sw" style="background:' + DOMAIN_COLORS[d] + '"></span>' + dLabel(d) + '</span>';
+      }).join('');
+    }
+
+    /* Header text */
+    var placed = keys.reduce(function (a, k) { return a + cities[k].n; }, 0);
+    if (!zoomed) {
+      el('city-map-title').textContent = 'Where the jobs are — nationwide';
+    } else if (sel.length === 1) {
+      el('city-map-title').textContent = titleCase(STATE_NAMES[sel[0]] || sel[0]);
+    } else {
+      el('city-map-title').textContent = sel.length + ' states selected';
+    }
+    el('city-map-sub').textContent = keys.length
+      ? fmtFull(placed) + ' postings in ' + fmtFull(keys.length) + ' cit' + (keys.length === 1 ? 'y' : 'ies') + ' · bubble size = postings · click a bubble to filter'
+      : 'No postings with a city for the current filters.';
+
+    /* Top cities — a keyboard-friendly way in, and the answer to "where?" at a glance */
+    el('city-top').innerHTML = keys.length ? '<span>Top cities:</span>' + keys.slice(0, 6).map(function (k) {
+      var lead = top(cities[k].dom, 1)[0];
+      return '<button type="button" data-city="' + escHtml(k) + '"' + (filterState.city === k ? ' class="on" aria-pressed="true"' : '') + '>' +
+             '<span class="dot" style="background:' + (DOMAIN_COLORS[lead] || '#64748B') + '"></span>' +
+             escHtml(cityLabels[k]) + ' · ' + fmt(cities[k].n) + '</button>';
+    }).join('') : '';
+
+    var notes = [];
+    if (stateOnly) notes.push(fmtFull(stateOnly) + ' posting' + (stateOnly === 1 ? '' : 's') + ' list only a state, not a city');
+    if (unplaced) notes.push(fmtFull(unplaced) + ' couldn’t be placed (unrecognised place name)');
+    el('city-map-note').textContent = notes.length ? '+ ' + notes.join(' · ') + '.' : '';
+  }
+  function titleCase(t) { return t.replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); }); }
 
   /* ── Boot ── */
   init();
