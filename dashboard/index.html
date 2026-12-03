@@ -486,7 +486,10 @@ input.keyword-input::placeholder { color: var(--text-muted); }
 #state-map-container { overflow-x: auto; }
 #state-map-container svg { display: block; }
 .hex-state { cursor: pointer; }
-.hex-state polygon { transition: fill 0.1s; }
+.hex-state polygon { transition: fill 0.15s, fill-opacity 0.15s; }
+.hex-state polygon.hex-selected { stroke: #E07B39; stroke-width: 3; }
+.hex-state:focus { outline: none; }
+.hex-state:focus-visible polygon { stroke: #E07B39; stroke-width: 3; }
 @media (max-width: 540px) {
   .date-input { width: 110px; }
   .geo-filter-panel { padding: 10px 16px 14px; }
@@ -593,6 +596,71 @@ input.keyword-input::placeholder { color: var(--text-muted); }
 @media (max-width: 540px) {
   .listings-panel { padding: 16px; }
 }
+
+/* ── Sticky filters + active-filter chips ── */
+.filter-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--bg);
+  box-shadow: 0 1px 0 var(--border);
+}
+.active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 32px;
+  background: var(--bg-alt);
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.active-filters[hidden] { display: none; }
+.active-filters .af-label { font-size: 10px; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-right: 4px; }
+.af-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 4px 3px 10px;
+  border: 1px solid var(--blue-light);
+  background: var(--ice);
+  color: var(--navy);
+  border-radius: 999px;
+  font-family: inherit; font-size: 12px; font-weight: 500;
+}
+.af-chip button {
+  border: none; background: transparent; color: var(--navy);
+  width: 18px; height: 18px; border-radius: 50%;
+  cursor: pointer; font-size: 13px; line-height: 1;
+}
+.af-chip button:hover, .af-chip button:focus-visible { background: var(--blue-light); outline: none; }
+.af-actions { margin-left: auto; display: flex; gap: 12px; }
+.af-link { border: none; background: none; color: var(--blue); font-family: inherit; font-size: 12px; cursor: pointer; padding: 0; }
+.af-link:hover { text-decoration: underline; }
+@media (max-width: 540px) { .active-filters { padding: 8px 16px; } }
+@media (max-width: 900px), (max-height: 600px) { .filter-sticky { position: static; } }
+
+/* ── Hints, clickable charts, skill chips ── */
+.hint {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 14px; height: 14px; margin-left: 4px;
+  border: 1px solid var(--border); border-radius: 50%;
+  font-size: 9px; font-weight: 600; color: var(--text-muted);
+  cursor: help; vertical-align: 1px;
+}
+.chart-sub { font-size: 11px; color: var(--text-muted); margin: -2px 0 4px; }
+.clickable .chart-plot .cursor-crosshair, .clickable .chart-plot .nsewdrag { cursor: pointer !important; }
+button.skill-chip { font-family: inherit; background: var(--bg); cursor: pointer; }
+button.skill-chip:hover { border-color: var(--blue); color: var(--navy); background: var(--ice); }
+.spotlight-filter-btn {
+  margin-top: 10px; padding: 6px 12px;
+  border: 1px solid var(--navy); background: var(--navy); color: #fff;
+  border-radius: 3px; font-family: inherit; font-size: 12px; cursor: pointer;
+}
+.spotlight-filter-btn:hover { background: var(--blue); border-color: var(--blue); }
+.geo-legend { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-muted); margin-top: 6px; }
+.geo-legend .ramp { width: 120px; height: 8px; border-radius: 2px; background: linear-gradient(90deg, #EEF4FD, #93C5FD, #2A78D6, #1F3864); }
+.data-notes { font-size: 11px; color: var(--text-muted); padding: 0 32px 16px; }
+.data-notes summary { cursor: pointer; color: var(--blue); }
+.data-notes ul { margin: 6px 0 0 18px; }
 </style>
 </head>
 <body>
@@ -631,6 +699,7 @@ input.keyword-input::placeholder { color: var(--text-muted); }
 
 <div id="dashboard">
 
+  <div class="filter-sticky">
   <div class="filter-strip">
     <div class="filter-group">
       <span class="filter-label">Domain</span>
@@ -681,7 +750,16 @@ input.keyword-input::placeholder { color: var(--text-muted); }
         <a href="#" class="date-clear-link" id="date-clear">Clear</a>
       </div>
     </div>
-    <span class="filter-count"><strong id="result-count">0</strong> postings</span>
+    <span class="filter-count"><strong id="result-count">0</strong> of <span id="result-total">0</span> postings</span>
+  </div>
+  <div class="active-filters" id="active-filters" hidden aria-live="polite">
+    <span class="af-label">Filters</span>
+    <span id="af-chips" style="display:contents"></span>
+    <span class="af-actions">
+      <button type="button" class="af-link" id="af-copy" title="Copy a link to this exact view">Copy link to this view</button>
+      <button type="button" class="af-link" id="af-reset">Reset all</button>
+    </span>
+  </div>
   </div>
 
   <div class="geo-filter-panel" id="geo-filter-panel" style="display:none">
@@ -694,6 +772,7 @@ input.keyword-input::placeholder { color: var(--text-muted); }
       </div>
     </div>
     <div id="state-map-container"></div>
+    <div class="geo-legend"><span>Fewer</span><span class="ramp"></span><span>More postings</span><span>· click states to filter</span></div>
   </div>
 
   <div class="kpi-strip">
@@ -702,33 +781,35 @@ input.keyword-input::placeholder { color: var(--text-muted); }
       <div class="kpi-label">Total postings</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-value" id="kpi-current">—</div>
-      <div class="kpi-label">Current era</div>
+      <div class="kpi-value" id="kpi-new">—</div>
+      <div class="kpi-label" id="kpi-new-label">New in latest run</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-value" id="kpi-high">—</div>
-      <div class="kpi-label">HIGH tier</div>
+      <div class="kpi-label">HIGH tier<span class="hint" tabindex="0" title="HIGH = relevance score 6–12 on the O*NET relevance rubric; MEDIUM = 2–5; LOW = 0–1.">?</span></div>
     </div>
     <div class="kpi-card">
       <div class="kpi-value" id="kpi-avg">—</div>
-      <div class="kpi-label">Avg relevance score</div>
+      <div class="kpi-label">Avg relevance score<span class="hint" tabindex="0" title="How closely a posting matches the domain's O*NET skill profile, from 0 (no match) to 12 (strong match).">?</span></div>
     </div>
   </div>
 
   <div class="chart-section">
     <div class="chart-grid">
-      <div class="chart-card" id="card-domain">
+      <div class="chart-card clickable" id="card-domain">
         <div class="chart-title">Postings by Domain</div>
+        <div class="chart-sub">Click a bar to filter by that domain</div>
         <div class="chart-plot" id="chart-domain"></div>
         <div class="chart-insight" id="insight-domain"></div>
       </div>
-      <div class="chart-card" id="card-tier">
-        <div class="chart-title">Postings by Relevance Tier</div>
+      <div class="chart-card clickable" id="card-tier">
+        <div class="chart-title">Postings by Relevance Tier<span class="hint" tabindex="0" title="HIGH = score 6–12, MEDIUM = 2–5, LOW = 0–1.">?</span></div>
+        <div class="chart-sub">Click a bar to show only that tier</div>
         <div class="chart-plot" id="chart-tier"></div>
         <div class="chart-insight" id="insight-tier"></div>
       </div>
       <div class="chart-card" id="card-source">
-        <div class="chart-title">Source Tracker</div>
+        <div class="chart-title">Source Tracker<span class="hint" tabindex="0" title="O*NET-mapped = share of postings matched to at least one O*NET skill. The last column counts postings first collected in the most recent run.">?</span></div>
         <div class="tracker-wrap" id="tracker-source"></div>
         <div class="chart-insight" id="insight-source"></div>
       </div>
@@ -741,8 +822,9 @@ input.keyword-input::placeholder { color: var(--text-muted); }
         <div class="chart-title">Monthly Postings by Domain</div>
         <div class="chart-plot" id="chart-trend"></div>
       </div>
-      <div class="chart-card full-width" id="card-skills">
+      <div class="chart-card full-width clickable" id="card-skills">
         <div class="chart-title">Top 15 Required Skills</div>
+        <div class="chart-sub">Click a skill for its breakdown, then filter the whole dashboard to it</div>
         <div class="chart-plot" id="chart-skills"></div>
         <div class="chart-insight" id="insight-skills"></div>
         <div class="spotlight-panel" id="spotlight-panel">
@@ -755,16 +837,21 @@ input.keyword-input::placeholder { color: var(--text-muted); }
           </div>
           <div class="chart-plot" id="chart-spotlight"></div>
           <div class="spotlight-pills" id="spotlight-pills"></div>
+          <button type="button" class="spotlight-filter-btn" id="spotlight-filter">Filter dashboard to this skill</button>
         </div>
       </div>
-      <div class="chart-card full-width" id="card-heatmap">
+      <div class="chart-card full-width clickable" id="card-heatmap">
         <div class="chart-title">O*NET Skills × Domain Heatmap</div>
+        <div class="chart-sub">Click a cell to filter by that domain and O*NET skill</div>
         <div class="chart-plot" id="chart-heatmap"></div>
       </div>
     </div>
   </div>
 
-</div>
+  <details class="data-notes" id="data-notes" hidden>
+    <summary>Data cleaning applied in this view</summary>
+    <ul id="data-notes-list"></ul>
+  </details>
 
 <div class="listings-panel" id="listings-panel" style="display:none">
   <div class="listings-header">
@@ -820,6 +907,8 @@ input.keyword-input::placeholder { color: var(--text-muted); }
   <span class="export-note" id="export-note"></span>
 </div>
 
+</div><!-- /#dashboard: listings + export live inside so the filter bar stays sticky over them -->
+
 <footer class="site-footer" id="site-footer" style="display:none">
   <span>Release: <strong id="footer-tag">—</strong></span>
   <span>Generated: <strong id="footer-generated">—</strong></span>
@@ -832,12 +921,16 @@ input.keyword-input::placeholder { color: var(--text-muted); }
   'use strict';
 
   /* ── Palette ── */
+  /* Distinct hues (not four blues) so domains stay tellable apart, incl. for colour-blind readers; matches the table pills */
   var DOMAIN_COLORS = {
     CS:             '#1F3864',
-    MBA:            '#2A78D6',
-    DATA_ANALYTICS: '#4B9AE8',
-    AI:             '#93C5FD'
+    MBA:            '#6B4EAC',
+    DATA_ANALYTICS: '#0D7377',
+    AI:             '#E07B39'
   };
+  var DOMAINS = ['CS', 'MBA', 'DATA_ANALYTICS', 'AI'];
+  var DOMAIN_LABEL = { ALL: 'All', CS: 'CS', MBA: 'MBA', DATA_ANALYTICS: 'Data Analytics', AI: 'AI' };
+  function dLabel(d) { return DOMAIN_LABEL[d] || d; }
   var TIER_COLORS = { HIGH: '#1F3864', MEDIUM: '#2A78D6', LOW: '#93C5FD' };
   var PLOTLY_CONFIG = { responsive: true, displayModeBar: false };
   var PLOTLY_LAYOUT_BASE = {
@@ -851,8 +944,90 @@ input.keyword-input::placeholder { color: var(--text-muted); }
   /* ── State ── */
   var allPostings = [];
   var allSources  = [];
-  var filterState = { domain: 'ALL', tiers: ['HIGH','MEDIUM','LOW'], source: 'ALL', era: 'ALL', keyword: '', dateFrom: '', dateTo: '', dateBasis: 'collected', states: [] };
+  var DEFAULT_FILTERS = { domain: 'ALL', tiers: ['HIGH','MEDIUM','LOW'], source: 'ALL', era: 'ALL', keyword: '', dateFrom: '', dateTo: '', dateBasis: 'collected', states: [], skill: '', onet: '' };
+  var filterState = JSON.parse(JSON.stringify(DEFAULT_FILTERS));
   var latestTag = '';
+  var latestRun = '';      /* most recent first_seen date across all postings */
+  var cleanStats = null;   /* what normalizePostings changed, shown under "Data cleaning applied" */
+
+  /* ── Data cleaning (display-side; the raw values are kept as *_raw) ──
+     1. "Washington, WA" / "Washington Navy Yard, WA" are DC postings mis-parsed as Washington State.
+     2. Employer name variants ("Apple" / "Apple Inc." / "Apple, Inc.") collapse to the most common spelling.
+     3. Employer names that are garbled text (CJK characters on US postings) are marked as unavailable.
+     4. Exact duplicates (same title, employer, location and posted date) are dropped. */
+  var DC_CITIES = { 'washington': 1, 'washington navy yard': 1, 'washington dc': 1, 'washington d c': 1 };
+  function companyKey(c) {
+    return (c || '').toLowerCase()
+      .replace(/\.com\b/g, '')
+      .replace(/[.,]/g, ' ')
+      .replace(/\b(inc|incorporated|corp|corporation|co|llc|ltd|plc|lp|group|gruppe|holdings|services|the|company)\b/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+  }
+  function normalizePostings(list) {
+    var stats = { dc: 0, md: 0, employerVariants: 0, employersMerged: 0, garbled: 0, dupes: 0 };
+
+    /* Locations */
+    list.forEach(function (p) {
+      var loc = p.location || '';
+      var parts = loc.split(',').map(function (t) { return t.trim(); });
+      if (parts.length >= 2 && parts[1] === 'WA') {
+        var city = parts[0].toLowerCase().replace(/\./g, ' ').replace(/\s+/g, ' ').trim();
+        if (DC_CITIES[city]) {
+          p.location_raw = loc; parts[1] = 'DC'; p.location = parts.join(', '); stats.dc++;
+        } else if (city === 'fort washington') {
+          p.location_raw = loc; parts[1] = 'MD'; p.location = parts.join(', '); stats.md++;
+        }
+      }
+    });
+
+    /* Employers: pick the most frequent spelling within each normalised group */
+    var groups = {};
+    list.forEach(function (p) {
+      if (p.company && /[㐀-鿿]/.test(p.company)) {
+        p.company_raw = p.company; p.company = 'Employer name unavailable'; stats.garbled++;
+        return;
+      }
+      var k = companyKey(p.company);
+      if (!k) return;
+      p._ck = k;
+      var g = groups[k] || (groups[k] = {});
+      g[p.company] = (g[p.company] || 0) + 1;
+    });
+    var canon = {};
+    Object.keys(groups).forEach(function (k) {
+      var names = Object.keys(groups[k]);
+      if (names.length > 1) { stats.employersMerged++; }
+      canon[k] = names.sort(function (a, b) { return groups[k][b] - groups[k][a]; })[0];
+    });
+    list.forEach(function (p) {
+      if (p._ck && canon[p._ck] !== p.company) { p.company_raw = p.company; p.company = canon[p._ck]; stats.employerVariants++; }
+    });
+
+    /* Exact duplicates */
+    var seen = {};
+    var out = list.filter(function (p) {
+      var key = [(p.title || '').toLowerCase().trim(), p._ck || '', (p.location || '').toLowerCase(), p.posted_date || ''].join('|');
+      delete p._ck;
+      if (seen[key]) { stats.dupes++; return false; }
+      seen[key] = 1;
+      return true;
+    });
+    cleanStats = stats;
+    return out;
+  }
+
+  function renderDataNotes() {
+    var s = cleanStats; if (!s) return;
+    var items = [];
+    if (s.dc) items.push(fmtFull(s.dc) + ' postings listed as “Washington, WA” (or Washington Navy Yard) were moved to Washington, DC.');
+    if (s.md) items.push(fmtFull(s.md) + ' “Fort Washington, WA” postings were moved to Maryland.');
+    if (s.employersMerged) items.push(fmtFull(s.employersMerged) + ' employers had several spellings (e.g. “Apple” / “Apple Inc.”); ' + fmtFull(s.employerVariants) + ' postings now use the most common spelling.');
+    if (s.garbled) items.push(fmtFull(s.garbled) + ' postings with an unreadable employer name are shown as “Employer name unavailable”.');
+    if (s.dupes) items.push(fmtFull(s.dupes) + ' exact duplicates (same title, employer, location and posted date) were removed.');
+    items.push('Exports include the cleaned values plus the originals in location_raw / company_raw where changed.');
+    el('data-notes-list').innerHTML = items.map(function (t) { return '<li>' + escHtml(t) + '</li>'; }).join('');
+    el('data-notes').hidden = false;
+  }
 
   /* ── Helpers ── */
   function fmt(n) {
@@ -991,8 +1166,10 @@ input.keyword-input::placeholder { color: var(--text-muted); }
 
   /* ── Data ready ── */
   function onDataReady(json) {
-    allPostings = (json.postings || []);
+    allPostings = normalizePostings(json.postings || []);
     var meta = json.metadata || {};
+    allPostings.forEach(function (p) { if (p.first_seen && p.first_seen > latestRun) latestRun = p.first_seen; });
+    el('result-total').textContent = fmtFull(allPostings.length);
 
     /* Populate source dropdown */
     var srcSet = {};
@@ -1022,10 +1199,15 @@ input.keyword-input::placeholder { color: var(--text-muted); }
     el('loader').style.display     = 'none';
     el('dashboard').style.display  = 'block';
 
+    readHash();
     attachFilterListeners();
     buildHexMap();
     initListings();
+    initActiveFilters();
+    syncControls();
+    renderDataNotes();
     renderAll();
+    initChartClicks();   /* Plotly attaches .on() only after the first plot */
     initTour();
     initSpotlight();
     initExports();
@@ -1034,9 +1216,13 @@ input.keyword-input::placeholder { color: var(--text-muted); }
   }
 
   /* ── Filtering ── */
-  function getFiltered() {
+  /* opts.ignoreStates: used by the map so it shades every state under the other filters */
+  function getFiltered(opts) {
+    opts = opts || {};
     var kw = filterState.keyword.toLowerCase();
     return allPostings.filter(function (p) {
+      if (filterState.skill && (p.required_skills || []).indexOf(filterState.skill) === -1) return false;
+      if (filterState.onet && (p.onet_skills || []).indexOf(filterState.onet) === -1) return false;
       if (filterState.domain !== 'ALL' && p.domain !== filterState.domain) return false;
       if (filterState.tiers.indexOf(p.relevance_tier) === -1) return false;
       if (filterState.source !== 'ALL' && p.source !== filterState.source) return false;
@@ -1045,7 +1231,7 @@ input.keyword-input::placeholder { color: var(--text-muted); }
       var d = (filterState.dateBasis === 'collected' && p.first_seen) ? p.first_seen : p.posted_date;
       if (filterState.dateFrom && d && d < filterState.dateFrom) return false;
       if (filterState.dateTo   && d && d > filterState.dateTo)   return false;
-      if (filterState.states.length > 0) {
+      if (!opts.ignoreStates && filterState.states.length > 0) {
         var st = extractState(p.location);
         if (!st || filterState.states.indexOf(st) === -1) return false;
       }
@@ -1063,19 +1249,24 @@ input.keyword-input::placeholder { color: var(--text-muted); }
     el('result-count').textContent = fmtFull(filtered.length);
     updateAnnotations(filtered);
     updateExportNote(filtered);
+    updateHexColors();
+    updateGeoCount();
+    renderActiveFilters();
+    writeHash();
     closeSpotlight();
   }
 
   /* ── KPIs ── */
   function renderKPIs(data) {
     var total   = data.length;
-    var current = data.filter(function (p) { return p.era === 'current'; }).length;
+    var fresh   = latestRun ? data.filter(function (p) { return p.first_seen === latestRun; }).length : 0;
     var high    = data.filter(function (p) { return p.relevance_tier === 'HIGH'; }).length;
     var scores  = data.map(function (p) { return p.relevance_score || 0; });
     var avg     = scores.length ? (scores.reduce(function (a, b) { return a + b; }, 0) / scores.length).toFixed(1) : '—';
 
     el('kpi-total').textContent   = fmt(total);
-    el('kpi-current').textContent = fmt(current);
+    el('kpi-new').textContent     = latestRun ? fmt(fresh) : '—';
+    el('kpi-new-label').textContent = latestRun ? 'New in run of ' + niceDate(latestRun) : 'New in latest run';
     el('kpi-high').textContent    = fmt(high);
     el('kpi-avg').textContent     = avg;
   }
@@ -1106,19 +1297,22 @@ input.keyword-input::placeholder { color: var(--text-muted); }
 
   function renderDomainChart(data) {
     var counts = countBy(data, 'domain');
-    var domains = ['CS', 'MBA', 'DATA_ANALYTICS', 'AI'];
+    var domains = DOMAINS;
     var vals = domains.map(function (d) { return counts[d] || 0; });
-    var colors = domains.map(function (d) { return DOMAIN_COLORS[d] || '#CBD5E1'; });
+    var colors = domains.map(function (d) {
+      return (filterState.domain === 'ALL' || filterState.domain === d) ? (DOMAIN_COLORS[d] || '#CBD5E1') : '#CBD5E1';
+    });
 
     var trace = {
-      type: 'bar', x: domains, y: vals,
+      type: 'bar', x: domains.map(dLabel), y: vals, customdata: domains,
       marker: { color: colors },
       text: vals.map(function (v) { return fmt(v); }),
       textposition: 'outside',
+      cliponaxis: false,
       hovertemplate: '<b>%{x}</b><br>%{y:,} postings<extra></extra>'
     };
     var lay = layout({
-      margin:  { l: 40, r: 10, t: 20, b: 50 },
+      margin:  { l: 40, r: 10, t: 30, b: 50 },
       height:  220,
       yaxis: { showgrid: true, gridcolor: '#EDF2F7', zeroline: false },
       xaxis: { fixedrange: true },
@@ -1315,22 +1509,17 @@ input.keyword-input::placeholder { color: var(--text-muted); }
     el('geo-select-all').addEventListener('click', function (e) {
       e.preventDefault();
       filterState.states = STATE_GRID.map(function (s) { return s[0]; });
-      updateHexColors();
-      updateGeoCount();
       renderAll();
     });
     el('geo-clear').addEventListener('click', function (e) {
       e.preventDefault();
       filterState.states = [];
-      updateHexColors();
-      updateGeoCount();
       renderAll();
     });
   }
 
   /* ── Monthly trend line chart ── */
   function renderTrendChart(data) {
-    var DOMAINS = ['CS', 'MBA', 'DATA_ANALYTICS', 'AI'];
     var buckets = {};
     data.forEach(function (p) {
       if (!p.posted_date) return;
@@ -1349,16 +1538,16 @@ input.keyword-input::placeholder { color: var(--text-muted); }
       }]}), PLOTLY_CONFIG);
       return;
     }
-    var dCols = ['#1F3864','#2A78D6','#4B9AE8','#93C5FD'];
-    var traces = DOMAINS.map(function (dom, i) {
+    var traces = DOMAINS.map(function (dom) {
+      var c = DOMAIN_COLORS[dom];
       return {
         type: 'scatter', mode: 'lines+markers',
-        name: dom,
+        name: dLabel(dom),
         x: months,
         y: months.map(function (m) { return buckets[m][dom] || 0; }),
-        line: { color: dCols[i], width: 2 },
-        marker: { color: dCols[i], size: 4 },
-        hovertemplate: '<b>' + dom + '</b> %{x}: %{y:,}<extra></extra>'
+        line: { color: c, width: 2 },
+        marker: { color: c, size: 4 },
+        hovertemplate: '<b>' + dLabel(dom) + '</b> %{x}: %{y:,}<extra></extra>'
       };
     });
     var lay = layout({
@@ -1401,7 +1590,6 @@ input.keyword-input::placeholder { color: var(--text-muted); }
 
   /* ── O*NET × Domain heatmap ── */
   function renderHeatmap(data) {
-    var DOMAINS = ['CS', 'MBA', 'DATA_ANALYTICS', 'AI'];
     /* Pre-index skills per domain */
     var skillDomainCounts = {};
     DOMAINS.forEach(function (d) { skillDomainCounts[d] = {}; });
@@ -1432,7 +1620,7 @@ input.keyword-input::placeholder { color: var(--text-muted); }
     });
     var trace = {
       type: 'heatmap',
-      x: DOMAINS, y: top15, z: matrix,
+      x: DOMAINS.map(dLabel), y: top15, z: matrix,
       colorscale: [[0,'#EEF4FD'],[0.2,'#93C5FD'],[0.5,'#2A78D6'],[1,'#1F3864']],
       hovertemplate: '<b>%{y}</b> × %{x}<br>%{z:,} postings<extra></extra>',
       showscale: true,
@@ -1456,7 +1644,7 @@ input.keyword-input::placeholder { color: var(--text-muted); }
     data.forEach(function (p) { domC[p.domain] = (domC[p.domain] || 0) + 1; });
     var topDom = Object.keys(domC).sort(function (a, b) { return domC[b] - domC[a]; })[0] || '';
     setInsight('insight-domain', topDom
-      ? topDom + ' represents ' + Math.round((domC[topDom] / total) * 100) + '% of postings under current filters.'
+      ? dLabel(topDom) + ' represents ' + Math.round((domC[topDom] / total) * 100) + '% of postings under current filters.'
       : '');
 
     /* Tier */
@@ -1510,6 +1698,11 @@ input.keyword-input::placeholder { color: var(--text-muted); }
 
   function initSpotlight() {
     el('spotlight-close').addEventListener('click', closeSpotlight);
+    el('spotlight-filter').addEventListener('click', function () {
+      if (!currentSpotlight) return;
+      filterState.skill = (filterState.skill === currentSpotlight) ? '' : currentSpotlight;
+      renderAll();
+    });
     var chartEl = el('chart-skills');
     if (chartEl && chartEl.on) {
       chartEl.on('plotly_click', function (evtData) {
@@ -1525,7 +1718,6 @@ input.keyword-input::placeholder { color: var(--text-muted); }
 
   function openSpotlight(skill, data) {
     currentSpotlight = skill;
-    var DOMAINS = ['CS', 'MBA', 'DATA_ANALYTICS', 'AI'];
     var total = data.length || 1;
     var withSkill = data.filter(function (p) {
       var sks = p.required_skills || [];
@@ -1543,8 +1735,8 @@ input.keyword-input::placeholder { color: var(--text-muted); }
       return withSkill.filter(function (p) { return p.domain === d; }).length;
     });
     Plotly.react('chart-spotlight', [{
-      type: 'bar', x: DOMAINS, y: domCounts,
-      marker: { color: ['#1F3864','#2A78D6','#4B9AE8','#93C5FD'] },
+      type: 'bar', x: DOMAINS.map(dLabel), y: domCounts,
+      marker: { color: DOMAINS.map(function (d) { return DOMAIN_COLORS[d]; }) },
       hovertemplate: '<b>%{x}</b>: %{y:,}<extra></extra>'
     }], layout({
       height: 150,
@@ -1563,6 +1755,8 @@ input.keyword-input::placeholder { color: var(--text-muted); }
       pills.appendChild(span);
     });
 
+    var fbtn = el('spotlight-filter');
+    fbtn.textContent = filterState.skill === skill ? 'Remove “' + skill + '” filter' : 'Filter dashboard to “' + skill + '”';
     el('spotlight-panel').classList.add('open');
     setTimeout(function () {
       el('spotlight-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -1577,8 +1771,9 @@ input.keyword-input::placeholder { color: var(--text-muted); }
 
   /* ── Guided tour ── */
   var TOUR_STEPS = [
-    { target: '.kpi-strip',    text: 'These four metrics summarize the full dataset — total postings, current-era count, HIGH-tier count, and average relevance score. They update as you change filters.' },
-    { target: '#domain-toggle', text: 'Use the domain buttons to focus on CS, MBA, Data Analytics, or AI job postings. All charts and KPIs update live.' },
+    { target: '.kpi-strip',    text: 'These four metrics summarize the filtered data — total postings, postings new in the latest weekly run, HIGH-tier count, and average relevance score. They update as you change filters.' },
+    { target: '#active-filters', text: 'Every filter you apply shows up here as a chip. Remove one with ×, clear everything with Reset all, or copy a link that reopens this exact view.' },
+    { target: '#domain-toggle', text: 'Use the domain buttons to focus on CS, MBA, Data Analytics, or AI job postings — or click a bar in any chart. All charts and KPIs update live.' },
     { target: '#card-tier',    text: 'HIGH tier postings score 6–12 on the O*NET relevance rubric. MEDIUM is 2–5. These thresholds are set in the pipeline configuration.' },
     { target: '#card-skills',  text: 'Click any bar in the Top Skills chart to open the Skill Spotlight — a cross-domain breakdown with sample job titles for that skill.' },
     { target: '.export-panel', text: 'Download the currently filtered dataset as CSV, XLSX, or JSON. The file will reflect whatever domain, tier, and keyword filters are active.' }
@@ -1641,6 +1836,7 @@ input.keyword-input::placeholder { color: var(--text-muted); }
     if (note) note.textContent = fmtFull(data.length) + ' records match current filters';
   }
 
+  var EXPORT_COLS = ['title','company','location','domain','era','relevance_score','relevance_tier','source','posted_date','first_seen','job_url','required_skills','onet_skills','company_raw','location_raw'];
   function flatArr(arr) { return Array.isArray(arr) ? arr.join('|') : (arr || ''); }
 
   function download(filename, content, mime) {
@@ -1654,7 +1850,7 @@ input.keyword-input::placeholder { color: var(--text-muted); }
   }
 
   function exportCSV() {
-    var COLS = ['title','company','location','domain','era','relevance_score','relevance_tier','source','posted_date','job_url','required_skills','onet_skills'];
+    var COLS = EXPORT_COLS;
     var filtered = getFiltered();
     var header = COLS.join(',');
     var rows = filtered.map(function (p) {
@@ -1682,7 +1878,7 @@ input.keyword-input::placeholder { color: var(--text-muted); }
       exportCSV();
       return;
     }
-    var COLS = ['title','company','location','domain','era','relevance_score','relevance_tier','source','posted_date','job_url','required_skills','onet_skills'];
+    var COLS = EXPORT_COLS;
     var filtered = getFiltered();
     var postRows = [COLS].concat(filtered.map(function (p) {
       return COLS.map(function (c) {
@@ -1705,7 +1901,7 @@ input.keyword-input::placeholder { color: var(--text-muted); }
   }
 
   /* ── Job listings table ── */
-  var ROWS_PER_PAGE = 500;
+  var ROWS_PER_PAGE = 50;
   var listingsState = { page: 1, sortCol: 'score', sortDir: 'desc' };
 
   function escHtml(s) {
@@ -1719,7 +1915,7 @@ input.keyword-input::placeholder { color: var(--text-muted); }
   }
 
   function domainPill(d) {
-    return pill(d, {CS:'#1F3864',MBA:'#6B4EAC',DATA_ANALYTICS:'#0D7377',AI:'#2D6A4F'}[d] || '#64748B');
+    return pill(dLabel(d), DOMAIN_COLORS[d] || '#64748B');
   }
   function sourcePill(s) {
     return pill(s, {USAJOBS:'#2A78D6',JOOBLE:'#E07B39'}[s] || '#64748B');
@@ -1739,8 +1935,10 @@ input.keyword-input::placeholder { color: var(--text-muted); }
     if (!skills.length) return '—';
     var shown = skills.slice(0, 4);
     var rest  = skills.length - shown.length;
-    var html  = shown.map(function (s) { return '<span class="skill-chip">' + escHtml(s) + '</span>'; }).join('');
-    if (rest > 0) html += '<span class="skill-chip skill-more">+' + rest + '</span>';
+    var html  = shown.map(function (s) {
+      return '<button type="button" class="skill-chip" data-skill="' + escHtml(s) + '" title="Filter to postings that require ' + escHtml(s) + '">' + escHtml(s) + '</button>';
+    }).join('');
+    if (rest > 0) html += '<span class="skill-chip skill-more" tabindex="0" title="' + escHtml(skills.slice(4).join(', ')) + '">+' + rest + '</span>';
     return html;
   }
 
@@ -1821,6 +2019,13 @@ input.keyword-input::placeholder { color: var(--text-muted); }
     el('pager-next').addEventListener('click', function () {
       var pages = Math.max(1, Math.ceil(getFiltered().length / ROWS_PER_PAGE));
       if (listingsState.page < pages) { listingsState.page++; renderListings(getFiltered()); }
+    });
+    el('listings-body').addEventListener('click', function (e) {
+      var chip = e.target.closest('button.skill-chip');
+      if (!chip) return;
+      filterState.skill = chip.dataset.skill;
+      renderAll();
+      el('dashboard').scrollIntoView({ behavior: 'smooth' });
     });
     el('listings-panel').style.display = '';
   }
@@ -1913,23 +2118,23 @@ input.keyword-input::placeholder { color: var(--text-muted); }
       txt.id = 'hex-txt-' + abbr;
       txt.textContent = abbr;
 
+      var tip = document.createElementNS(NS, 'title');
+      tip.id = 'hex-tip-' + abbr;
+      tip.textContent = abbr;
+
+      g.appendChild(tip);
       g.appendChild(poly);
       g.appendChild(txt);
       svg.appendChild(g);
 
+      g.setAttribute('tabindex', '0');
+      g.setAttribute('role', 'button');
       g.addEventListener('click', function () { toggleState(abbr); });
-      g.addEventListener('mouseenter', function () {
-        if (filterState.states.indexOf(abbr) === -1) {
-          poly.setAttribute('fill', '#2A78D6');
-          txt.setAttribute('fill', '#fff');
-        }
+      g.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleState(abbr); }
       });
-      g.addEventListener('mouseleave', function () {
-        if (filterState.states.indexOf(abbr) === -1) {
-          poly.setAttribute('fill', '#E8ECF0');
-          txt.setAttribute('fill', '#64748B');
-        }
-      });
+      g.addEventListener('mouseenter', function () { poly.setAttribute('stroke', '#E07B39'); poly.setAttribute('stroke-width', '2.5'); });
+      g.addEventListener('mouseleave', function () { poly.setAttribute('stroke', '#fff'); poly.setAttribute('stroke-width', '2'); });
     });
 
     container.appendChild(svg);
@@ -1940,26 +2145,184 @@ input.keyword-input::placeholder { color: var(--text-muted); }
     var idx = filterState.states.indexOf(abbr);
     if (idx === -1) filterState.states.push(abbr);
     else filterState.states.splice(idx, 1);
-    updateHexColors();
-    updateGeoCount();
     renderAll();
   }
 
+  /* Shade each state by postings under every filter except geography (log scale so
+     CA/TX/VA don't wash out everyone else). Selected states get an orange outline. */
   function updateHexColors() {
+    var counts = {};
+    getFiltered({ ignoreStates: true }).forEach(function (p) {
+      var st = extractState(p.location);
+      if (st) counts[st] = (counts[st] || 0) + 1;
+    });
+    var max = 0;
+    Object.keys(counts).forEach(function (k) { if (counts[k] > max) max = counts[k]; });
+    var anySel = filterState.states.length > 0;
     STATE_GRID.forEach(function (s) {
       var abbr = s[0];
       var poly = document.getElementById('hex-' + abbr);
       var txt  = document.getElementById('hex-txt-' + abbr);
+      var tip  = document.getElementById('hex-tip-' + abbr);
       if (!poly || !txt) return;
+      var n = counts[abbr] || 0;
+      var t = (n && max) ? Math.log(1 + n) / Math.log(1 + max) : 0;
+      var fill = n ? rampColor(t) : '#F1F4F8';
       var sel = filterState.states.indexOf(abbr) !== -1;
-      poly.setAttribute('fill', sel ? '#1F3864' : '#E8ECF0');
-      txt.setAttribute('fill', sel ? '#fff' : '#64748B');
+      poly.setAttribute('fill', fill);
+      poly.setAttribute('fill-opacity', (anySel && !sel) ? '0.45' : '1');
+      poly.style.outline = 'none';
+      poly.setAttribute('class', sel ? 'hex-selected' : '');
+      txt.setAttribute('fill', t > 0.55 ? '#fff' : '#1A2332');
+      txt.setAttribute('font-weight', sel ? '700' : '500');
+      if (tip) tip.textContent = abbr + ': ' + fmtFull(n) + ' posting' + (n === 1 ? '' : 's') + (sel ? ' (selected — click to remove)' : ' — click to filter');
     });
+  }
+  function rampColor(t) {
+    var stops = ['#EEF4FD', '#93C5FD', '#2A78D6', '#1F3864'];
+    var seg = Math.min(stops.length - 2, Math.floor(t * (stops.length - 1)));
+    var local = t * (stops.length - 1) - seg;
+    return lerpColor(stops[seg], stops[seg + 1], Math.max(0, Math.min(1, local)));
   }
 
   function updateGeoCount() {
     var n = filterState.states.length;
     el('geo-filter-count').textContent = n === 0 ? 'All States' : n + ' State' + (n !== 1 ? 's' : '') + ' selected';
+  }
+
+  /* ── Small helpers for the new UI ── */
+  function niceDate(iso) {
+    var d = new Date(iso + 'T00:00:00');
+    return isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
+
+  /* ── Click any chart to filter ── */
+  function initChartClicks() {
+    el('chart-domain').on('plotly_click', function (ev) {
+      var d = ev && ev.points && ev.points[0] && ev.points[0].customdata;
+      if (!d) return;
+      filterState.domain = (filterState.domain === d) ? 'ALL' : d;
+      syncControls(); renderAll();
+    });
+    el('chart-tier').on('plotly_click', function (ev) {
+      var t = ev && ev.points && ev.points[0] && ev.points[0].y;
+      if (!t) return;
+      filterState.tiers = (filterState.tiers.length === 1 && filterState.tiers[0] === t) ? ['HIGH','MEDIUM','LOW'] : [t];
+      syncControls(); renderAll();
+    });
+    el('chart-heatmap').on('plotly_click', function (ev) {
+      var pt = ev && ev.points && ev.points[0];
+      if (!pt) return;
+      var dom = DOMAINS[DOMAINS.map(dLabel).indexOf(pt.x)];
+      var same = filterState.onet === pt.y && filterState.domain === dom;
+      filterState.onet   = same ? '' : pt.y;
+      filterState.domain = same ? 'ALL' : (dom || 'ALL');
+      syncControls(); renderAll();
+    });
+  }
+
+  /* ── Push filterState back into the form controls (after chip removal, chart clicks, URL load) ── */
+  function syncControls() {
+    el('domain-toggle').querySelectorAll('.toggle-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.val === filterState.domain); });
+    el('era-toggle').querySelectorAll('.toggle-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.val === filterState.era); });
+    el('tier-high').checked = filterState.tiers.indexOf('HIGH') !== -1;
+    el('tier-med').checked  = filterState.tiers.indexOf('MEDIUM') !== -1;
+    el('tier-low').checked  = filterState.tiers.indexOf('LOW') !== -1;
+    el('source-select').value = filterState.source;
+    if (el('source-select').value !== filterState.source) { filterState.source = 'ALL'; el('source-select').value = 'ALL'; }
+    el('keyword-input').value = filterState.keyword;
+    el('date-from').value = filterState.dateFrom;
+    el('date-to').value   = filterState.dateTo;
+    if (!el('date-basis').disabled) el('date-basis').value = filterState.dateBasis;
+  }
+
+  /* ── Active-filter chips ── */
+  function activeFilterList() {
+    var f = filterState, out = [];
+    if (f.domain !== 'ALL') out.push({ label: 'Domain: ' + dLabel(f.domain), clear: function () { f.domain = 'ALL'; } });
+    if (f.tiers.length !== 3) out.push({ label: 'Tier: ' + (f.tiers.length ? f.tiers.join(' + ') : 'none'), clear: function () { f.tiers = ['HIGH','MEDIUM','LOW']; } });
+    if (f.source !== 'ALL') out.push({ label: 'Source: ' + f.source, clear: function () { f.source = 'ALL'; } });
+    if (f.era !== 'ALL') out.push({ label: 'Era: ' + f.era, clear: function () { f.era = 'ALL'; } });
+    if (f.keyword) out.push({ label: 'Title: “' + f.keyword + '”', clear: function () { f.keyword = ''; } });
+    if (f.dateFrom || f.dateTo) out.push({ label: (f.dateBasis === 'collected' ? 'Collected ' : 'Posted ') + (f.dateFrom || '…') + ' – ' + (f.dateTo || '…'), clear: function () { f.dateFrom = ''; f.dateTo = ''; } });
+    if (f.states.length) out.push({ label: 'States: ' + (f.states.length > 4 ? f.states.slice(0, 4).join(', ') + ' +' + (f.states.length - 4) : f.states.join(', ')), clear: function () { f.states = []; } });
+    if (f.skill) out.push({ label: 'Skill: ' + f.skill, clear: function () { f.skill = ''; } });
+    if (f.onet) out.push({ label: 'O*NET: ' + f.onet, clear: function () { f.onet = ''; } });
+    return out;
+  }
+  var activeChips = [];
+  function renderActiveFilters() {
+    activeChips = activeFilterList();
+    var box = el('active-filters');
+    box.hidden = activeChips.length === 0;
+    el('af-chips').innerHTML = activeChips.map(function (c, i) {
+      return '<span class="af-chip">' + escHtml(c.label) +
+             '<button type="button" data-i="' + i + '" aria-label="Remove filter ' + escHtml(c.label) + '">×</button></span>';
+    }).join('');
+  }
+  function initActiveFilters() {
+    el('af-chips').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-i]');
+      if (!b) return;
+      activeChips[+b.dataset.i].clear();
+      syncControls(); renderAll();
+    });
+    el('af-reset').addEventListener('click', function () {
+      var basis = filterState.dateBasis;
+      filterState = JSON.parse(JSON.stringify(DEFAULT_FILTERS));
+      if (el('date-basis').disabled) filterState.dateBasis = basis;
+      syncControls(); renderAll();
+    });
+    el('af-copy').addEventListener('click', function () {
+      var btn = this, url = location.href;
+      var done = function () { btn.textContent = 'Link copied ✓'; setTimeout(function () { btn.textContent = 'Copy link to this view'; }, 1800); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { prompt('Copy this link:', url); });
+      else prompt('Copy this link:', url);
+    });
+    window.addEventListener('hashchange', function () {
+      if (location.hash === lastHash) return;
+      filterState = JSON.parse(JSON.stringify(DEFAULT_FILTERS));
+      readHash(); syncControls(); renderAll();
+    });
+  }
+
+  /* ── Shareable views: filters live in the URL hash (#domain=AI&states=PA,NJ&skill=Python) ── */
+  var lastHash = '';
+  function writeHash() {
+    var f = filterState, q = [];
+    var add = function (k, v) { q.push(k + '=' + encodeURIComponent(v)); };
+    if (f.domain !== 'ALL') add('domain', f.domain);
+    if (f.tiers.length !== 3) add('tiers', f.tiers.join(','));
+    if (f.source !== 'ALL') add('source', f.source);
+    if (f.era !== 'ALL') add('era', f.era);
+    if (f.keyword) add('q', f.keyword);
+    if (f.dateFrom) add('from', f.dateFrom);
+    if (f.dateTo) add('to', f.dateTo);
+    if ((f.dateFrom || f.dateTo) && f.dateBasis !== 'collected') add('basis', f.dateBasis);
+    if (f.states.length) add('states', f.states.join(','));
+    if (f.skill) add('skill', f.skill);
+    if (f.onet) add('onet', f.onet);
+    lastHash = q.length ? '#' + q.join('&') : '';
+    if (location.hash !== lastHash) history.replaceState(null, '', location.pathname + location.search + lastHash);
+  }
+  function readHash() {
+    var h = location.hash.replace(/^#/, '');
+    if (!h) return;
+    h.split('&').forEach(function (kv) {
+      var i = kv.indexOf('='); if (i < 0) return;
+      var k = kv.slice(0, i), v = decodeURIComponent(kv.slice(i + 1));
+      if (k === 'domain' && (v === 'ALL' || DOMAINS.indexOf(v) !== -1)) filterState.domain = v;
+      else if (k === 'tiers') filterState.tiers = v.split(',').filter(function (t) { return ['HIGH','MEDIUM','LOW'].indexOf(t) !== -1; });
+      else if (k === 'source') filterState.source = v;
+      else if (k === 'era' && ['current','historical'].indexOf(v) !== -1) filterState.era = v;
+      else if (k === 'q') filterState.keyword = v;
+      else if (k === 'from' && /^\d{4}-\d{2}-\d{2}$/.test(v)) filterState.dateFrom = v;
+      else if (k === 'to' && /^\d{4}-\d{2}-\d{2}$/.test(v)) filterState.dateTo = v;
+      else if (k === 'basis' && (v === 'posted' || v === 'collected')) filterState.dateBasis = v;
+      else if (k === 'states') filterState.states = v.split(',').filter(function (s) { return STATE_GRID.some(function (g) { return g[0] === s; }); });
+      else if (k === 'skill') filterState.skill = v;
+      else if (k === 'onet') filterState.onet = v;
+    });
   }
 
   /* ── Boot ── */
