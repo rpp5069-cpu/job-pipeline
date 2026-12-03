@@ -858,6 +858,7 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
       <div class="chart-card full-width" id="card-trend">
         <div class="chart-title">Monthly Postings by Domain</div>
         <div class="chart-plot" id="chart-trend"></div>
+        <div class="chart-insight" id="insight-trend"></div>
       </div>
       <div class="chart-card full-width clickable" id="card-skills">
         <div class="chart-title">Top 15 Required Skills</div>
@@ -1610,17 +1611,23 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
   }
 
   /* ── Monthly trend line chart ── */
+  /* The chart starts at May 2026, when collection effectively began; the few older
+     postings (listings still open when collection started) are counted in a note instead. */
+  var TREND_START = '2026-05';
   function renderTrendChart(data) {
-    var buckets = {};
+    var buckets = {}, before = 0;
     data.forEach(function (p) {
       if (!p.posted_date) return;
-      var d = new Date(p.posted_date);
-      if (isNaN(d.getTime())) return;
-      var key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      var key = String(p.posted_date).slice(0, 7);
+      if (!/^\d{4}-\d{2}$/.test(key)) return;
+      if (key < TREND_START) { before++; return; }
       if (!buckets[key]) { buckets[key] = { CS: 0, MBA: 0, DATA_ANALYTICS: 0, AI: 0 }; }
       if (buckets[key][p.domain] !== undefined) buckets[key][p.domain]++;
     });
     var months = Object.keys(buckets).sort();
+    setInsight('insight-trend', before
+      ? 'Starts May 2026. ' + fmtFull(before) + ' posting' + (before === 1 ? '' : 's') + ' dated earlier (older listings still open when collection began) ' + (before === 1 ? 'is' : 'are') + ' not shown.'
+      : '');
     if (months.length < 2) {
       Plotly.react('chart-trend', [], layout({ height: 240, annotations: [{
         text: 'Insufficient date data for current filters',
