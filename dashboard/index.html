@@ -756,7 +756,7 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
     </div>
     <div class="filter-group">
       <span class="filter-label">Title search</span>
-      <input class="keyword-input" type="text" id="keyword-input" placeholder="e.g. machine learning">
+      <input class="keyword-input" type="text" id="keyword-input" placeholder="e.g. machine learning" title="Searches job titles. Short terms like AI or BI must start or end a word (AI matches GenAI, not Containers).">
     </div>
     <div class="filter-group">
       <span class="filter-label">Date range</span>
@@ -788,7 +788,7 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
       <span class="filter-label">Geography</span>
       <span class="geo-filter-count" id="geo-filter-count">All States</span>
       <div class="geo-filter-links">
-        <a href="#" id="geo-select-all">Select All</a>
+        <a href="#" id="geo-select-all" title="Selects every state. Postings with no state listed (remote or nationwide roles) are then left out, so the total drops.">Select All</a>
         <a href="#" id="geo-clear">Clear</a>
       </div>
     </div>
@@ -823,7 +823,7 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
     </div>
     <div class="kpi-card">
       <div class="kpi-value" id="kpi-high">—</div>
-      <div class="kpi-label">HIGH tier<span class="hint" tabindex="0" title="HIGH = relevance score 6–12 on the O*NET relevance rubric; MEDIUM = 2–5; LOW = 0–1.">?</span></div>
+      <div class="kpi-label">HIGH tier<span class="hint" tabindex="0" title="HIGH = relevance score 6–12 on the O*NET relevance rubric; MEDIUM = 4–5; LOW = 2–3.">?</span></div>
     </div>
     <div class="kpi-card">
       <div class="kpi-value" id="kpi-avg">—</div>
@@ -840,7 +840,7 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
         <div class="chart-insight" id="insight-domain"></div>
       </div>
       <div class="chart-card clickable" id="card-tier">
-        <div class="chart-title">Postings by Relevance Tier<span class="hint" tabindex="0" title="HIGH = score 6–12, MEDIUM = 2–5, LOW = 0–1.">?</span></div>
+        <div class="chart-title">Postings by Relevance Tier<span class="hint" tabindex="0" title="HIGH = score 6–12, MEDIUM = 4–5, LOW = 2–3.">?</span></div>
         <div class="chart-sub">Click a bar to show only that tier</div>
         <div class="chart-plot" id="chart-tier"></div>
         <div class="chart-insight" id="insight-tier"></div>
@@ -1290,6 +1290,21 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
   }
 
   /* ── Filtering ── */
+  /* Title search. Long terms match anywhere ("analyst" finds "Data Analyst II").
+     Short terms must start or end a word, so "AI" finds "AI Engineer" and "GenAI"
+     but not "Containers" or "Maintenance", and "BI" finds "Power BI" but not "Mobile".
+     A single letter ("R") must be a whole word. */
+  var kwCache = { kw: null, re: null };
+  function titleMatches(title, kw) {
+    if (!title) return false;
+    if (kw.length > 3) return title.toLowerCase().indexOf(kw) !== -1;
+    if (kwCache.kw !== kw) {
+      var e = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      kwCache = { kw: kw, re: new RegExp(kw.length === 1 ? '\\b' + e + '\\b' : '\\b' + e + '|' + e + '\\b', 'i') };
+    }
+    return kwCache.re.test(title);
+  }
+
   /* opts.ignoreStates: used by the map so it shades every state under the other filters */
   function getFiltered(opts) {
     opts = opts || {};
@@ -1302,7 +1317,7 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
       if (filterState.tiers.indexOf(p.relevance_tier) === -1) return false;
       if (filterState.source !== 'ALL' && p.source !== filterState.source) return false;
       if (filterState.era !== 'ALL' && p.era !== filterState.era) return false;
-      if (kw && p.title && p.title.toLowerCase().indexOf(kw) === -1) return false;
+      if (kw && !titleMatches(p.title, kw)) return false;
       var d = (filterState.dateBasis === 'collected' && p.first_seen) ? p.first_seen : p.posted_date;
       if (filterState.dateFrom && d && d < filterState.dateFrom) return false;
       if (filterState.dateTo   && d && d > filterState.dateTo)   return false;
@@ -1850,7 +1865,7 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
     { target: '.kpi-strip',    text: 'These four metrics summarize the filtered data — total postings, postings new in the latest weekly run, HIGH-tier count, and average relevance score. They update as you change filters.' },
     { target: '#active-filters', text: 'Every filter you apply shows up here as a chip. Remove one with ×, clear everything with Reset all, or copy a link that reopens this exact view.' },
     { target: '#domain-toggle', text: 'Use the domain buttons to focus on CS, MBA, Data Analytics, or AI job postings — or click a bar in any chart. All charts and KPIs update live.' },
-    { target: '#card-tier',    text: 'HIGH tier postings score 6–12 on the O*NET relevance rubric. MEDIUM is 2–5. These thresholds are set in the pipeline configuration.' },
+    { target: '#card-tier',    text: 'HIGH tier postings score 6–12 on the O*NET relevance rubric. MEDIUM is 4–5 and LOW is 2–3. These thresholds are set in the pipeline configuration.' },
     { target: '#card-skills',  text: 'Click any bar in the Top Skills chart to open the Skill Spotlight — a cross-domain breakdown with sample job titles for that skill.' },
     { target: '.export-panel', text: 'Download the currently filtered dataset as CSV, XLSX, or JSON. The file will reflect whatever domain, tier, and keyword filters are active.' }
   ];
