@@ -1,0 +1,46 @@
+[  0.0 min] corpus {'Jooble': 55108, 'USAJobs': 11150} mapped {'Jooble': 0.7216193656093489, 'USAJobs': 0.6438565022421525}
+[  2.3 min] USAJobs onet_clean n=7,179 harness done in 2.3 min
+[ 15.2 min] Jooble onet_clean n=39,767 harness done in 12.9 min
+[ 15.6 min] Pooled onet_clean n=46,946 (descriptive) 19s
+[ 16.0 min] Pooled onet_stored n=57,114 (descriptive) 29s
+[ 16.2 min] USAJobs onet_stored n=11,147 (descriptive) 12s
+[ 16.2 min] USAJobs onet_clean n=1,786 (descriptive) 1s
+[ 16.3 min] USAJobs onet_clean n=1,739 (descriptive) 1s
+[ 16.3 min] USAJobs onet_clean n=1,214 (descriptive) 1s
+[ 16.3 min] USAJobs onet_clean n=1,150 (descriptive) 1s
+[ 16.3 min] USAJobs onet_clean n=1,290 (descriptive) 1s
+[ 16.4 min] Jooble onet_clean n=12,592 (descriptive) 5s
+[ 16.4 min] Jooble onet_clean n=9,575 (descriptive) 4s
+[ 16.5 min] Jooble onet_clean n=6,692 (descriptive) 2s
+[ 16.5 min] Jooble onet_clean n=7,213 (descriptive) 3s
+[ 16.5 min] Jooble onet_clean n=3,695 (descriptive) 1s
+[ 16.5 min] monthly windows done
+[ 16.6 min] themes done
+[ 16.6 min] saved results_v10.json
+
+== USAJobs ==
+                            T1 rho vs null  T1 top-4 above null 95th  T2 bootstrap rho  T3 split-half rho  T4 USAJobs-Jooble rho  T5 rho with salary premium   T5 p  tests passed                                                                                           top-4
+metric                                                                                                                                                                                                                                                                          
+Frequency (reference)               1.000                      0.00             0.994              0.983                  0.511                       0.147  0.398             3              Critical Thinking, Mathematics, Management of Financial Resources, Time Management
+BC, PPMI as length (v1)             0.374                      0.75             0.335              0.264                  0.250                       0.104  0.551             0          Technology Design, Quality Control Analysis, Programming, Judgment and Decision Making
+BC, 1/PPMI as length                0.500                      0.50             0.901              0.729                  0.201                      -0.194  0.263             2                     Operations Monitoring, Monitoring, Troubleshooting, Complex Problem Solving
+Brokerage, −Burt's C (v1)           0.280                      0.00             0.931              0.824                 -0.051                      -0.055  0.754             2                                                                                                
+dBC, curveball backbone             0.000                      1.00             0.824              0.728                  0.427                      -0.103  0.555             3          Complex Problem Solving, Monitoring, Judgment and Decision Making, Service Orientation
+SCI, Fitness–Complexity             0.258                      0.50             0.834              0.762                  0.020                       0.059  0.737             2  Management of Financial Resources, Operations Monitoring, Service Orientation, Active Learning
+H = dBC × max(0, SCI)               0.000                      1.00             0.762              0.688                    NaN                      -0.059  0.737             1                       Complex Problem Solving, Service Orientation, Troubleshooting, Monitoring
+H~ (alpha = 0.50)                   0.000                      1.00             0.835              0.729                  0.414                      -0.093  0.595             3                       Complex Problem Solving, Monitoring, Service Orientation, Troubleshooting
+
+== Jooble ==
+                            T1 rho vs null  T1 top-4 above null 95th  T2 bootstrap rho  T3 split-half rho  T4 USAJobs-Jooble rho  T5 rho with salary premium   T5 p  tests passed                                                                                     top-4
+metric                                                                                                                                                                                                                                                                    
+Frequency (reference)               1.000                      0.00             0.999              0.999                  0.511                       0.349  0.040             4                                 Programming, Operation and Control, Installation, Writing
+BC, PPMI as length (v1)             0.051                      0.25             0.480              0.293                  0.250                      -0.155  0.373             0                      Systems Evaluation, Quality Control Analysis, Coordination, Speaking
+BC, 1/PPMI as length                0.625                      0.00             0.889              0.739                  0.201                      -0.470  0.004             2  Learning Strategies, Social Perceptiveness, Reading Comprehension, Operations Monitoring
+Brokerage, −Burt's C (v1)           0.354                      0.00             0.915              0.829                 -0.051                      -0.289  0.092             2                                                                                          
+dBC, curveball backbone             0.000                      1.00             1.000              1.000                  0.427                       0.034  0.846             3                                                                                Monitoring
+SCI, Fitness–Complexity            -0.066                      0.50             0.929              0.869                  0.020                       0.248  0.150             2                 Systems Analysis, Programming, Complex Problem Solving, Technology Design
+H = dBC × max(0, SCI)               0.000                      0.00               NaN             -0.029                    NaN                         NaN    NaN             0                                                                                          
+H~ (alpha = 0.50)                   0.000                      1.00             1.000              1.000                  0.414                       0.034  0.846             3                                                                                Monitoring
+
+Skill-level rule passers: [] 
+CPS criterion: {'top2_share_usajobs': 0.93, 'top2_share_jooble': 0.0, 'ht_T2_usajobs': True, 'ht_T3_usajobs': True, 'met': True}
