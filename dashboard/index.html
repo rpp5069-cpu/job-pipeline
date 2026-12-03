@@ -1183,9 +1183,7 @@ input.keyword-input::placeholder { color: var(--text-muted); }
   function renderSkillsChart(data) {
     var freq = {};
     data.forEach(function (p) {
-      var skills = (p.required_skills && p.required_skills.length)
-        ? p.required_skills
-        : (p.onet_skills || []);
+      var skills = p.required_skills || [];   /* technical skills only; O*NET skills have their own heatmap */
       skills.forEach(function (s) {
         if (s) freq[s] = (freq[s] || 0) + 1;
       });
@@ -1409,8 +1407,7 @@ input.keyword-input::placeholder { color: var(--text-muted); }
     DOMAINS.forEach(function (d) { skillDomainCounts[d] = {}; });
     data.forEach(function (p) {
       if (!skillDomainCounts[p.domain]) return;
-      var skills = (p.required_skills && p.required_skills.length)
-        ? p.required_skills : (p.onet_skills || []);
+      var skills = p.onet_skills || [];   /* heatmap shows O*NET skills only */
       skills.forEach(function (sk) {
         if (!sk) return;
         skillDomainCounts[p.domain][sk] = (skillDomainCounts[p.domain][sk] || 0) + 1;
@@ -1494,7 +1491,7 @@ input.keyword-input::placeholder { color: var(--text-muted); }
     /* Skills */
     var freq = {};
     data.forEach(function (p) {
-      var sks = (p.required_skills && p.required_skills.length) ? p.required_skills : (p.onet_skills || []);
+      var sks = p.required_skills || [];
       sks.forEach(function (s) { if (s) freq[s] = (freq[s] || 0) + 1; });
     });
     var topSk = Object.keys(freq).sort(function (a, b) { return freq[b] - freq[a]; })[0];
@@ -1531,7 +1528,7 @@ input.keyword-input::placeholder { color: var(--text-muted); }
     var DOMAINS = ['CS', 'MBA', 'DATA_ANALYTICS', 'AI'];
     var total = data.length || 1;
     var withSkill = data.filter(function (p) {
-      var sks = (p.required_skills && p.required_skills.length) ? p.required_skills : (p.onet_skills || []);
+      var sks = p.required_skills || [];
       return sks.indexOf(skill) !== -1;
     });
     var count    = withSkill.length;
@@ -1694,7 +1691,7 @@ input.keyword-input::placeholder { color: var(--text-muted); }
     }));
     var freq = {};
     filtered.forEach(function (p) {
-      var sks = (p.required_skills && p.required_skills.length) ? p.required_skills : (p.onet_skills || []);
+      var sks = p.required_skills || [];
       sks.forEach(function (s) { if (s) freq[s] = (freq[s] || 0) + 1; });
     });
     var freqRows = [['Skill','Count']].concat(
