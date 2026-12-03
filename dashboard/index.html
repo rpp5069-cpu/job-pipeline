@@ -618,6 +618,66 @@ input.keyword-input::placeholder { color: var(--text-muted); }
 .city-map-note { font-size: 11px; color: var(--text-muted); margin-top: 6px; }
 @media (max-width: 900px) { .city-map-panel { border-left: none; padding-left: 0; border-top: 1px solid var(--border); padding-top: 12px; } }
 
+/* ── Job listings search form ── */
+.lf-form { margin: 4px 0 16px; }
+.lf-intro { font-size: 13px; color: var(--text-muted); margin: 0 0 12px; }
+.lf-row { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; }
+.combo { position: relative; flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.combo-box { position: relative; display: flex; align-items: center; }
+.combo-input {
+  width: 100%; min-height: 36px; padding: 6px 56px 6px 10px;
+  border: 1px solid var(--border); border-radius: 4px; background: var(--bg);
+  font-family: inherit; font-size: 13px; color: var(--text);
+}
+.combo-input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(42,120,214,0.15); }
+.combo.invalid .combo-input { border-color: #C0392B; }
+.combo-btn {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 24px; height: 24px; border: none; background: none; color: var(--text-muted);
+  font-size: 14px; line-height: 1; cursor: pointer; border-radius: 50%;
+}
+.combo-btn:hover { background: var(--bg-alt); color: var(--navy); }
+.combo-clear { right: 28px; }
+.combo-arrow { right: 4px; font-size: 12px; }
+.combo-list {
+  position: absolute; top: 100%; left: 0; right: 0; z-index: 60; margin: 4px 0 0; padding: 4px 0;
+  list-style: none; max-height: 280px; overflow-y: auto;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(15,23,42,0.14);
+}
+.combo-list[hidden] { display: none; }
+.combo-list li {
+  display: flex; justify-content: space-between; gap: 10px; align-items: baseline;
+  padding: 7px 10px; font-size: 13px; cursor: pointer;
+}
+.combo-list li .n { font-size: 11px; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.combo-list li[aria-selected="true"], .combo-list li:hover { background: var(--ice); color: var(--navy); }
+.combo-list li.combo-note { cursor: default; font-size: 11px; color: var(--text-muted); background: none; }
+.combo-list li mark { background: none; color: inherit; font-weight: 700; }
+.lf-actions { display: flex; gap: 8px; }
+.lf-submit {
+  min-height: 36px; padding: 6px 18px; border: none; border-radius: 4px;
+  background: var(--navy); color: #fff; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.lf-submit:hover { background: var(--blue); }
+.lf-reset {
+  min-height: 36px; padding: 6px 14px; border: 1px solid var(--border); border-radius: 4px;
+  background: var(--bg); color: var(--text); font-family: inherit; font-size: 13px; cursor: pointer;
+}
+.lf-reset:hover { border-color: var(--blue); color: var(--navy); }
+.lf-msg { font-size: 12px; color: var(--text-muted); margin-top: 10px; min-height: 1em; }
+.lf-msg.err { color: #C0392B; }
+.lf-msg strong { color: var(--navy); }
+.listings-controls[hidden] { display: none; }
+@media (max-width: 640px) {
+  .combo { flex-basis: 100%; }
+  .combo-input { font-size: 16px; min-height: 42px; }   /* 16px stops iOS zooming in on focus */
+  .lf-actions { width: 100%; }
+  .lf-submit { flex: 1; min-height: 42px; font-size: 15px; }
+  .lf-reset { min-height: 42px; }
+  .combo-list li { padding: 10px 12px; }
+}
+
 /* ── Sticky filters + active-filter chips ── */
 .filter-sticky {
   position: sticky;
@@ -997,7 +1057,7 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
     <div>
       <span class="listings-title">Job Listings</span>
     </div>
-    <div class="listings-controls">
+    <div class="listings-controls" id="listings-controls" hidden>
       <span class="filter-label">Sort</span>
       <select class="filter-select" id="sort-select">
         <option value="score-desc">Score ↓</option>
@@ -1009,6 +1069,44 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
       </select>
     </div>
   </div>
+  <form class="lf-form" id="lf-form" autocomplete="off" novalidate>
+    <p class="lf-intro">Pick a company, location or skill (any one or more), then press <strong>Show jobs</strong>. Results also follow the dashboard filters above.</p>
+    <div class="lf-row">
+      <div class="combo" id="combo-company" data-key="company" data-noun="companies">
+        <label class="filter-label" for="lf-company">Company</label>
+        <div class="combo-box">
+          <input type="text" id="lf-company" class="combo-input" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="lf-company-list" placeholder="Any company — type to search">
+          <button type="button" class="combo-btn combo-clear" aria-label="Clear company" hidden>×</button>
+          <button type="button" class="combo-btn combo-arrow" aria-label="Show companies" tabindex="-1">▾</button>
+        </div>
+        <ul class="combo-list" id="lf-company-list" role="listbox" hidden></ul>
+      </div>
+      <div class="combo" id="combo-location" data-key="location" data-noun="locations">
+        <label class="filter-label" for="lf-location">Location</label>
+        <div class="combo-box">
+          <input type="text" id="lf-location" class="combo-input" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="lf-location-list" placeholder="Any state or city — type to search">
+          <button type="button" class="combo-btn combo-clear" aria-label="Clear location" hidden>×</button>
+          <button type="button" class="combo-btn combo-arrow" aria-label="Show locations" tabindex="-1">▾</button>
+        </div>
+        <ul class="combo-list" id="lf-location-list" role="listbox" hidden></ul>
+      </div>
+      <div class="combo" id="combo-skill" data-key="skill" data-noun="skills">
+        <label class="filter-label" for="lf-skill">Skill</label>
+        <div class="combo-box">
+          <input type="text" id="lf-skill" class="combo-input" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="lf-skill-list" placeholder="Any skill — type to search">
+          <button type="button" class="combo-btn combo-clear" aria-label="Clear skill" hidden>×</button>
+          <button type="button" class="combo-btn combo-arrow" aria-label="Show skills" tabindex="-1">▾</button>
+        </div>
+        <ul class="combo-list" id="lf-skill-list" role="listbox" hidden></ul>
+      </div>
+      <div class="lf-actions">
+        <button type="submit" class="lf-submit" id="lf-submit">Show jobs</button>
+        <button type="button" class="lf-reset" id="lf-reset">Clear</button>
+      </div>
+    </div>
+    <div class="lf-msg" id="lf-msg" role="status" aria-live="polite"></div>
+  </form>
+  <div id="lf-results" hidden>
   <div class="listings-table-wrap">
     <table class="listings-table">
       <thead>
@@ -1036,6 +1134,7 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
       <button class="pager-btn" id="pager-next" disabled>Next →</button>
     </div>
   </div>
+</div><!-- /#lf-results -->
 </div>
 
 <div class="export-panel" id="export-panel" style="display:none">
@@ -2184,6 +2283,15 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
 
   function renderListings(filtered) {
     if (!el('listings-panel') || el('listings-panel').style.display === 'none') return;
+    if (!listingQuery) {
+      el('lf-results').hidden = true;
+      el('listings-controls').hidden = true;
+      return;
+    }
+    filtered = listingRows(filtered);
+    el('lf-results').hidden = false;
+    el('listings-controls').hidden = false;
+    setListingMsg(filtered.length);
     var sorted = sortListingsData(filtered);
     var total  = sorted.length;
     var pages  = Math.max(1, Math.ceil(total / rowsPerPage()));
@@ -2208,7 +2316,7 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
       '</tr>';
     }).join('');
     el('listings-body').innerHTML = rows ||
-      '<tr><td colspan="10" class="listings-empty">No postings match the current filters.</td></tr>';
+      '<tr><td colspan="10" class="listings-empty">No postings match this search under the current dashboard filters.</td></tr>';
     var from = total === 0 ? 0 : start + 1;
     el('listings-info').textContent = 'Showing ' + from + '–' + end + ' of ' + fmtFull(total) + ' postings';
     el('pager-pages').textContent   = 'Page ' + listingsState.page + ' of ' + pages;
@@ -2246,7 +2354,7 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
       if (listingsState.page > 1) { listingsState.page--; renderListings(getFiltered()); }
     });
     el('pager-next').addEventListener('click', function () {
-      var pages = Math.max(1, Math.ceil(getFiltered().length / rowsPerPage()));
+      var pages = Math.max(1, Math.ceil(listingRows(getFiltered()).length / rowsPerPage()));
       if (listingsState.page < pages) { listingsState.page++; renderListings(getFiltered()); }
     });
     el('listings-body').addEventListener('click', function (e) {
@@ -2256,7 +2364,186 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
       renderAll();
       el('dashboard').scrollIntoView({ behavior: 'smooth' });
     });
+    initListingSearch();
     el('listings-panel').style.display = '';
+  }
+
+  /* ── Job listings search: Company / Location / Skill dropdowns + Show jobs ──
+     Nothing is listed until the user submits a search (at least one of the three).
+     Each dropdown is searchable (23k+ companies, 4k+ places) and only offers values that
+     still have postings given the other picks and the dashboard filters above. */
+  var listingQuery = null;          /* {company, location, skill} once submitted */
+  var pendingListingHash = null;    /* search restored from a shared link */
+  var combos = {};
+
+  function listingMatch(p, q, skipKey) {
+    if (q.company && skipKey !== 'company' && p.company !== q.company) return false;
+    if (q.location && skipKey !== 'location') {
+      if (q.location.indexOf('|') >= 0 ? p._pk !== q.location : p._pst !== q.location) return false;
+    }
+    if (q.skill && skipKey !== 'skill' && (p.required_skills || []).indexOf(q.skill) === -1) return false;
+    return true;
+  }
+  function listingRows(base) {
+    if (!listingQuery) return [];
+    return base.filter(function (p) { return listingMatch(p, listingQuery); });
+  }
+  function locationLabel(v) {
+    if (!v) return '';
+    if (v.indexOf('|') >= 0) return cityLabels[v] || v;
+    return titleCase(STATE_NAMES[v] || v) + ' (all of ' + v + ')';
+  }
+  function currentPicks() {
+    return { company: combos.company.value, location: combos.location.value, skill: combos.skill.value };
+  }
+  function buildOptions(key) {
+    var picks = currentPicks(), counts = {};
+    getFiltered().forEach(function (p) {
+      if (!listingMatch(p, picks, key)) return;
+      if (key === 'company') { if (p.company) counts[p.company] = (counts[p.company] || 0) + 1; }
+      else if (key === 'skill') { (p.required_skills || []).forEach(function (sk) { counts[sk] = (counts[sk] || 0) + 1; }); }
+      else {
+        if (p._pst && STATE_NAMES[p._pst]) counts[p._pst] = (counts[p._pst] || 0) + 1;
+        if (p._pk) counts[p._pk] = (counts[p._pk] || 0) + 1;
+      }
+    });
+    return Object.keys(counts).map(function (v) {
+      var label = key === 'location' ? locationLabel(v) : v;
+      return { value: v, label: label, low: label.toLowerCase(), n: counts[v], state: key === 'location' && v.indexOf('|') < 0 };
+    }).sort(function (a, b) { return (b.state - a.state) || (b.n - a.n) || (a.low < b.low ? -1 : 1); });
+  }
+
+  var COMBO_MAX = 60;
+  function makeCombo(key) {
+    var root = el('combo-' + key), input = root.querySelector('.combo-input'), list = root.querySelector('.combo-list');
+    var clearBtn = root.querySelector('.combo-clear'), arrow = root.querySelector('.combo-arrow');
+    var c = { key: key, value: '', label: '', input: input, opts: null, shown: [], active: -1 };
+    var noun = root.dataset.noun;
+
+    function close() {
+      list.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant');
+      c.opts = null; c.active = -1;
+    }
+    function render() {
+      if (!c.opts) c.opts = buildOptions(key);
+      var q = input.value.trim().toLowerCase();
+      if (c.value && input.value === c.label) q = '';
+      var hits = q ? c.opts.filter(function (o) { return o.low.indexOf(q) !== -1; }) : c.opts;
+      if (q) hits = hits.slice().sort(function (a, b) {
+        var pa = a.low.indexOf(q) === 0, pb = b.low.indexOf(q) === 0;
+        return (pb - pa) || (b.n - a.n);
+      });
+      c.shown = hits.slice(0, COMBO_MAX);
+      var html = c.shown.map(function (o, i) {
+        var lab = escHtml(o.label);
+        if (q) { var at = o.low.indexOf(q); lab = escHtml(o.label.slice(0, at)) + '<mark>' + escHtml(o.label.slice(at, at + q.length)) + '</mark>' + escHtml(o.label.slice(at + q.length)); }
+        return '<li role="option" id="' + key + '-opt-' + i + '" data-i="' + i + '" aria-selected="' + (i === c.active) + '"><span>' + lab + '</span><span class="n">' + fmtFull(o.n) + '</span></li>';
+      }).join('');
+      if (!hits.length) html = '<li class="combo-note">No ' + noun + ' match “' + escHtml(input.value.trim()) + '” under the current filters</li>';
+      else if (hits.length > COMBO_MAX) html += '<li class="combo-note">Showing ' + COMBO_MAX + ' of ' + fmtFull(hits.length) + ' ' + noun + ' — type to narrow</li>';
+      list.innerHTML = html;
+      list.hidden = false; input.setAttribute('aria-expanded', 'true');
+    }
+    function setActive(i) {
+      if (!c.shown.length) return;
+      c.active = (i + c.shown.length) % c.shown.length;
+      list.querySelectorAll('li[role=option]').forEach(function (li, j) { li.setAttribute('aria-selected', j === c.active ? 'true' : 'false'); });
+      var li = el(key + '-opt-' + c.active);
+      if (li) { li.scrollIntoView({ block: 'nearest' }); input.setAttribute('aria-activedescendant', li.id); }
+    }
+    c.select = function (o) {
+      c.value = o ? o.value : ''; c.label = o ? o.label : '';
+      input.value = c.label; clearBtn.hidden = !c.label;
+      root.classList.remove('invalid');
+      close();
+    };
+    c.resolveTyped = function () {   /* text typed but nothing picked: accept an exact (case-insensitive) match */
+      var t = input.value.trim().toLowerCase();
+      if (!t) { c.select(null); return true; }
+      if (c.value && input.value === c.label) return true;
+      var hit = buildOptions(key).filter(function (o) { return o.low === t; })[0];
+      if (hit) { c.select(hit); return true; }
+      root.classList.add('invalid');
+      return false;
+    };
+    input.addEventListener('focus', function () { render(); });
+    input.addEventListener('input', function () {
+      if (input.value !== c.label) c.value = '';
+      clearBtn.hidden = !input.value; root.classList.remove('invalid');
+      c.active = -1; render();
+    });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (list.hidden) render(); setActive(c.active + 1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(c.active - 1); }
+      else if (e.key === 'Enter' && !list.hidden && c.active >= 0) { e.preventDefault(); c.select(c.shown[c.active]); }
+      else if (e.key === 'Escape') { close(); }
+      else if (e.key === 'Tab') { close(); }
+    });
+    input.addEventListener('blur', function () { setTimeout(function () { if (document.activeElement !== input) close(); }, 120); });
+    list.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    list.addEventListener('click', function (e) {
+      var li = e.target.closest('li[data-i]');
+      if (li) c.select(c.shown[+li.dataset.i]);
+    });
+    clearBtn.addEventListener('click', function () { c.select(null); input.focus(); });
+    arrow.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    arrow.addEventListener('click', function () {
+      if (list.hidden) { input.focus(); render(); } else close();
+    });
+    return c;
+  }
+
+  function setListingMsg(n) {
+    if (!listingQuery) return;
+    var parts = [];
+    if (listingQuery.company) parts.push('Company: ' + escHtml(listingQuery.company));
+    if (listingQuery.location) parts.push('Location: ' + escHtml(locationLabel(listingQuery.location)));
+    if (listingQuery.skill) parts.push('Skill: ' + escHtml(listingQuery.skill));
+    var nf = activeFilterList().length;
+    el('lf-msg').className = 'lf-msg';
+    el('lf-msg').innerHTML = '<strong>' + fmtFull(n) + '</strong> posting' + (n === 1 ? '' : 's') + ' for ' + parts.join(' · ') +
+      (nf ? ' (within ' + nf + ' dashboard filter' + (nf === 1 ? '' : 's') + ')' : '');
+  }
+
+  function initListingSearch() {
+    ['company', 'location', 'skill'].forEach(function (k) { combos[k] = makeCombo(k); });
+    el('lf-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var bad = ['company', 'location', 'skill'].filter(function (k) { return !combos[k].resolveTyped(); });
+      if (bad.length) {
+        el('lf-msg').className = 'lf-msg err';
+        el('lf-msg').textContent = 'Pick a ' + bad.join(' and ') + ' from the list (or clear the box).';
+        combos[bad[0]].input.focus();
+        return;
+      }
+      var q = currentPicks();
+      if (!q.company && !q.location && !q.skill) {
+        el('lf-msg').className = 'lf-msg err';
+        el('lf-msg').textContent = 'Choose at least one: a company, a location or a skill.';
+        return;
+      }
+      listingQuery = q; listingsState.page = 1;
+      renderListings(getFiltered());
+      writeHash();
+      if (narrow()) el('lf-msg').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    el('lf-reset').addEventListener('click', function () {
+      ['company', 'location', 'skill'].forEach(function (k) { combos[k].select(null); });
+      listingQuery = null;
+      el('lf-msg').className = 'lf-msg'; el('lf-msg').textContent = '';
+      renderListings(getFiltered());
+      writeHash();
+    });
+    applyPendingListing();
+  }
+  function applyPendingListing() {
+    if (!combos.company) return;
+    var h = pendingListingHash || {}; pendingListingHash = null;
+    combos.company.select(h.company ? { value: h.company, label: h.company } : null);
+    combos.location.select(h.location ? { value: h.location, label: locationLabel(h.location) } : null);
+    combos.skill.select(h.skill ? { value: h.skill, label: h.skill } : null);
+    listingQuery = (h.company || h.location || h.skill) ? currentPicks() : null;
+    if (!listingQuery) { el('lf-msg').className = 'lf-msg'; el('lf-msg').textContent = ''; }
   }
 
   /* ── Hex state map ── */
@@ -2513,7 +2800,8 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
     window.addEventListener('hashchange', function () {
       if (location.hash === lastHash) return;
       filterState = JSON.parse(JSON.stringify(DEFAULT_FILTERS));
-      readHash(); syncControls(); renderAll();
+      pendingListingHash = null;
+      readHash(); applyPendingListing(); syncControls(); renderAll();
     });
   }
 
@@ -2534,6 +2822,11 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
     if (f.skill) add('skill', f.skill);
     if (f.onet) add('onet', f.onet);
     if (f.city) add('city', f.city);
+    if (listingQuery) {
+      if (listingQuery.company) add('jc', listingQuery.company);
+      if (listingQuery.location) add('jl', listingQuery.location);
+      if (listingQuery.skill) add('js', listingQuery.skill);
+    }
     lastHash = q.length ? '#' + q.join('&') : '';
     if (location.hash !== lastHash) history.replaceState(null, '', location.pathname + location.search + lastHash);
   }
@@ -2555,6 +2848,12 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
       else if (k === 'skill') filterState.skill = v;
       else if (k === 'onet') filterState.onet = v;
       else if (k === 'city' && /^[a-z0-9]+\|[A-Z]{2}$/.test(v)) filterState.city = v;
+      else if (k === 'jc' || k === 'jl' || k === 'js') {
+        pendingListingHash = pendingListingHash || {};
+        if (k === 'jc') pendingListingHash.company = v;
+        if (k === 'jl' && (/^[A-Z]{2}$/.test(v) || /^[a-z0-9]+\|[A-Z]{2}$/.test(v))) pendingListingHash.location = v;
+        if (k === 'js') pendingListingHash.skill = v;
+      }
     });
   }
 
