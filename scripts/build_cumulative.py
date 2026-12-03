@@ -9,6 +9,8 @@
   first_seen / last_seen collection dates (YYYY-MM-DD) and the number of releases it appeared in.
 - O*NET skills are re-mapped with the word-boundary mapper (analysis/onet_map_v4.py), so labels are
   consistent across releases collected before and after the mapper fix.
+- Technical skills (required_skills) are repaired with scripts/skills_v2.py: substring-prone terms
+  (R, Go, RAG, Excel, ...) are recomputed with word-boundary rules; other stored labels are kept.
 - Descriptions are dropped to keep the file small enough for the browser.
 """
 import argparse, glob, json, os, re, sys, urllib.request
@@ -18,6 +20,8 @@ REPO = os.environ.get('GITHUB_REPOSITORY', 'rpp5069-cpu/job-pipeline')
 ns = {}
 exec(open(os.path.join(HERE, '..', 'analysis', 'onet_map_v4.py')).read(), ns)
 onet_match, MAPPER = ns['onet_match'], ns['ONET_MAPPER_VERSION']
+sys.path.insert(0, HERE); import skills_v2
+SKILLS = skills_v2.SKILLS_EXTRACTOR_VERSION
 
 KEEP = ('hash_id', 'title', 'company', 'location', 'domain', 'era', 'posted_date', 'salary', 'job_url',
         'source', 'relevance_score', 'relevance_tier', 'required_skills')
@@ -55,11 +59,12 @@ def main():
     recs, releases = {}, []
     if a.previous and os.path.exists(a.previous):
         prev = json.load(open(a.previous))
-        if prev.get('metadata', {}).get('onet_mapper') == MAPPER:
+        pm = prev.get('metadata', {})
+        if pm.get('onet_mapper') == MAPPER and pm.get('skills_extractor') == SKILLS:
             recs = {p['hash_id']: p for p in prev['postings']}
             releases = prev['metadata']['releases']
         else:
-            print('Previous file used another mapper: rebuilding from all releases.')
+            print('Previous file used another mapper or skill extractor: rebuilding from all releases.')
 
     if a.releases_dir:
         todo = {os.path.basename(f): f for f in glob.glob(os.path.join(a.releases_dir, 'MASTER_*.json'))}
@@ -82,7 +87,8 @@ def main():
                 recs[h]['last_seen'] = day; recs[h]['weeks_seen'] += 1
                 continue
             r = {k: p.get(k, '') for k in KEEP}
-            r['required_skills'] = p.get('required_skills') or []
+            r['required_skills'] = skills_v2.repair_stored(p.get('required_skills') or [], p.get('title') or '',
+                                                           p.get('description') or '')
             r['onet_skills'] = sorted(onet_match(f"{p.get('title') or ''} {p.get('description') or ''} "
                                                  f"{' '.join(r['required_skills'])}"))
             r.update(first_seen=day, last_seen=day, weeks_seen=1)
@@ -92,7 +98,7 @@ def main():
 
     first = min((p['first_seen'] for p in recs.values()), default='')
     out = dict(metadata=dict(kind='cumulative', generated_at=releases[-1] if releases else '', releases=releases,
-                             n=len(recs), first_collected=first, onet_mapper=MAPPER,
+                             n=len(recs), first_collected=first, onet_mapper=MAPPER, skills_extractor=SKILLS,
                              dedupe='hash_id (title|company|location); first-seen version kept'),
                postings=sorted(recs.values(), key=lambda p: p['first_seen']))
     with open(a.out, 'w') as fh: json.dump(out, fh, separators=(',', ':'))

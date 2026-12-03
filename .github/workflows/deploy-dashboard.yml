@@ -6,6 +6,7 @@ on:
     paths:
       - 'dashboard/**'
       - 'scripts/build_cumulative.py'
+      - 'scripts/skills_v2.py'
   workflow_dispatch:
 
 permissions:
