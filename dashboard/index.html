@@ -659,6 +659,98 @@ input.keyword-input::placeholder { color: var(--text-muted); }
 @media (max-width: 540px) { .active-filters { padding: 8px 16px; } }
 @media (max-width: 900px), (max-height: 600px) { .filter-sticky { position: static; } }
 
+/* ── Phones (≤ 640px) ──
+   Filters fold into a sticky bar ("Filters" + count); the job table becomes cards;
+   nothing is wider than the screen. */
+.mobile-filter-bar, .mfb-done { display: none; }
+.hint-pop {
+  position: absolute; z-index: 200; max-width: 260px;
+  background: var(--navy); color: #fff; font-size: 12px; line-height: 1.45; font-weight: 400;
+  text-transform: none; letter-spacing: 0; padding: 8px 10px; border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+}
+@media (max-width: 640px) {
+  .filter-sticky { position: sticky; top: 0; }
+  .mobile-filter-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 16px; border-bottom: 1px solid var(--border); background: var(--bg);
+  }
+  .mfb-toggle {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 36px;
+    padding: 6px 14px; border: 1px solid var(--navy); border-radius: 999px;
+    background: var(--bg); color: var(--navy); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .mfb-toggle[aria-expanded="true"] { background: var(--navy); color: #fff; }
+  .mfb-n:not(:empty) {
+    min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #E07B39; color: #fff;
+    font-size: 11px; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .mfb-count { font-size: 12px; color: var(--text-muted); }
+  .mfb-count strong { color: var(--navy); font-variant-numeric: tabular-nums; }
+  .filter-strip { display: none; padding: 12px 16px 14px; max-height: calc(100vh - 120px); overflow-y: auto; }
+  .filter-strip.open { display: flex; }
+  .filter-strip .filter-group { width: 100%; }
+  .filter-strip .filter-count { display: none; }
+  .mfb-done {
+    display: block; width: 100%; min-height: 40px; border: none; border-radius: 6px;
+    background: var(--navy); color: #fff; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .toggle-group { flex-wrap: wrap; }
+  .toggle-btn { padding: 8px 12px; font-size: 13px; }
+  .check-label { font-size: 13px; padding: 4px 0; }
+  .check-label input { width: 18px; height: 18px; }
+  select.filter-select, input.keyword-input { width: 100%; min-height: 36px; font-size: 14px; }
+  .date-range-group { flex-wrap: wrap; }
+  .date-input { flex: 1 1 130px; width: auto; min-height: 36px; font-size: 14px; }
+  #date-basis { flex-basis: 100%; }
+  .active-filters .af-actions { margin-left: 0; width: 100%; justify-content: space-between; }
+
+  .geo-filter-panel { padding: 12px 16px; }
+  .city-map-panel { min-width: 0; flex-basis: 100%; }
+  .city-map-plot { height: 250px; }
+  .city-top button { padding: 5px 10px; font-size: 12px; }
+
+  .tracker-wrap { overflow-x: auto; padding: 8px 8px 0; }
+  .tracker { font-size: 12px; }
+  .tracker th { font-size: 10px; white-space: normal; }
+  .tracker td, .tracker th { padding: 6px 5px; }
+  .tracker .bar { display: none; }
+
+  /* Job listings as cards */
+  .listings-panel { padding: 16px; }
+  .listings-table thead { display: none; }
+  .listings-table, .listings-table tbody { display: block; }
+  .listings-table tbody tr {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px;
+    padding: 12px 2px; border-bottom: 1px solid var(--border);
+  }
+  .listings-table td { display: block; padding: 0; border: none; max-width: none; }
+  .listings-table td.col-title { flex-basis: 100%; font-size: 14px; font-weight: 600; line-height: 1.35; }
+  .listings-table td.col-company { font-size: 12px; color: var(--text); }
+  .listings-table td.col-company::after { content: ' ·'; color: var(--text-muted); }
+  .listings-table td.col-location { font-size: 12px; color: var(--text-muted); flex: 0 1 auto; }
+  .listings-table tbody tr::after { content: ''; order: 2; flex-basis: 100%; height: 0; }   /* line break before the labels */
+  .listings-table td.col-domain { order: 3; } .listings-table td.col-source { order: 4; }
+  .listings-table td.col-tier { order: 5; } .listings-table td.col-score { order: 6; }
+  .listings-table td.col-date { order: 7; }
+  .listings-table td.col-era { display: none; }
+  .listings-table td.col-domain { margin-top: 4px; }
+  .listings-table td.col-score { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+  .listings-table td.col-score::before { content: 'Score '; }
+  .listings-table td.col-date { font-size: 11px; color: var(--text-muted); margin: 4px 0 0 auto; }
+  .listings-table td.col-skills { flex-basis: 100%; order: 10; }
+  .listings-table td.col-skills .skill-chip { font-size: 11px; padding: 3px 7px; margin: 2px 4px 2px 0; }
+  .listings-table td.col-source, .listings-table td.col-tier { margin-top: 4px; }
+  .listings-empty { flex-basis: 100%; }
+  .listings-footer { flex-direction: column; align-items: stretch; }
+  .listings-pager { justify-content: space-between; }
+  .pager-btn { min-height: 38px; padding: 6px 14px; }
+
+  .export-panel { padding: 16px; gap: 8px; }
+  .export-btn { flex: 1 1 30%; min-height: 38px; }
+  .hint { width: 18px; height: 18px; font-size: 11px; }
+}
+
 /* ── Hints, clickable charts, skill chips ── */
 .hint {
   display: inline-flex; align-items: center; justify-content: center;
@@ -721,7 +813,14 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
 <div id="dashboard">
 
   <div class="filter-sticky">
-  <div class="filter-strip">
+  <div class="mobile-filter-bar">
+    <button type="button" class="mfb-toggle" id="filter-toggle" aria-expanded="false" aria-controls="filter-strip">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18M6 12h12M10 19h4"/></svg>
+      Filters<span class="mfb-n" id="filter-toggle-n"></span>
+    </button>
+    <span class="mfb-count"><strong id="m-result-count">0</strong> postings</span>
+  </div>
+  <div class="filter-strip" id="filter-strip">
     <div class="filter-group">
       <span class="filter-label">Domain</span>
       <div class="toggle-group" id="domain-toggle">
@@ -772,6 +871,7 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
       </div>
     </div>
     <span class="filter-count"><strong id="result-count">0</strong> of <span id="result-total">0</span> postings</span>
+    <button type="button" class="mfb-done" id="filter-done">Show results</button>
   </div>
   <div class="active-filters" id="active-filters" hidden aria-live="polite">
     <span class="af-label">Filters</span>
@@ -823,11 +923,11 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
     </div>
     <div class="kpi-card">
       <div class="kpi-value" id="kpi-high">—</div>
-      <div class="kpi-label">HIGH tier<span class="hint" tabindex="0" title="HIGH = relevance score 6–12 on the O*NET relevance rubric; MEDIUM = 4–5; LOW = 2–3.">?</span></div>
+      <div class="kpi-label">HIGH tier<span class="hint" role="button" aria-label="What does this mean?" tabindex="0" title="HIGH = relevance score 6–12 on the O*NET relevance rubric; MEDIUM = 4–5; LOW = 2–3.">?</span></div>
     </div>
     <div class="kpi-card">
       <div class="kpi-value" id="kpi-avg">—</div>
-      <div class="kpi-label">Avg relevance score<span class="hint" tabindex="0" title="How closely a posting matches the domain's O*NET skill profile, from 0 (no match) to 12 (strong match).">?</span></div>
+      <div class="kpi-label">Avg relevance score<span class="hint" role="button" aria-label="What does this mean?" tabindex="0" title="How closely a posting matches the domain's O*NET skill profile, from 0 (no match) to 12 (strong match).">?</span></div>
     </div>
   </div>
 
@@ -840,13 +940,13 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
         <div class="chart-insight" id="insight-domain"></div>
       </div>
       <div class="chart-card clickable" id="card-tier">
-        <div class="chart-title">Postings by Relevance Tier<span class="hint" tabindex="0" title="HIGH = score 6–12, MEDIUM = 4–5, LOW = 2–3.">?</span></div>
+        <div class="chart-title">Postings by Relevance Tier<span class="hint" role="button" aria-label="What does this mean?" tabindex="0" title="HIGH = score 6–12, MEDIUM = 4–5, LOW = 2–3.">?</span></div>
         <div class="chart-sub">Click a bar to show only that tier</div>
         <div class="chart-plot" id="chart-tier"></div>
         <div class="chart-insight" id="insight-tier"></div>
       </div>
       <div class="chart-card" id="card-source">
-        <div class="chart-title">Source Tracker<span class="hint" tabindex="0" title="O*NET-mapped = share of postings matched to at least one O*NET skill. The last column counts postings first collected in the most recent run.">?</span></div>
+        <div class="chart-title">Source Tracker<span class="hint" role="button" aria-label="What does this mean?" tabindex="0" title="O*NET-mapped = share of postings matched to at least one O*NET skill. The last column counts postings first collected in the most recent run.">?</span></div>
         <div class="tracker-wrap" id="tracker-source"></div>
         <div class="chart-insight" id="insight-source"></div>
       </div>
@@ -1283,6 +1383,7 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
     renderAll();
     initChartClicks();   /* Plotly attaches .on() only after the first plot */
     loadPlaces();
+    initMobile();
     initTour();
     initSpotlight();
     initExports();
@@ -1338,6 +1439,7 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
     renderCharts(filtered);
     renderListings(filtered);
     el('result-count').textContent = fmtFull(filtered.length);
+    el('m-result-count').textContent = fmtFull(filtered.length);
     updateAnnotations(filtered);
     updateExportNote(filtered);
     updateHexColors();
@@ -1425,6 +1527,7 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
       marker: { color: colors },
       text: vals.map(function (v) { return fmt(v); }),
       textposition: 'outside',
+      cliponaxis: false,
       hovertemplate: '<b>%{y}</b><br>%{x:,} postings<extra></extra>'
     };
     var lay = layout({
@@ -1505,10 +1608,11 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
       marker: { color: colors.slice().reverse() },
       text: vals.slice().reverse().map(function (v) { return fmt(v); }),
       textposition: 'outside',
+      cliponaxis: false,
       hovertemplate: '<b>%{y}</b><br>%{x:,} postings<extra></extra>'
     };
     var lay = layout({
-      margin: { l: 180, r: 60, t: 20, b: 30 },
+      margin: { l: narrow() ? 10 : 180, r: 50, t: 20, b: 30 },
       height: 320,
       xaxis: { showgrid: true, gridcolor: '#EDF2F7', zeroline: false, fixedrange: true },
       yaxis: { fixedrange: true, automargin: true }
@@ -1724,11 +1828,15 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
       showscale: true,
       colorbar: { thickness: 12, len: 0.8, tickfont: { size: 10 } }
     };
+    var small = narrow();
+    if (small) trace.colorbar = { thickness: 8, len: 0.7, tickfont: { size: 9 } };
     var lay = layout({
-      height: 400,
-      margin: { l: 190, r: 60, t: 20, b: 60 },
-      xaxis: { fixedrange: true, side: 'bottom' },
-      yaxis: { fixedrange: true, automargin: true }
+      height: small ? 380 : 400,
+      margin: small ? { l: 10, r: 40, t: 10, b: 40 } : { l: 190, r: 60, t: 20, b: 60 },
+      xaxis: small
+        ? { fixedrange: true, side: 'bottom', tickangle: 0, tickvals: DOMAINS.map(dLabel), ticktext: ['CS', 'MBA', 'Data', 'AI'], tickfont: { size: 11 } }
+        : { fixedrange: true, side: 'bottom' },
+      yaxis: { fixedrange: true, automargin: true, tickfont: { size: small ? 10 : 12 } }
     });
     Plotly.react('chart-heatmap', [trace], lay, PLOTLY_CONFIG);
   }
@@ -1999,7 +2107,8 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
   }
 
   /* ── Job listings table ── */
-  var ROWS_PER_PAGE = 50;
+  var ROWS_PER_PAGE = 50;   /* 20 on phones, see rowsPerPage() */
+  function rowsPerPage() { return narrow() ? 20 : ROWS_PER_PAGE; }
   var listingsState = { page: 1, sortCol: 'score', sortDir: 'desc' };
 
   function escHtml(s) {
@@ -2055,10 +2164,10 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
     if (!el('listings-panel') || el('listings-panel').style.display === 'none') return;
     var sorted = sortListingsData(filtered);
     var total  = sorted.length;
-    var pages  = Math.max(1, Math.ceil(total / ROWS_PER_PAGE));
+    var pages  = Math.max(1, Math.ceil(total / rowsPerPage()));
     if (listingsState.page > pages) listingsState.page = pages;
-    var start  = (listingsState.page - 1) * ROWS_PER_PAGE;
-    var end    = Math.min(start + ROWS_PER_PAGE, total);
+    var start  = (listingsState.page - 1) * rowsPerPage();
+    var end    = Math.min(start + rowsPerPage(), total);
     var rows   = sorted.slice(start, end).map(function (p) {
       var title = p.job_url
         ? '<a href="' + escHtml(p.job_url) + '" target="_blank" rel="noopener">' + escHtml(p.title||'—') + '</a>'
@@ -2115,7 +2224,7 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
       if (listingsState.page > 1) { listingsState.page--; renderListings(getFiltered()); }
     });
     el('pager-next').addEventListener('click', function () {
-      var pages = Math.max(1, Math.ceil(getFiltered().length / ROWS_PER_PAGE));
+      var pages = Math.max(1, Math.ceil(getFiltered().length / rowsPerPage()));
       if (listingsState.page < pages) { listingsState.page++; renderListings(getFiltered()); }
     });
     el('listings-body').addEventListener('click', function (e) {
@@ -2352,6 +2461,7 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
   var activeChips = [];
   function renderActiveFilters() {
     activeChips = activeFilterList();
+    el('filter-toggle-n').textContent = activeChips.length ? String(activeChips.length) : '';
     var box = el('active-filters');
     box.hidden = activeChips.length === 0;
     el('af-chips').innerHTML = activeChips.map(function (c, i) {
@@ -2517,7 +2627,7 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
       bgcolor: 'rgba(0,0,0,0)'
     };
     if (zoomed) geo.fitbounds = 'locations';
-    Plotly.react('city-map', traces, layout({ height: 330, margin: { l: 0, r: 0, t: 0, b: 0 }, geo: geo, dragmode: false }),
+    Plotly.react('city-map', traces, layout({ height: narrow() ? 250 : 330, margin: { l: 0, r: 0, t: 0, b: 0 }, geo: geo, dragmode: false }),
                  Object.assign({}, PLOTLY_CONFIG, { scrollZoom: false }));
 
     if (!cityMapReady) {
@@ -2567,6 +2677,55 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
     el('city-map-note').textContent = notes.length ? '+ ' + notes.join(' · ') + '.' : '';
   }
   function titleCase(t) { return t.replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); }); }
+
+  /* ── Phones ── */
+  var PHONE = window.matchMedia ? window.matchMedia('(max-width: 640px)') : null;
+  function narrow() { return !!(PHONE && PHONE.matches); }
+  function initMobile() {
+    var strip = el('filter-strip'), btn = el('filter-toggle');
+    var setOpen = function (open) {
+      strip.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    btn.addEventListener('click', function () { setOpen(!strip.classList.contains('open')); });
+    el('filter-done').addEventListener('click', function () {
+      setOpen(false);
+      document.querySelector('.kpi-strip').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    /* Re-draw charts when crossing the phone breakpoint (rotation, resizing) */
+    if (PHONE) {
+      var onChange = function () { if (!narrow()) setOpen(false); renderAll(); };
+      if (PHONE.addEventListener) PHONE.addEventListener('change', onChange); else if (PHONE.addListener) PHONE.addListener(onChange);
+    }
+    /* "?" hints: hover shows the title on desktop; a tap or Enter shows it everywhere */
+    var pop = null;
+    var closePop = function () { if (pop) { pop.remove(); pop = null; } };
+    document.addEventListener('click', function (e) {
+      var h = e.target.closest('.hint');
+      if (!h) { closePop(); return; }
+      e.preventDefault(); e.stopPropagation();
+      var text = h.dataset.tip || h.getAttribute('title') || '';
+      if (!h.dataset.tip) { h.dataset.tip = text; }
+      var same = pop && pop._for === h;
+      closePop();
+      if (same || !text) return;
+      pop = document.createElement('div');
+      pop.className = 'hint-pop'; pop.setAttribute('role', 'tooltip'); pop.textContent = text; pop._for = h;
+      document.body.appendChild(pop);
+      var r = h.getBoundingClientRect(), w = Math.min(260, document.documentElement.clientWidth - 24);
+      pop.style.maxWidth = w + 'px';
+      var left = Math.max(12, Math.min(r.left + window.scrollX - 20, window.scrollX + document.documentElement.clientWidth - pop.offsetWidth - 12));
+      pop.style.left = left + 'px';
+      pop.style.top = (r.bottom + window.scrollY + 6) + 'px';
+    }, true);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closePop();
+      if ((e.key === 'Enter' || e.key === ' ') && document.activeElement && document.activeElement.classList.contains('hint')) {
+        e.preventDefault(); document.activeElement.click();
+      }
+    });
+    window.addEventListener('scroll', closePop, { passive: true });
+  }
 
   /* ── Boot ── */
   init();
