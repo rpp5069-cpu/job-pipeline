@@ -14,17 +14,17 @@ jobs:
   run-notebook:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
       - id: auth
-        uses: google-github-actions/auth@v2
+        uses: google-github-actions/auth@v3
         with:
           workload_identity_provider: 'projects/71023542519/locations/global/workloadIdentityPools/github-pool/providers/github-provider-v2'
           service_account: 'github-pipeline@project-bf62429c-050a-4ead-b92.iam.gserviceaccount.com'
       - name: Set up Cloud SDK
-        uses: google-github-actions/setup-gcloud@v2
+        uses: google-github-actions/setup-gcloud@v3
       - name: Install Python dependencies
         run: |
           pip install papermill pandas openpyxl requests beautifulsoup4 tqdm jupyter nbconvert google-auth google-auth-oauthlib google-api-python-client plotly ipywidgets ipyvuetify kaleido reportlab voila anywidget
@@ -49,7 +49,7 @@ jobs:
             exit 1
           fi
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: data-${{ github.run_id }}
           files: job_outputs/outputs/MASTER_*.json
@@ -63,7 +63,7 @@ jobs:
           git show FETCH_HEAD:data/all.json > /tmp/prev_all.json 2>/dev/null || rm -f /tmp/prev_all.json
           python scripts/build_cumulative.py data/all.json --previous /tmp/prev_all.json
       - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v3
+        uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: .
