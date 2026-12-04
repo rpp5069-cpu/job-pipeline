@@ -429,6 +429,29 @@
     "USAJobs|MBA": 3284
    },
    "reason": "Paper drafts v7-v9 moved to a source-separated longitudinal design on a July-November corpus with a hybrid index. The frozen corpus (75,840 postings: all 26 releases through Nov 23, including June) no longer matches the paper, and the hybrid index was not in the plan. Recording both before running T1-T5 keeps the tests pre-specified."
+  },
+  {
+   "n": 3,
+   "date_utc": "2026-12-04T02:50:39Z",
+   "type": "corrigendum (data bug fix), recorded before the corrected run",
+   "after_results": "Recorded AFTER the amendment-2 results (analysis/v10/results_v10.json) had been seen. Nothing about the design, tests, pass marks, parameters, hybrid index or CPS criterion changes; only an input-label bug is fixed, and every v10 number is superseded by the v10b run.",
+   "bug": "Amendment 2 built onet_clean from title + harmonised description + the pipeline's stored technical skills (required_skills). Those were matched as substrings, so e.g. 'Scala' was found in 'scalable', 'Agile' in 'fragile', 'Helm' in 'overwhelm', and these tokens trigger O*NET skills in mapper v4 (Scala -> Programming, Agile -> Time Management, Helm -> Installation, Airflow -> Operation and Control). Effect on the v10 corpus: 2,424 postings changed labels; Jooble lost 1,977 false Programming labels and USAJobs 282 Programming and 155 Time Management labels.",
+   "fix": "required_skills are repaired with scripts/skills_v2.py (word-boundary rules) before mapping: the 15 substring-prone terms are recomputed from the posting text, all other stored labels are kept. Postings, deduplication, text harmonisation and mapper v4 are unchanged.",
+   "corpus_builder": "analysis/v10b/build_corpus_v10b.py",
+   "analysis_code": "analysis/v10b/codit2027_v10b_run.py (identical to v10 apart from reading this amendment and adding the complexity-stability check quoted in the paper)",
+   "corpus_file": "analysis/v10b/corpus_v10b.json.gz",
+   "corpus_sha256": "2f7dcb97dfa28639d38614fbb9129d1919066f42b467a1ac41f5aa9e9210305e",
+   "postings": {
+    "total": 66258,
+    "by_source": {
+     "Jooble": 55108,
+     "USAJobs": 11150
+    },
+    "mapped": {
+     "Jooble": 39312,
+     "USAJobs": 7050
+    }
+   }
   }
  ]
 }
