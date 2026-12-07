@@ -1,0 +1,3057 @@
+<!DOCTYPE html>
+<!-- v1.1.0 -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Job Pipeline Dashboard — Penn State D.Eng.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root {
+  --navy:       #1F3864;
+  --blue:       #2A78D6;
+  --blue-mid:   #4B9AE8;
+  --blue-light: #93C5FD;
+  --ice:        #EEF4FD;
+  --slate:      #64748B;
+  --border:     #CBD5E1;
+  --bg:         #FFFFFF;
+  --bg-alt:     #F4F7FB;
+  --text:       #1A2332;
+  --text-muted: #64748B;
+  --high:       #1F3864;
+  --med:        #2A78D6;
+  --low:        #93C5FD;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.5;
+}
+
+/* ── Header ── */
+.site-header {
+  background: var(--navy);
+  color: #fff;
+  padding: 20px 32px;
+}
+.site-header h1 {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.site-header p {
+  font-size: 12px;
+  color: rgba(255,255,255,0.65);
+  margin-top: 3px;
+  font-weight: 300;
+}
+
+/* ── Loading ── */
+#loader {
+  padding: 60px 32px;
+  text-align: center;
+}
+.loader-label {
+  font-size: 13px;
+  color: var(--slate);
+  margin-bottom: 14px;
+}
+.progress-bar-track {
+  width: 320px;
+  max-width: 100%;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 0 auto 10px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--blue);
+  border-radius: 2px;
+  transition: width 0.15s ease;
+}
+.progress-bytes {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.error-box {
+  display: none;
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  border-radius: 6px;
+  padding: 16px 20px;
+  margin: 32px auto;
+  max-width: 560px;
+  text-align: left;
+  font-size: 13px;
+  color: #7F1D1D;
+}
+.error-box strong { display: block; margin-bottom: 4px; }
+
+/* ── Dashboard (hidden until loaded) ── */
+#dashboard { display: none; }
+
+/* ── Filters ── */
+.filter-strip {
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 32px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+}
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.filter-label {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.toggle-group {
+  display: flex;
+  gap: 2px;
+}
+.toggle-btn {
+  padding: 5px 11px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--slate);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: background 0.1s, color 0.1s, border-color 0.1s;
+}
+.toggle-btn:first-child { border-radius: 3px 0 0 3px; }
+.toggle-btn:last-child  { border-radius: 0 3px 3px 0; }
+.toggle-btn:not(:first-child) { border-left-color: transparent; }
+.toggle-btn.active {
+  background: var(--navy);
+  color: #fff;
+  border-color: var(--navy);
+  z-index: 1;
+  position: relative;
+}
+.toggle-btn.active + .toggle-btn { border-left-color: var(--navy); }
+
+.check-group {
+  display: flex;
+  gap: 10px;
+}
+.check-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--text);
+}
+.check-label input { accent-color: var(--blue); cursor: pointer; }
+
+select.filter-select {
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--text);
+  background: var(--bg);
+  cursor: pointer;
+  outline: none;
+}
+select.filter-select:focus { border-color: var(--blue); }
+
+input.keyword-input {
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--text);
+  width: 180px;
+  outline: none;
+}
+input.keyword-input:focus { border-color: var(--blue); }
+input.keyword-input::placeholder { color: var(--text-muted); }
+
+.filter-count {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-left: auto;
+  white-space: nowrap;
+}
+.filter-count strong {
+  color: var(--navy);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── KPI strip ── */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border-top: none;
+  border-bottom: 1px solid var(--border);
+}
+.kpi-card {
+  background: var(--bg);
+  padding: 20px 24px;
+  border-left: 3px solid var(--blue);
+}
+.kpi-card:first-child { border-left-color: var(--navy); }
+.kpi-card:nth-child(2) { border-left-color: var(--blue); }
+.kpi-card:nth-child(3) { border-left-color: var(--high); }
+.kpi-card:nth-child(4) { border-left-color: var(--blue-mid); }
+.kpi-value {
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--navy);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.kpi-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 4px;
+  font-weight: 400;
+}
+
+/* ── Chart grid ── */
+.chart-section {
+  background: var(--bg-alt);
+  padding: 24px 32px 32px;
+}
+.chart-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.chart-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.chart-card.full-width {
+  grid-column: 1 / -1;
+}
+.chart-title {
+  padding: 14px 16px 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--navy);
+  letter-spacing: 0.01em;
+}
+.chart-plot { width: 100%; }
+/* ── Tracker tables (replace two-category donut charts) ── */
+.tracker-wrap { padding: 10px 16px 0; }
+.tracker { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.tracker th { text-align: right; font-weight: 600; font-size: 11px; color: var(--text-muted); text-transform: uppercase;
+  letter-spacing: .03em; padding: 6px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.tracker td { text-align: right; padding: 7px 8px; border-bottom: 1px solid #EDF2F7; }
+.tracker th:first-child, .tracker td:first-child { text-align: left; }
+.tracker tr.total td { font-weight: 600; border-bottom: none; border-top: 1px solid var(--border); }
+.tracker .bar { display: inline-block; height: 6px; border-radius: 3px; background: var(--blue); vertical-align: middle; margin-left: 6px; }
+
+/* ── Footer ── */
+.site-footer {
+  background: var(--navy);
+  color: rgba(255,255,255,0.55);
+  font-size: 11px;
+  padding: 14px 32px;
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.site-footer strong { color: rgba(255,255,255,0.85); font-weight: 500; }
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .chart-grid { grid-template-columns: 1fr; }
+  .chart-card.full-width { grid-column: 1; }
+  .kpi-strip { grid-template-columns: 1fr 1fr; }
+  .filter-strip { padding: 12px 16px; }
+  .chart-section { padding: 16px; }
+  .site-header { padding: 16px; }
+}
+@media (max-width: 540px) {
+  .kpi-strip { grid-template-columns: 1fr 1fr; }
+  .kpi-value { font-size: 22px; }
+  .site-header h1 { font-size: 14px; }
+  input.keyword-input { width: 130px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress-bar-fill { transition: none; }
+}
+
+/* ── Chart insights ── */
+.chart-insight {
+  padding: 6px 16px 12px;
+  font-size: 11px;
+  font-style: italic;
+  color: var(--text-muted);
+  line-height: 1.4;
+  min-height: 28px;
+}
+
+/* ── Tour bar ── */
+.tour-bar {
+  background: var(--ice);
+  border-bottom: 1px solid var(--border);
+  padding: 0 32px;
+}
+.tour-toggle {
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--blue);
+  cursor: pointer;
+  padding: 10px 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tour-body {
+  display: none;
+  padding: 14px 0 18px;
+  border-top: 1px solid var(--border);
+}
+.tour-body.open { display: block; }
+.tour-progress { font-size: 11px; color: var(--text-muted); margin-bottom: 6px; }
+.tour-text { font-size: 13px; color: var(--text); margin-bottom: 12px; font-weight: 500; max-width: 560px; }
+.tour-nav { display: flex; gap: 8px; }
+.tour-btn {
+  padding: 5px 14px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  background: var(--bg);
+  color: var(--text);
+}
+.tour-btn:disabled { opacity: 0.4; cursor: default; }
+.tour-btn.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+.tour-highlight {
+  box-shadow: 0 0 0 3px var(--blue), 0 0 18px rgba(42,120,214,0.25) !important;
+  border-radius: 4px;
+}
+
+/* ── Spotlight panel ── */
+.spotlight-panel {
+  display: none;
+  border-top: 1px solid var(--border);
+  padding: 16px;
+  background: var(--bg-alt);
+}
+.spotlight-panel.open { display: block; }
+.spotlight-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+.spotlight-title { font-size: 14px; font-weight: 600; color: var(--navy); }
+.spotlight-meta  { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.spotlight-close {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 3px 10px;
+  font-size: 11px;
+  cursor: pointer;
+  color: var(--slate);
+  font-family: inherit;
+  white-space: nowrap;
+}
+.spotlight-close:hover { background: var(--border); }
+.spotlight-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+.skill-pill {
+  padding: 3px 9px;
+  background: var(--ice);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  font-size: 11px;
+  color: var(--navy);
+  font-weight: 500;
+}
+
+/* ── Export panel ── */
+.export-panel {
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  padding: 14px 32px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.export-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-right: 4px;
+}
+.export-btn {
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  background: var(--bg);
+  color: var(--text);
+}
+.export-btn:hover { background: var(--ice); border-color: var(--blue); color: var(--navy); }
+.export-note { font-size: 11px; color: var(--text-muted); margin-left: auto; }
+
+@media (max-width: 540px) {
+  .tour-bar { padding: 0 16px; }
+  .export-panel { padding: 14px 16px; }
+}
+
+/* ── Date range picker ── */
+.date-range-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.date-input {
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--text);
+  background: var(--bg);
+  outline: none;
+  width: 132px;
+}
+.date-input:focus { border-color: var(--blue); }
+.date-sep   { font-size: 12px; color: var(--text-muted); }
+.date-clear-link { font-size: 11px; color: var(--blue); text-decoration: none; white-space: nowrap; }
+.date-clear-link:hover { text-decoration: underline; }
+
+/* ── Geo filter panel ── */
+.geo-filter-panel {
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 32px 16px;
+}
+.geo-filter-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.geo-filter-count {
+  font-size: 12px;
+  color: var(--navy);
+  font-weight: 500;
+}
+.geo-filter-links { display: flex; gap: 10px; margin-left: auto; }
+.geo-filter-links a { font-size: 11px; color: var(--blue); text-decoration: none; cursor: pointer; }
+.geo-filter-links a:hover { text-decoration: underline; }
+#state-map-container { overflow-x: auto; }
+#state-map-container svg { display: block; }
+.hex-state { cursor: pointer; }
+.hex-state polygon { transition: fill 0.15s, fill-opacity 0.15s; }
+.hex-state polygon.hex-selected { stroke: #E07B39; stroke-width: 3; }
+.hex-state:focus { outline: none; }
+.hex-state:focus-visible polygon { stroke: #E07B39; stroke-width: 3; }
+@media (max-width: 540px) {
+  .date-input { width: 110px; }
+  .geo-filter-panel { padding: 10px 16px 14px; }
+}
+
+/* ── Job listings panel ── */
+.listings-panel {
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  padding: 24px 32px 20px;
+}
+.listings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.listings-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--navy);
+  margin-right: 12px;
+}
+.listings-controls { display: flex; align-items: center; gap: 8px; }
+.listings-table-wrap { overflow-x: auto; }
+.listings-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  color: var(--text);
+}
+.listings-table thead tr { background: var(--bg-alt); }
+.listings-table th {
+  padding: 7px 10px;
+  text-align: left;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.listings-table th.sortable { cursor: pointer; user-select: none; }
+.listings-table th.sortable:hover { color: var(--navy); }
+.sort-ind { font-size: 10px; margin-left: 2px; color: var(--navy); }
+.listings-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  max-width: 200px;
+}
+.listings-table tbody tr:hover { background: var(--ice); }
+.col-title { max-width: 220px; }
+.col-title a { color: var(--blue); text-decoration: none; }
+.col-title a:hover { text-decoration: underline; }
+.col-score, .col-date { white-space: nowrap; }
+.pill {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #fff;
+}
+.skill-chip {
+  display: inline-block;
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font-size: 10px;
+  padding: 1px 5px;
+  margin: 1px 2px 1px 0;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.skill-more { font-style: italic; }
+.listings-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.listings-info { font-size: 11px; color: var(--text-muted); }
+.listings-pager { display: flex; align-items: center; gap: 10px; }
+.pager-btn {
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  background: var(--bg);
+  color: var(--text);
+}
+.pager-btn:disabled { opacity: 0.4; cursor: default; }
+.pager-btn:not(:disabled):hover { background: var(--ice); border-color: var(--blue); color: var(--navy); }
+.pager-pages { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+.listings-empty { text-align: center; padding: 24px; color: var(--text-muted); font-style: italic; }
+@media (max-width: 540px) {
+  .listings-panel { padding: 16px; }
+}
+
+/* ── City bubble map (right of the hex map) ── */
+.geo-body { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+.geo-left { flex: 0 0 auto; max-width: 100%; }
+.city-map-panel { flex: 1 1 380px; min-width: 300px; border-left: 1px solid var(--border); padding-left: 24px; }
+.city-map-panel[hidden] { display: none; }
+.city-map-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.city-map-title { font-size: 13px; font-weight: 600; color: var(--navy); }
+.city-map-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.city-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 11px; color: var(--text-muted); align-items: center; }
+.city-legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+.city-map-plot { height: 330px; margin-top: 4px; }
+.city-top { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+.city-top button {
+  font-family: inherit; font-size: 11px; padding: 2px 8px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer;
+}
+.city-top button:hover, .city-top button.on { border-color: #E07B39; background: #FFF4EC; color: var(--navy); }
+.city-top .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+.city-map-note { font-size: 11px; color: var(--text-muted); margin-top: 6px; }
+@media (max-width: 900px) { .city-map-panel { border-left: none; padding-left: 0; border-top: 1px solid var(--border); padding-top: 12px; } }
+
+/* ── Job listings search form ── */
+.lf-form { margin: 4px 0 16px; }
+.lf-intro { font-size: 13px; color: var(--text-muted); margin: 0 0 12px; }
+.lf-row { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; }
+.combo { position: relative; flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.combo-box { position: relative; display: flex; align-items: center; }
+.combo-input {
+  width: 100%; min-height: 36px; padding: 6px 56px 6px 10px;
+  border: 1px solid var(--border); border-radius: 4px; background: var(--bg);
+  font-family: inherit; font-size: 13px; color: var(--text);
+}
+.combo-input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(42,120,214,0.15); }
+.combo.invalid .combo-input { border-color: #C0392B; }
+.combo-btn {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 24px; height: 24px; border: none; background: none; color: var(--text-muted);
+  font-size: 14px; line-height: 1; cursor: pointer; border-radius: 50%;
+}
+.combo-btn:hover { background: var(--bg-alt); color: var(--navy); }
+.combo-clear { right: 28px; }
+.combo-arrow { right: 4px; font-size: 12px; }
+.combo-list {
+  position: absolute; top: 100%; left: 0; right: 0; z-index: 60; margin: 4px 0 0; padding: 4px 0;
+  list-style: none; max-height: 280px; overflow-y: auto;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(15,23,42,0.14);
+}
+.combo-list[hidden] { display: none; }
+.combo-list li {
+  display: flex; justify-content: space-between; gap: 10px; align-items: baseline;
+  padding: 7px 10px; font-size: 13px; cursor: pointer;
+}
+.combo-list li .n { font-size: 11px; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.combo-list li[aria-selected="true"], .combo-list li:hover { background: var(--ice); color: var(--navy); }
+.combo-list li.combo-note { cursor: default; font-size: 11px; color: var(--text-muted); background: none; }
+.combo-list li mark { background: none; color: inherit; font-weight: 700; }
+.lf-actions { display: flex; gap: 8px; }
+.lf-submit {
+  min-height: 36px; padding: 6px 18px; border: none; border-radius: 4px;
+  background: var(--navy); color: #fff; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.lf-submit:hover { background: var(--blue); }
+.lf-reset {
+  min-height: 36px; padding: 6px 14px; border: 1px solid var(--border); border-radius: 4px;
+  background: var(--bg); color: var(--text); font-family: inherit; font-size: 13px; cursor: pointer;
+}
+.lf-reset:hover { border-color: var(--blue); color: var(--navy); }
+.lf-msg { font-size: 12px; color: var(--text-muted); margin-top: 10px; min-height: 1em; }
+.lf-msg.err { color: #C0392B; }
+.lf-msg strong { color: var(--navy); }
+.listings-controls[hidden] { display: none; }
+@media (max-width: 640px) {
+  .combo { flex-basis: 100%; }
+  .combo-input { font-size: 16px; min-height: 42px; }   /* 16px stops iOS zooming in on focus */
+  .lf-actions { width: 100%; }
+  .lf-submit { flex: 1; min-height: 42px; font-size: 15px; }
+  .lf-reset { min-height: 42px; }
+  .combo-list li { padding: 10px 12px; }
+}
+
+/* ── Sticky filters + active-filter chips ── */
+.filter-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--bg);
+  box-shadow: 0 1px 0 var(--border);
+}
+.active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 32px;
+  background: var(--bg-alt);
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.active-filters[hidden] { display: none; }
+.active-filters .af-label { font-size: 10px; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-right: 4px; }
+.af-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 4px 3px 10px;
+  border: 1px solid var(--blue-light);
+  background: var(--ice);
+  color: var(--navy);
+  border-radius: 999px;
+  font-family: inherit; font-size: 12px; font-weight: 500;
+}
+.af-chip button {
+  border: none; background: transparent; color: var(--navy);
+  width: 18px; height: 18px; border-radius: 50%;
+  cursor: pointer; font-size: 13px; line-height: 1;
+}
+.af-chip button:hover, .af-chip button:focus-visible { background: var(--blue-light); outline: none; }
+.af-actions { margin-left: auto; display: flex; gap: 12px; }
+.af-link { border: none; background: none; color: var(--blue); font-family: inherit; font-size: 12px; cursor: pointer; padding: 0; }
+.af-link:hover { text-decoration: underline; }
+@media (max-width: 540px) { .active-filters { padding: 8px 16px; } }
+@media (max-width: 900px), (max-height: 600px) { .filter-sticky { position: static; } }
+
+/* ── Phones (≤ 640px) ──
+   Filters fold into a sticky bar ("Filters" + count); the job table becomes cards;
+   nothing is wider than the screen. */
+.mobile-filter-bar, .mfb-done { display: none; }
+.hint-pop {
+  position: absolute; z-index: 200; max-width: 260px;
+  background: var(--navy); color: #fff; font-size: 12px; line-height: 1.45; font-weight: 400;
+  text-transform: none; letter-spacing: 0; padding: 8px 10px; border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+}
+@media (max-width: 640px) {
+  .filter-sticky { position: sticky; top: 0; }
+  .mobile-filter-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 16px; border-bottom: 1px solid var(--border); background: var(--bg);
+  }
+  .mfb-toggle {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 36px;
+    padding: 6px 14px; border: 1px solid var(--navy); border-radius: 999px;
+    background: var(--bg); color: var(--navy); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .mfb-toggle[aria-expanded="true"] { background: var(--navy); color: #fff; }
+  .mfb-n:not(:empty) {
+    min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #E07B39; color: #fff;
+    font-size: 11px; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .mfb-count { font-size: 12px; color: var(--text-muted); }
+  .mfb-count strong { color: var(--navy); font-variant-numeric: tabular-nums; }
+  .filter-strip { display: none; padding: 12px 16px 14px; max-height: calc(100vh - 120px); overflow-y: auto; }
+  .filter-strip.open { display: flex; }
+  .filter-strip .filter-group { width: 100%; }
+  .filter-strip .filter-count { display: none; }
+  .mfb-done {
+    display: block; width: 100%; min-height: 40px; border: none; border-radius: 6px;
+    background: var(--navy); color: #fff; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .toggle-group { flex-wrap: wrap; }
+  .toggle-btn { padding: 8px 12px; font-size: 13px; }
+  .check-label { font-size: 13px; padding: 4px 0; }
+  .check-label input { width: 18px; height: 18px; }
+  select.filter-select, input.keyword-input { width: 100%; min-height: 36px; font-size: 14px; }
+  .date-range-group { flex-wrap: wrap; }
+  .date-input { flex: 1 1 130px; width: auto; min-height: 36px; font-size: 14px; }
+  #date-basis { flex-basis: 100%; }
+  .active-filters .af-actions { margin-left: 0; width: 100%; justify-content: space-between; }
+
+  .geo-filter-panel { padding: 12px 16px; }
+  .city-map-panel { min-width: 0; flex-basis: 100%; }
+  .city-map-plot { height: 250px; }
+  .city-top button { padding: 5px 10px; font-size: 12px; }
+
+  .tracker-wrap { overflow-x: auto; padding: 8px 8px 0; }
+  .tracker { font-size: 12px; }
+  .tracker th { font-size: 10px; white-space: normal; }
+  .tracker td, .tracker th { padding: 6px 5px; }
+  .tracker .bar { display: none; }
+
+  /* Job listings as cards */
+  .listings-panel { padding: 16px; }
+  .listings-table thead { display: none; }
+  .listings-table, .listings-table tbody { display: block; }
+  .listings-table tbody tr {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px;
+    padding: 12px 2px; border-bottom: 1px solid var(--border);
+  }
+  .listings-table td { display: block; padding: 0; border: none; max-width: none; }
+  .listings-table td.col-title { flex-basis: 100%; font-size: 14px; font-weight: 600; line-height: 1.35; }
+  .listings-table td.col-company { font-size: 12px; color: var(--text); }
+  .listings-table td.col-company::after { content: ' ·'; color: var(--text-muted); }
+  .listings-table td.col-location { font-size: 12px; color: var(--text-muted); flex: 0 1 auto; }
+  .listings-table tbody tr::after { content: ''; order: 2; flex-basis: 100%; height: 0; }   /* line break before the labels */
+  .listings-table td.col-domain { order: 3; } .listings-table td.col-source { order: 4; }
+  .listings-table td.col-tier { order: 5; } .listings-table td.col-score { order: 6; }
+  .listings-table td.col-date { order: 7; }
+  .listings-table td.col-era { display: none; }
+  .listings-table td.col-domain { margin-top: 4px; }
+  .listings-table td.col-score { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+  .listings-table td.col-score::before { content: 'Score '; }
+  .listings-table td.col-date { font-size: 11px; color: var(--text-muted); margin: 4px 0 0 auto; }
+  .listings-table td.col-skills { flex-basis: 100%; order: 10; }
+  .listings-table td.col-skills .skill-chip { font-size: 11px; padding: 3px 7px; margin: 2px 4px 2px 0; }
+  .listings-table td.col-source, .listings-table td.col-tier { margin-top: 4px; }
+  .listings-empty { flex-basis: 100%; }
+  .listings-footer { flex-direction: column; align-items: stretch; }
+  .listings-pager { justify-content: space-between; }
+  .pager-btn { min-height: 38px; padding: 6px 14px; }
+
+  .export-panel { padding: 16px; gap: 8px; }
+  .export-btn { flex: 1 1 30%; min-height: 38px; }
+  .hint { width: 18px; height: 18px; font-size: 11px; }
+}
+
+/* ── Hints, clickable charts, skill chips ── */
+.hint {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 14px; height: 14px; margin-left: 4px;
+  border: 1px solid var(--border); border-radius: 50%;
+  font-size: 9px; font-weight: 600; color: var(--text-muted);
+  cursor: help; vertical-align: 1px;
+}
+.chart-sub { font-size: 11px; color: var(--text-muted); margin: 2px 0 4px; padding: 0 16px; }
+.clickable .chart-plot .cursor-crosshair, .clickable .chart-plot .nsewdrag { cursor: pointer !important; }
+button.skill-chip { font-family: inherit; background: var(--bg); cursor: pointer; }
+button.skill-chip:hover { border-color: var(--blue); color: var(--navy); background: var(--ice); }
+.spotlight-filter-btn {
+  margin-top: 10px; padding: 6px 12px;
+  border: 1px solid var(--navy); background: var(--navy); color: #fff;
+  border-radius: 3px; font-family: inherit; font-size: 12px; cursor: pointer;
+}
+.spotlight-filter-btn:hover { background: var(--blue); border-color: var(--blue); }
+.geo-legend { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-muted); margin-top: 6px; }
+.geo-legend .ramp { width: 120px; height: 8px; border-radius: 2px; background: linear-gradient(90deg, #EEF4FD, #93C5FD, #2A78D6, #1F3864); }
+.data-notes { font-size: 11px; color: var(--text-muted); padding: 0 32px 16px; }
+.data-notes summary { cursor: pointer; color: var(--blue); }
+.data-notes ul { margin: 6px 0 0 18px; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <h1>CS / MBA / Data Analytics / AI — Job Pipeline Dashboard</h1>
+  <p>Penn State Great Valley · D.Eng. Research · AI in the Workforce</p>
+</header>
+
+<div class="tour-bar" id="tour-bar" style="display:none">
+  <button class="tour-toggle" id="tour-toggle" aria-expanded="false">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+    Guided Tour
+  </button>
+  <div class="tour-body" id="tour-body">
+    <div class="tour-progress" id="tour-progress">Step 1 of 5</div>
+    <div class="tour-text" id="tour-text"></div>
+    <div class="tour-nav">
+      <button class="tour-btn" id="tour-prev" disabled>← Previous</button>
+      <button class="tour-btn primary" id="tour-next">Next →</button>
+    </div>
+  </div>
+</div>
+
+<div id="loader">
+  <div class="loader-label" id="loader-label">Fetching latest release…</div>
+  <div class="progress-bar-track">
+    <div class="progress-bar-fill" id="progress-fill"></div>
+  </div>
+  <div class="progress-bytes" id="progress-bytes"></div>
+  <div class="error-box" id="error-box">
+    <strong id="error-title">Could not load data</strong>
+    <span id="error-detail"></span>
+  </div>
+</div>
+
+<div id="dashboard">
+
+  <div class="filter-sticky">
+  <div class="mobile-filter-bar">
+    <button type="button" class="mfb-toggle" id="filter-toggle" aria-expanded="false" aria-controls="filter-strip">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18M6 12h12M10 19h4"/></svg>
+      Filters<span class="mfb-n" id="filter-toggle-n"></span>
+    </button>
+    <span class="mfb-count"><strong id="m-result-count">0</strong> postings</span>
+  </div>
+  <div class="filter-strip" id="filter-strip">
+    <div class="filter-group">
+      <span class="filter-label">Domain</span>
+      <div class="toggle-group" id="domain-toggle">
+        <button class="toggle-btn active" data-val="ALL">All</button>
+        <button class="toggle-btn" data-val="CS">CS</button>
+        <button class="toggle-btn" data-val="MBA">MBA</button>
+        <button class="toggle-btn" data-val="DATA_ANALYTICS">Data&nbsp;Analytics</button>
+        <button class="toggle-btn" data-val="AI">AI</button>
+      </div>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Tier</span>
+      <div class="check-group">
+        <label class="check-label"><input type="checkbox" id="tier-high" checked> HIGH</label>
+        <label class="check-label"><input type="checkbox" id="tier-med"  checked> MEDIUM</label>
+        <label class="check-label"><input type="checkbox" id="tier-low"  checked> LOW</label>
+      </div>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Source</span>
+      <select class="filter-select" id="source-select">
+        <option value="ALL">All sources</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Era</span>
+      <div class="toggle-group" id="era-toggle">
+        <button class="toggle-btn active" data-val="ALL">All</button>
+        <button class="toggle-btn" data-val="current">Current</button>
+        <button class="toggle-btn" data-val="historical">Historical</button>
+      </div>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Title search</span>
+      <input class="keyword-input" type="text" id="keyword-input" placeholder="e.g. machine learning" title="Searches job titles. Short terms like AI or BI must start or end a word (AI matches GenAI, not Containers).">
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Date range</span>
+      <div class="date-range-group">
+        <select class="date-input" id="date-basis" title="Which date the range filters on">
+          <option value="collected">Collected</option>
+          <option value="posted">Posted</option>
+        </select>
+        <input type="date" class="date-input" id="date-from" title="From date">
+        <span class="date-sep">–</span>
+        <input type="date" class="date-input" id="date-to" title="To date">
+        <a href="#" class="date-clear-link" id="date-clear">Clear</a>
+      </div>
+    </div>
+    <span class="filter-count"><strong id="result-count">0</strong> of <span id="result-total">0</span> postings</span>
+    <button type="button" class="mfb-done" id="filter-done">Show results</button>
+  </div>
+  <div class="active-filters" id="active-filters" hidden aria-live="polite">
+    <span class="af-label">Filters</span>
+    <span id="af-chips" style="display:contents"></span>
+    <span class="af-actions">
+      <button type="button" class="af-link" id="af-copy" title="Copy a link to this exact view">Copy link to this view</button>
+      <button type="button" class="af-link" id="af-reset">Reset all</button>
+    </span>
+  </div>
+  </div>
+
+  <div class="geo-filter-panel" id="geo-filter-panel" style="display:none">
+    <div class="geo-filter-header">
+      <span class="filter-label">Geography</span>
+      <span class="geo-filter-count" id="geo-filter-count">All States</span>
+      <div class="geo-filter-links">
+        <a href="#" id="geo-select-all" title="Selects every state. Postings with no state listed (remote or nationwide roles) are then left out, so the total drops.">Select All</a>
+        <a href="#" id="geo-clear">Clear</a>
+      </div>
+    </div>
+    <div class="geo-body">
+      <div class="geo-left">
+        <div id="state-map-container"></div>
+        <div class="geo-legend"><span>Fewer</span><span class="ramp"></span><span>More postings</span><span>· click states to filter</span></div>
+      </div>
+      <div class="city-map-panel" id="city-map-panel" hidden>
+        <div class="city-map-head">
+          <div>
+            <div class="city-map-title" id="city-map-title">Where the jobs are</div>
+            <div class="city-map-sub" id="city-map-sub"></div>
+          </div>
+          <div class="city-legend" id="city-legend" aria-label="Bubble colour shows the domain with the most postings in that city"></div>
+        </div>
+        <div class="city-map-plot" id="city-map"></div>
+        <div class="city-top" id="city-top"></div>
+        <div class="city-map-note" id="city-map-note"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="kpi-strip">
+    <div class="kpi-card">
+      <div class="kpi-value" id="kpi-total">—</div>
+      <div class="kpi-label">Total postings</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value" id="kpi-new">—</div>
+      <div class="kpi-label" id="kpi-new-label">New in latest run</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value" id="kpi-high">—</div>
+      <div class="kpi-label">HIGH tier<span class="hint" role="button" aria-label="What does this mean?" tabindex="0" title="HIGH = relevance score 6–12 on the O*NET relevance rubric; MEDIUM = 4–5; LOW = 2–3.">?</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value" id="kpi-avg">—</div>
+      <div class="kpi-label">Avg relevance score<span class="hint" role="button" aria-label="What does this mean?" tabindex="0" title="How closely a posting matches the domain's O*NET skill profile, from 0 (no match) to 12 (strong match).">?</span></div>
+    </div>
+  </div>
+
+  <div class="chart-section">
+    <div class="chart-grid">
+      <div class="chart-card clickable" id="card-domain">
+        <div class="chart-title">Postings by Domain</div>
+        <div class="chart-sub">Click a bar to filter by that domain</div>
+        <div class="chart-plot" id="chart-domain"></div>
+        <div class="chart-insight" id="insight-domain"></div>
+      </div>
+      <div class="chart-card clickable" id="card-tier">
+        <div class="chart-title">Postings by Relevance Tier<span class="hint" role="button" aria-label="What does this mean?" tabindex="0" title="HIGH = score 6–12, MEDIUM = 4–5, LOW = 2–3.">?</span></div>
+        <div class="chart-sub">Click a bar to show only that tier</div>
+        <div class="chart-plot" id="chart-tier"></div>
+        <div class="chart-insight" id="insight-tier"></div>
+      </div>
+      <div class="chart-card" id="card-trend">
+        <div class="chart-title">Monthly Postings by Domain</div>
+        <div class="chart-sub">Stacked: the top edge is the month's total; hover for each domain</div>
+        <div class="chart-plot" id="chart-trend"></div>
+        <div class="chart-insight" id="insight-trend"></div>
+      </div>
+      <div class="chart-card" id="card-score">
+        <div class="chart-title">Relevance Score Distribution</div>
+        <div class="chart-plot" id="chart-score"></div>
+        <div class="chart-insight" id="insight-score"></div>
+      </div>
+      <div class="chart-card full-width" id="card-source">
+        <div class="chart-title">Source Tracker<span class="hint" role="button" aria-label="What does this mean?" tabindex="0" title="O*NET-mapped = share of postings matched to at least one O*NET skill. The last column counts postings first collected in the most recent run.">?</span></div>
+        <div class="tracker-wrap" id="tracker-source"></div>
+        <div class="chart-insight" id="insight-source"></div>
+      </div>
+      <div class="chart-card full-width clickable" id="card-skills">
+        <div class="chart-title">Top 15 Required Skills</div>
+        <div class="chart-sub">Click a skill for its breakdown, then filter the whole dashboard to it</div>
+        <div class="chart-plot" id="chart-skills"></div>
+        <div class="chart-insight" id="insight-skills"></div>
+        <div class="spotlight-panel" id="spotlight-panel">
+          <div class="spotlight-header">
+            <div>
+              <div class="spotlight-title" id="spotlight-title"></div>
+              <div class="spotlight-meta" id="spotlight-meta"></div>
+            </div>
+            <button class="spotlight-close" id="spotlight-close">✕ Close</button>
+          </div>
+          <div class="chart-plot" id="chart-spotlight"></div>
+          <div class="spotlight-pills" id="spotlight-pills"></div>
+          <button type="button" class="spotlight-filter-btn" id="spotlight-filter">Filter dashboard to this skill</button>
+        </div>
+      </div>
+      <div class="chart-card full-width clickable" id="card-heatmap">
+        <div class="chart-title">O*NET Skills × Domain Heatmap</div>
+        <div class="chart-sub">Click a cell to filter by that domain and O*NET skill</div>
+        <div class="chart-plot" id="chart-heatmap"></div>
+      </div>
+    </div>
+  </div>
+
+  <details class="data-notes" id="data-notes" hidden>
+    <summary>Data cleaning applied in this view</summary>
+    <ul id="data-notes-list"></ul>
+  </details>
+
+<div class="listings-panel" id="listings-panel" style="display:none">
+  <div class="listings-header">
+    <div>
+      <span class="listings-title">Job Listings</span>
+    </div>
+    <div class="listings-controls" id="listings-controls" hidden>
+      <span class="filter-label">Sort</span>
+      <select class="filter-select" id="sort-select">
+        <option value="score-desc">Score ↓</option>
+        <option value="score-asc">Score ↑</option>
+        <option value="date-desc">Date ↓</option>
+        <option value="date-asc">Date ↑</option>
+        <option value="title-asc">Title A→Z</option>
+        <option value="title-desc">Title Z→A</option>
+      </select>
+    </div>
+  </div>
+  <form class="lf-form" id="lf-form" autocomplete="off" novalidate>
+    <p class="lf-intro">Pick a company, location or skill (any one or more), then press <strong>Show jobs</strong>. Results also follow the dashboard filters above.</p>
+    <div class="lf-row">
+      <div class="combo" id="combo-company" data-key="company" data-noun="companies">
+        <label class="filter-label" for="lf-company">Company</label>
+        <div class="combo-box">
+          <input type="text" id="lf-company" class="combo-input" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="lf-company-list" placeholder="Any company — type to search">
+          <button type="button" class="combo-btn combo-clear" aria-label="Clear company" hidden>×</button>
+          <button type="button" class="combo-btn combo-arrow" aria-label="Show companies" tabindex="-1">▾</button>
+        </div>
+        <ul class="combo-list" id="lf-company-list" role="listbox" hidden></ul>
+      </div>
+      <div class="combo" id="combo-location" data-key="location" data-noun="locations">
+        <label class="filter-label" for="lf-location">Location</label>
+        <div class="combo-box">
+          <input type="text" id="lf-location" class="combo-input" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="lf-location-list" placeholder="Any state or city — type to search">
+          <button type="button" class="combo-btn combo-clear" aria-label="Clear location" hidden>×</button>
+          <button type="button" class="combo-btn combo-arrow" aria-label="Show locations" tabindex="-1">▾</button>
+        </div>
+        <ul class="combo-list" id="lf-location-list" role="listbox" hidden></ul>
+      </div>
+      <div class="combo" id="combo-skill" data-key="skill" data-noun="skills">
+        <label class="filter-label" for="lf-skill">Skill</label>
+        <div class="combo-box">
+          <input type="text" id="lf-skill" class="combo-input" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="lf-skill-list" placeholder="Any skill — type to search">
+          <button type="button" class="combo-btn combo-clear" aria-label="Clear skill" hidden>×</button>
+          <button type="button" class="combo-btn combo-arrow" aria-label="Show skills" tabindex="-1">▾</button>
+        </div>
+        <ul class="combo-list" id="lf-skill-list" role="listbox" hidden></ul>
+      </div>
+      <div class="lf-actions">
+        <button type="submit" class="lf-submit" id="lf-submit">Show jobs</button>
+        <button type="button" class="lf-reset" id="lf-reset">Clear</button>
+      </div>
+    </div>
+    <div class="lf-msg" id="lf-msg" role="status" aria-live="polite"></div>
+  </form>
+  <div id="lf-results" hidden>
+  <div class="listings-table-wrap">
+    <table class="listings-table">
+      <thead>
+        <tr>
+          <th class="col-title sortable" data-col="title">JOB TITLE <span class="sort-ind" id="sind-title"></span></th>
+          <th class="col-company">COMPANY</th>
+          <th class="col-location">LOCATION</th>
+          <th class="col-domain">DOMAIN</th>
+          <th class="col-source">SOURCE</th>
+          <th class="col-era">ERA</th>
+          <th class="col-score sortable" data-col="score">SCORE <span class="sort-ind" id="sind-score">↓</span></th>
+          <th class="col-tier">TIER</th>
+          <th class="col-skills">SKILLS</th>
+          <th class="col-date sortable" data-col="date">DATE <span class="sort-ind" id="sind-date"></span></th>
+        </tr>
+      </thead>
+      <tbody id="listings-body"></tbody>
+    </table>
+  </div>
+  <div class="listings-footer">
+    <span class="listings-info" id="listings-info">Showing 0–0 of 0 postings</span>
+    <div class="listings-pager">
+      <button class="pager-btn" id="pager-prev" disabled>← Previous</button>
+      <span class="pager-pages" id="pager-pages">Page 1 of 1</span>
+      <button class="pager-btn" id="pager-next" disabled>Next →</button>
+    </div>
+  </div>
+</div><!-- /#lf-results -->
+</div>
+
+<div class="export-panel" id="export-panel" style="display:none">
+  <span class="export-label">Export filtered data</span>
+  <button class="export-btn" id="export-csv">Download CSV</button>
+  <button class="export-btn" id="export-json">Download JSON</button>
+  <button class="export-btn" id="export-xlsx">Download XLSX</button>
+  <span class="export-note" id="export-note"></span>
+</div>
+
+</div><!-- /#dashboard: listings + export live inside so the filter bar stays sticky over them -->
+
+<footer class="site-footer" id="site-footer" style="display:none">
+  <span>Release: <strong id="footer-tag">—</strong></span>
+  <span>Generated: <strong id="footer-generated">—</strong></span>
+  <span>Records: <strong id="footer-records">—</strong></span>
+  <span>Sources: <strong id="footer-sources">—</strong></span>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ── Palette ── */
+  /* Distinct hues (not four blues) so domains stay tellable apart, incl. for colour-blind readers; matches the table pills */
+  var DOMAIN_COLORS = {
+    CS:             '#1F3864',
+    MBA:            '#6B4EAC',
+    DATA_ANALYTICS: '#0D7377',
+    AI:             '#E07B39'
+  };
+  var DOMAINS = ['CS', 'MBA', 'DATA_ANALYTICS', 'AI'];
+  var DOMAIN_LABEL = { ALL: 'All', CS: 'CS', MBA: 'MBA', DATA_ANALYTICS: 'Data Analytics', AI: 'AI' };
+  function dLabel(d) { return DOMAIN_LABEL[d] || d; }
+  var TIER_COLORS = { HIGH: '#1F3864', MEDIUM: '#2A78D6', LOW: '#93C5FD' };
+  var PLOTLY_CONFIG = { responsive: true, displayModeBar: false };
+  var PLOTLY_LAYOUT_BASE = {
+    margin:   { l: 10, r: 10, t: 10, b: 10 },
+    paper_bgcolor: 'rgba(0,0,0,0)',
+    plot_bgcolor:  'rgba(0,0,0,0)',
+    font: { family: "'DM Sans', system-ui, sans-serif", size: 12, color: '#1A2332' },
+    showlegend: false
+  };
+
+  /* ── State ── */
+  var allPostings = [];
+  var allSources  = [];
+  var DEFAULT_FILTERS = { domain: 'ALL', tiers: ['HIGH','MEDIUM','LOW'], source: 'ALL', era: 'ALL', keyword: '', dateFrom: '', dateTo: '', dateBasis: 'collected', states: [], skill: '', onet: '', city: '' };
+  var filterState = JSON.parse(JSON.stringify(DEFAULT_FILTERS));
+  var latestTag = '';
+  var latestRun = '';      /* most recent first_seen date across all postings */
+  var cleanStats = null;   /* what normalizePostings changed, shown under "Data cleaning applied" */
+
+  /* ── Data cleaning (display-side; the raw values are kept as *_raw) ──
+     1. "Washington, WA" / "Washington Navy Yard, WA" are DC postings mis-parsed as Washington State.
+     2. Employer name variants ("Apple" / "Apple Inc." / "Apple, Inc.") collapse to the most common spelling.
+     3. Employer names that are garbled text (CJK characters on US postings) are marked as unavailable.
+     4. Exact duplicates (same title, employer, location and posted date) are dropped. */
+  var DC_CITIES = { 'washington': 1, 'washington navy yard': 1, 'washington dc': 1, 'washington d c': 1 };
+  function companyKey(c) {
+    return (c || '').toLowerCase()
+      .replace(/\.com\b/g, '')
+      .replace(/[.,]/g, ' ')
+      .replace(/\b(inc|incorporated|corp|corporation|co|llc|ltd|plc|lp|group|gruppe|holdings|services|the|company)\b/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+  }
+  function normalizePostings(list) {
+    var stats = { dc: 0, md: 0, employerVariants: 0, employersMerged: 0, garbled: 0, dupes: 0 };
+
+    /* Locations */
+    list.forEach(function (p) {
+      var loc = p.location || '';
+      var parts = loc.split(',').map(function (t) { return t.trim(); });
+      if (parts.length >= 2 && parts[1] === 'WA') {
+        var city = parts[0].toLowerCase().replace(/\./g, ' ').replace(/\s+/g, ' ').trim();
+        if (DC_CITIES[city]) {
+          p.location_raw = loc; parts[1] = 'DC'; p.location = parts.join(', '); stats.dc++;
+        } else if (city === 'fort washington') {
+          p.location_raw = loc; parts[1] = 'MD'; p.location = parts.join(', '); stats.md++;
+        }
+      }
+    });
+
+    /* Employers: pick the most frequent spelling within each normalised group */
+    var groups = {};
+    list.forEach(function (p) {
+      if (p.company && /[㐀-鿿]/.test(p.company)) {
+        p.company_raw = p.company; p.company = 'Employer name unavailable'; stats.garbled++;
+        return;
+      }
+      var k = companyKey(p.company);
+      if (!k) return;
+      p._ck = k;
+      var g = groups[k] || (groups[k] = {});
+      g[p.company] = (g[p.company] || 0) + 1;
+    });
+    var canon = {};
+    Object.keys(groups).forEach(function (k) {
+      var names = Object.keys(groups[k]);
+      if (names.length > 1) { stats.employersMerged++; }
+      canon[k] = names.sort(function (a, b) { return groups[k][b] - groups[k][a]; })[0];
+    });
+    list.forEach(function (p) {
+      if (p._ck && canon[p._ck] !== p.company) { p.company_raw = p.company; p.company = canon[p._ck]; stats.employerVariants++; }
+    });
+
+    /* Exact duplicates */
+    var seen = {};
+    var out = list.filter(function (p) {
+      var key = [(p.title || '').toLowerCase().trim(), p._ck || '', (p.location || '').toLowerCase(), p.posted_date || ''].join('|');
+      delete p._ck;
+      if (seen[key]) { stats.dupes++; return false; }
+      seen[key] = 1;
+      return true;
+    });
+    out.forEach(assignPlace);
+    cleanStats = stats;
+    return out;
+  }
+
+  /* ── City places: "City, ST" key for each posting (coordinates come from geo/us_places.json) ── */
+  var STATE_NAMES = { AL:'alabama',AK:'alaska',AZ:'arizona',AR:'arkansas',CA:'california',CO:'colorado',CT:'connecticut',DE:'delaware',
+    DC:'district of columbia',FL:'florida',GA:'georgia',HI:'hawaii',ID:'idaho',IL:'illinois',IN:'indiana',IA:'iowa',KS:'kansas',KY:'kentucky',
+    LA:'louisiana',ME:'maine',MD:'maryland',MA:'massachusetts',MI:'michigan',MN:'minnesota',MS:'mississippi',MO:'missouri',MT:'montana',
+    NE:'nebraska',NV:'nevada',NH:'new hampshire',NJ:'new jersey',NM:'new mexico',NY:'new york',NC:'north carolina',ND:'north dakota',
+    OH:'ohio',OK:'oklahoma',OR:'oregon',PA:'pennsylvania',RI:'rhode island',SC:'south carolina',SD:'south dakota',TN:'tennessee',
+    TX:'texas',UT:'utah',VT:'vermont',VA:'virginia',WA:'washington',WV:'west virginia',WI:'wisconsin',WY:'wyoming' };
+  var cityLabelCounts = {};
+  var cityLabels = {};   /* internal key "pittsburgh|PA" -> "Pittsburgh, PA" */
+  /* Must match norm_city() in scripts/build_us_places.py */
+  function normCity(c) {
+    c = (c || '').toLowerCase().replace(/&/g, ' and ').replace(/[.'’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    c = c.replace(/^st\b/, 'saint').replace(/^ft\b/, 'fort').replace(/^mt\b/, 'mount').replace(/\bafb\b/g, 'air force base');
+    return c.replace(/\s+/g, '');   /* "Mc Lean" and "McLean" share one key */
+  }
+  function assignPlace(p) {
+    p._pk = ''; p._pst = '';
+    var parts = (p.location || '').split(',').map(function (t) { return t.trim(); })
+      .filter(function (t) { return t && t !== 'US'; });
+    var st = null;
+    for (var i = parts.length - 1; i >= 0; i--) { if (/^[A-Z]{2}$/.test(parts[i])) { st = parts[i]; break; } }
+    if (!st) return;
+    p._pst = st;
+    var city = parts[0], nc = normCity(city);
+    if (city === st || !nc || nc === 'remote' || nc === 'united states') return;
+    if (STATE_NAMES[st] === nc && st !== 'NY' && st !== 'DC') return;   /* "California, CA" = statewide */
+    p._pk = nc + '|' + st;
+    /* Show the most common spelling ("McLean" over "Mc Lean") */
+    var lc = cityLabelCounts[p._pk] || (cityLabelCounts[p._pk] = {});
+    var lab = city + ', ' + st;
+    lc[lab] = (lc[lab] || 0) + 1;
+    if (!cityLabels[p._pk] || lc[lab] > lc[cityLabels[p._pk]]) cityLabels[p._pk] = lab;
+  }
+
+  function renderDataNotes() {
+    var s = cleanStats; if (!s) return;
+    var items = [];
+    if (s.dc) items.push(fmtFull(s.dc) + ' postings listed as “Washington, WA” (or Washington Navy Yard) were moved to Washington, DC.');
+    if (s.md) items.push(fmtFull(s.md) + ' “Fort Washington, WA” postings were moved to Maryland.');
+    if (s.employersMerged) items.push(fmtFull(s.employersMerged) + ' employers had several spellings (e.g. “Apple” / “Apple Inc.”); ' + fmtFull(s.employerVariants) + ' postings now use the most common spelling.');
+    if (s.garbled) items.push(fmtFull(s.garbled) + ' postings with an unreadable employer name are shown as “Employer name unavailable”.');
+    if (s.dupes) items.push(fmtFull(s.dupes) + ' exact duplicates (same title, employer, location and posted date) were removed.');
+    items.push('Exports include the cleaned values plus the originals in location_raw / company_raw where changed.');
+    items.push('City map coordinates: zipcodes (BSD-3), GeoNames (CC-BY 4.0) and US Census county data; military installations placed by hand.');
+    el('data-notes-list').innerHTML = items.map(function (t) { return '<li>' + escHtml(t) + '</li>'; }).join('');
+    el('data-notes').hidden = false;
+  }
+
+  /* ── Helpers ── */
+  function fmt(n) {
+    return n >= 1e6 ? (n/1e6).toFixed(1)+'M'
+         : n >= 1e3 ? (n/1e3).toFixed(1)+'K'
+         : n.toString();
+  }
+  function fmtFull(n) { return n.toLocaleString(); }
+  function el(id) { return document.getElementById(id); }
+
+  function showError(title, detail) {
+    el('loader-label').style.display    = 'none';
+    el('progress-fill').parentElement.style.display = 'none';
+    el('progress-bytes').style.display  = 'none';
+    var box = el('error-box');
+    box.style.display = 'block';
+    el('error-title').textContent  = title;
+    el('error-detail').textContent = detail;
+  }
+
+  /* ── Fetch with streaming progress ── */
+  function fetchWithProgress(url, onProgress) {
+    return fetch(url).then(function (res) {
+      if (!res.ok) throw Object.assign(new Error('HTTP ' + res.status), { status: res.status });
+      var total = parseInt(res.headers.get('content-length') || '0', 10);
+      var reader = res.body.getReader();
+      var received = 0;
+      var chunks = [];
+      function pump() {
+        return reader.read().then(function (ref) {
+          if (ref.done) {
+            var blob = new Blob(chunks);
+            return blob.text();
+          }
+          chunks.push(ref.value);
+          received += ref.value.length;
+          onProgress(received, total);
+          return pump();
+        });
+      }
+      return pump();
+    });
+  }
+
+  /* ── Init ── */
+  function init() {
+    el('loader-label').textContent = 'Loading data…';
+
+    /* ── Priority 1: same-origin data/all.json — every posting collected since June 2026 ── */
+    /* ── Priority 2: same-origin data/latest.json — the latest weekly snapshot only ── */
+    fetchWithProgress('data/all.json', onProgress)
+      .catch(function () { return fetchWithProgress('data/latest.json', onProgress); })
+      .then(parseText)
+      .then(function (json) { onDataReady(json); })
+      .catch(function () {
+        /* ── Priority 2: GitHub Releases API → asset.url with Accept header ── */
+        el('loader-label').textContent = 'Fetching latest release from GitHub…';
+        el('progress-fill').style.width = '0%';
+        el('progress-bytes').textContent = '';
+
+        fetch('https://api.github.com/repos/rpp5069-cpu/job-pipeline/releases/latest')
+          .then(function (res) {
+            if (res.status === 404) throw new Error('not_found');
+            if (res.status === 403) throw new Error('rate_limited');
+            if (!res.ok) throw new Error('http_' + res.status);
+            return res.json();
+          })
+          .then(function (release) {
+            latestTag = release.tag_name || '';
+            var master = (release.assets || []).find(function (a) {
+              return a.name.startsWith('MASTER_') && a.name.endsWith('.json');
+            });
+            if (!master) throw new Error('no_asset');
+            el('loader-label').textContent = 'Downloading ' + master.name + '…';
+            /* Use asset.url + Accept header to avoid objects.githubusercontent.com redirect */
+            return fetch(master.url, { headers: { Accept: 'application/octet-stream' } })
+              .then(function (res) {
+                if (!res.ok) throw new Error('asset_http_' + res.status);
+                var total = parseInt(res.headers.get('content-length') || '0', 10);
+                var reader = res.body.getReader();
+                var received = 0, chunks = [];
+                function pump() {
+                  return reader.read().then(function (ref) {
+                    if (ref.done) return new Blob(chunks).text();
+                    chunks.push(ref.value);
+                    received += ref.value.length;
+                    onProgress(received, total);
+                    return pump();
+                  });
+                }
+                return pump();
+              });
+          })
+          .then(parseText)
+          .then(function (json) { onDataReady(json); })
+          .catch(function (err) {
+            var msg = err.message;
+            if (msg === 'not_found')
+              showError('Repository not found or private',
+                'Make sure rpp5069-cpu/job-pipeline is public and has at least one release with a MASTER_*.json asset.');
+            else if (msg === 'rate_limited')
+              showError('GitHub API rate limit reached',
+                'Exceeded 60 req/hour for unauthenticated GitHub API calls. Try again later.');
+            else if (msg === 'no_asset')
+              showError('No MASTER_*.json asset in the latest release',
+                'The latest release on rpp5069-cpu/job-pipeline does not contain a MASTER_*.json file.');
+            else
+              showError('Both data sources failed',
+                msg + ' — If opening this file from disk, serve it over HTTP (e.g. python -m http.server) rather than directly from the filesystem.');
+          });
+      });
+  }
+
+  function onProgress(recv, total) {
+    if (total > 0) {
+      el('progress-fill').style.width = Math.min(100, (recv / total) * 100) + '%';
+      el('progress-bytes').textContent = mbStr(recv) + ' / ' + mbStr(total);
+    } else {
+      el('progress-bytes').textContent = mbStr(recv) + ' received…';
+    }
+  }
+
+  function parseText(text) {
+    el('loader-label').textContent = 'Parsing data…';
+    el('progress-fill').style.width = '100%';
+    return new Promise(function (resolve) {
+      setTimeout(function () { resolve(JSON.parse(text)); }, 0);
+    });
+  }
+
+  function mbStr(bytes) {
+    return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + ' MB'
+         : bytes >= 1024    ? (bytes / 1024).toFixed(0)    + ' KB'
+         : bytes + ' B';
+  }
+
+  /* ── Data ready ── */
+  function onDataReady(json) {
+    allPostings = normalizePostings(json.postings || []);
+    var meta = json.metadata || {};
+    allPostings.forEach(function (p) { if (p.first_seen && p.first_seen > latestRun) latestRun = p.first_seen; });
+    el('result-total').textContent = fmtFull(allPostings.length);
+
+    /* Populate source dropdown */
+    var srcSet = {};
+    allPostings.forEach(function (p) { if (p.source) srcSet[p.source] = true; });
+    allSources = Object.keys(srcSet).sort();
+    var sel = el('source-select');
+    allSources.forEach(function (s) {
+      var opt = document.createElement('option');
+      opt.value = s; opt.textContent = s;
+      sel.appendChild(opt);
+    });
+
+    /* Footer */
+    el('footer-tag').textContent       = latestTag;
+    el('footer-generated').textContent = meta.generated_at || '—';
+    if (meta.kind === 'cumulative') {
+      el('footer-tag').textContent = 'all ' + meta.releases.length + ' weekly releases since ' + meta.first_collected;
+    } else {
+      el('date-basis').value = 'posted'; filterState.dateBasis = 'posted';
+      el('date-basis').disabled = true;
+    }
+    el('footer-records').textContent   = fmtFull(meta.total_records || allPostings.length);
+    el('footer-sources').textContent   = (meta.sources || allSources).join(', ');
+    el('site-footer').style.display = 'flex';
+
+    /* Show dashboard */
+    el('loader').style.display     = 'none';
+    el('dashboard').style.display  = 'block';
+
+    readHash();
+    attachFilterListeners();
+    buildHexMap();
+    initListings();
+    initActiveFilters();
+    syncControls();
+    renderDataNotes();
+    renderAll();
+    initChartClicks();   /* Plotly attaches .on() only after the first plot */
+    loadPlaces();
+    initMobile();
+    initTour();
+    initSpotlight();
+    initExports();
+    el('tour-bar').style.display    = 'block';
+    el('export-panel').style.display = 'flex';
+  }
+
+  /* ── Filtering ── */
+  /* Title search. Long terms match anywhere ("analyst" finds "Data Analyst II").
+     Short terms must start or end a word, so "AI" finds "AI Engineer" and "GenAI"
+     but not "Containers" or "Maintenance", and "BI" finds "Power BI" but not "Mobile".
+     A single letter ("R") must be a whole word. */
+  var kwCache = { kw: null, re: null };
+  function titleMatches(title, kw) {
+    if (!title) return false;
+    if (kw.length > 3) return title.toLowerCase().indexOf(kw) !== -1;
+    if (kwCache.kw !== kw) {
+      var e = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      kwCache = { kw: kw, re: new RegExp(kw.length === 1 ? '\\b' + e + '\\b' : '\\b' + e + '|' + e + '\\b', 'i') };
+    }
+    return kwCache.re.test(title);
+  }
+
+  /* opts.ignoreStates: used by the map so it shades every state under the other filters */
+  function getFiltered(opts) {
+    opts = opts || {};
+    var kw = filterState.keyword.toLowerCase();
+    return allPostings.filter(function (p) {
+      if (filterState.city && !opts.ignoreCity && p._pk !== filterState.city) return false;
+      if (filterState.skill && (p.required_skills || []).indexOf(filterState.skill) === -1) return false;
+      if (filterState.onet && (p.onet_skills || []).indexOf(filterState.onet) === -1) return false;
+      if (filterState.domain !== 'ALL' && p.domain !== filterState.domain) return false;
+      if (filterState.tiers.indexOf(p.relevance_tier) === -1) return false;
+      if (filterState.source !== 'ALL' && p.source !== filterState.source) return false;
+      if (filterState.era !== 'ALL' && p.era !== filterState.era) return false;
+      if (kw && !titleMatches(p.title, kw)) return false;
+      var d = (filterState.dateBasis === 'collected' && p.first_seen) ? p.first_seen : p.posted_date;
+      if (filterState.dateFrom && d && d < filterState.dateFrom) return false;
+      if (filterState.dateTo   && d && d > filterState.dateTo)   return false;
+      if (!opts.ignoreStates && filterState.states.length > 0) {
+        var st = extractState(p.location);
+        if (!st || filterState.states.indexOf(st) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  /* ── Render all ── */
+  function renderAll() {
+    var filtered = getFiltered();
+    listingsState.page = 1;
+    renderKPIs(filtered);
+    renderCharts(filtered);
+    renderListings(filtered);
+    el('result-count').textContent = fmtFull(filtered.length);
+    el('m-result-count').textContent = fmtFull(filtered.length);
+    updateAnnotations(filtered);
+    updateExportNote(filtered);
+    updateHexColors();
+    updateGeoCount();
+    renderCityMap();
+    renderActiveFilters();
+    writeHash();
+    closeSpotlight();
+  }
+
+  /* ── KPIs ── */
+  function renderKPIs(data) {
+    var total   = data.length;
+    var fresh   = latestRun ? data.filter(function (p) { return p.first_seen === latestRun; }).length : 0;
+    var high    = data.filter(function (p) { return p.relevance_tier === 'HIGH'; }).length;
+    var scores  = data.map(function (p) { return p.relevance_score || 0; });
+    var avg     = scores.length ? (scores.reduce(function (a, b) { return a + b; }, 0) / scores.length).toFixed(1) : '—';
+
+    el('kpi-total').textContent   = fmt(total);
+    el('kpi-new').textContent     = latestRun ? fmt(fresh) : '—';
+    el('kpi-new-label').textContent = latestRun ? 'New in run of ' + niceDate(latestRun) : 'New in latest run';
+    el('kpi-high').textContent    = fmt(high);
+    el('kpi-avg').textContent     = avg;
+  }
+
+  /* ── Charts ── */
+  function countBy(data, key) {
+    var counts = {};
+    data.forEach(function (p) {
+      var v = p[key] || 'Unknown';
+      counts[v] = (counts[v] || 0) + 1;
+    });
+    return counts;
+  }
+
+  function renderCharts(data) {
+    renderDomainChart(data);
+    renderTierChart(data);
+    renderSourceTracker(data);
+    renderTrendChart(data);
+    renderScoreDistChart(data);
+    renderSkillsChart(data);
+    renderHeatmap(data);
+  }
+
+  function layout(extra) {
+    return Object.assign({}, PLOTLY_LAYOUT_BASE, extra || {});
+  }
+
+  function renderDomainChart(data) {
+    var counts = countBy(data, 'domain');
+    var domains = DOMAINS;
+    var vals = domains.map(function (d) { return counts[d] || 0; });
+    var colors = domains.map(function (d) {
+      return (filterState.domain === 'ALL' || filterState.domain === d) ? (DOMAIN_COLORS[d] || '#CBD5E1') : '#CBD5E1';
+    });
+
+    var trace = {
+      type: 'bar', x: domains.map(dLabel), y: vals, customdata: domains,
+      marker: { color: colors },
+      text: vals.map(function (v) { return fmt(v); }),
+      textposition: 'outside',
+      cliponaxis: false,
+      hovertemplate: '<b>%{x}</b><br>%{y:,} postings<extra></extra>'
+    };
+    var lay = layout({
+      margin:  { l: 40, r: 10, t: 30, b: 50 },
+      height:  220,
+      yaxis: { showgrid: true, gridcolor: '#EDF2F7', zeroline: false },
+      xaxis: { fixedrange: true },
+      uniformtext: { mode: 'hide', minsize: 9 }
+    });
+    Plotly.react('chart-domain', [trace], lay, PLOTLY_CONFIG);
+  }
+
+  function renderTierChart(data) {
+    var counts = countBy(data, 'relevance_tier');
+    var tiers  = ['HIGH', 'MEDIUM', 'LOW'];
+    var vals   = tiers.map(function (t) { return counts[t] || 0; });
+    var colors = tiers.map(function (t) { return TIER_COLORS[t]; });
+
+    var trace = {
+      type: 'bar', orientation: 'h',
+      x: vals, y: tiers,
+      marker: { color: colors },
+      text: vals.map(function (v) { return fmt(v); }),
+      textposition: 'outside',
+      cliponaxis: false,
+      hovertemplate: '<b>%{y}</b><br>%{x:,} postings<extra></extra>'
+    };
+    var lay = layout({
+      margin: { l: 70, r: 50, t: 20, b: 30 },
+      height: 220,
+      xaxis: { showgrid: true, gridcolor: '#EDF2F7', zeroline: false, fixedrange: true },
+      yaxis: { fixedrange: true }
+    });
+    Plotly.react('chart-tier', [trace], lay, PLOTLY_CONFIG);
+  }
+
+  /* ── Source tracker: a table instead of two-category donuts; the current-vs-historical split is dropped because every posting is current ── */
+  function renderSourceTracker(data) {
+    var latest = '';
+    data.forEach(function (p) { if (p.first_seen && p.first_seen > latest) latest = p.first_seen; });
+    var rows = {}, order = [];
+    data.forEach(function (p) {
+      var k = p.source || 'Unknown';
+      if (!rows[k]) { rows[k] = { n: 0, cur: 0, mapped: 0, fresh: 0 }; order.push(k); }
+      var r = rows[k]; r.n++;
+      if (p.era === 'current') r.cur++;
+      if (p.onet_skills && p.onet_skills.length) r.mapped++;
+      if (latest && p.first_seen === latest) r.fresh++;
+    });
+    order.sort(function (a, b) { return rows[b].n - rows[a].n; });
+    var total = data.length || 1, tot = { n: 0, cur: 0, mapped: 0, fresh: 0 };
+    var pct = function (x, d) { return d ? Math.round(100 * x / d) + '%' : '—'; };
+    var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var html = '<table class="tracker"><thead><tr><th>Source</th><th>Postings</th><th>Share</th><th>O*NET-mapped</th>' +
+               (latest ? '<th>Added ' + esc(latest.slice(5).replace('-', '/')) + '</th>' : '') + '</tr></thead><tbody>';
+    order.forEach(function (k) {
+      var r = rows[k]; ['n', 'cur', 'mapped', 'fresh'].forEach(function (f) { tot[f] += r[f]; });
+      html += '<tr><td>' + esc(k) + '</td><td>' + fmtFull(r.n) + '</td><td>' + pct(r.n, total) +
+              '<span class="bar" style="width:' + Math.round(40 * r.n / total) + 'px"></span></td><td>' + pct(r.mapped, r.n) + '</td>' + (latest ? '<td>' + fmtFull(r.fresh) + '</td>' : '') + '</tr>';
+    });
+    if (order.length > 1) {
+      html += '<tr class="total"><td>Total</td><td>' + fmtFull(tot.n) + '</td><td>100%</td><td>' + pct(tot.mapped, tot.n) + '</td>' + (latest ? '<td>' + fmtFull(tot.fresh) + '</td>' : '') + '</tr>';
+    }
+    el('tracker-source').innerHTML = html + '</tbody></table>';
+  }
+
+  function renderSkillsChart(data) {
+    var freq = {};
+    data.forEach(function (p) {
+      var skills = p.required_skills || [];   /* technical skills only; O*NET skills have their own heatmap */
+      skills.forEach(function (s) {
+        if (s) freq[s] = (freq[s] || 0) + 1;
+      });
+    });
+
+    var entries = Object.keys(freq)
+      .map(function (k) { return [k, freq[k]]; })
+      .sort(function (a, b) { return b[1] - a[1]; })
+      .slice(0, 15);
+
+    if (!entries.length) {
+      Plotly.react('chart-skills', [], layout({ height: 260, annotations: [{
+        text: 'No skill data for current filter',
+        showarrow: false, font: { color: '#64748B', size: 13 },
+        xref: 'paper', yref: 'paper', x: 0.5, y: 0.5
+      }]}), PLOTLY_CONFIG);
+      return;
+    }
+
+    var labels = entries.map(function (e) { return e[0]; });
+    var vals   = entries.map(function (e) { return e[1]; });
+
+    /* Blue gradient darkest → lightest */
+    var n = labels.length;
+    var colors = labels.map(function (_, i) {
+      var t = i / Math.max(n - 1, 1);
+      return lerpColor('#1F3864', '#93C5FD', t);
+    });
+
+    var trace = {
+      type: 'bar', orientation: 'h',
+      x: vals.slice().reverse(), y: labels.slice().reverse(),
+      marker: { color: colors.slice().reverse() },
+      text: vals.slice().reverse().map(function (v) { return fmt(v); }),
+      textposition: 'outside',
+      cliponaxis: false,
+      hovertemplate: '<b>%{y}</b><br>%{x:,} postings<extra></extra>'
+    };
+    var lay = layout({
+      margin: { l: narrow() ? 10 : 180, r: 50, t: 20, b: 30 },
+      height: 320,
+      xaxis: { showgrid: true, gridcolor: '#EDF2F7', zeroline: false, fixedrange: true },
+      yaxis: { fixedrange: true, automargin: true }
+    });
+    Plotly.react('chart-skills', [trace], lay, PLOTLY_CONFIG);
+  }
+
+  function hexToRgba(hex, alpha) {
+    var h = hex.replace('#', '');
+    return 'rgba(' + parseInt(h.slice(0, 2), 16) + ',' + parseInt(h.slice(2, 4), 16) + ',' + parseInt(h.slice(4, 6), 16) + ',' + alpha + ')';
+  }
+  function lerpColor(a, b, t) {
+    var ar = parseInt(a.slice(1,3),16), ag = parseInt(a.slice(3,5),16), ab = parseInt(a.slice(5,7),16);
+    var br = parseInt(b.slice(1,3),16), bg = parseInt(b.slice(3,5),16), bb = parseInt(b.slice(5,7),16);
+    var r = Math.round(ar + (br-ar)*t);
+    var g = Math.round(ag + (bg-ag)*t);
+    var bv = Math.round(ab + (bb-ab)*t);
+    return '#' + [r,g,bv].map(function (c) { return c.toString(16).padStart(2,'0'); }).join('');
+  }
+
+  /* ── Filter listeners ── */
+  function attachFilterListeners() {
+    /* Domain toggles */
+    el('domain-toggle').querySelectorAll('.toggle-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        el('domain-toggle').querySelectorAll('.toggle-btn').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        filterState.domain = btn.dataset.val;
+        renderAll();
+      });
+    });
+
+    /* Tier checkboxes */
+    ['high','med','low'].forEach(function (key) {
+      el('tier-' + key).addEventListener('change', function () {
+        var map = { high: 'HIGH', med: 'MEDIUM', low: 'LOW' };
+        filterState.tiers = ['high','med','low']
+          .filter(function (k) { return el('tier-' + k).checked; })
+          .map(function (k) { return map[k]; });
+        renderAll();
+      });
+    });
+
+    /* Source dropdown */
+    el('source-select').addEventListener('change', function () {
+      filterState.source = this.value;
+      renderAll();
+    });
+
+    /* Era toggles */
+    el('era-toggle').querySelectorAll('.toggle-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        el('era-toggle').querySelectorAll('.toggle-btn').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        filterState.era = btn.dataset.val;
+        renderAll();
+      });
+    });
+
+    /* Keyword */
+    var kwTimer;
+    el('keyword-input').addEventListener('input', function () {
+      clearTimeout(kwTimer);
+      var val = this.value;
+      kwTimer = setTimeout(function () {
+        filterState.keyword = val;
+        renderAll();
+      }, 280);
+    });
+
+    /* Date range */
+    el('date-from').addEventListener('change', function () {
+      filterState.dateFrom = this.value;
+      renderAll();
+    });
+    el('date-basis').addEventListener('change', function () {
+      filterState.dateBasis = this.value;
+      renderAll();
+    });
+    el('date-to').addEventListener('change', function () {
+      filterState.dateTo = this.value;
+      renderAll();
+    });
+    el('date-clear').addEventListener('click', function (e) {
+      e.preventDefault();
+      el('date-from').value = '';
+      el('date-to').value   = '';
+      filterState.dateFrom  = '';
+      filterState.dateTo    = '';
+      renderAll();
+    });
+
+    /* Geo select-all / clear */
+    el('geo-select-all').addEventListener('click', function (e) {
+      e.preventDefault();
+      filterState.states = STATE_GRID.map(function (s) { return s[0]; });
+      renderAll();
+    });
+    el('geo-clear').addEventListener('click', function (e) {
+      e.preventDefault();
+      filterState.states = [];
+      renderAll();
+    });
+  }
+
+  /* ── Monthly trend line chart ── */
+  /* The chart starts at May 2026, when collection effectively began; the few older
+     postings (listings still open when collection started) are counted in a note instead. */
+  var TREND_START = '2026-05';
+  function renderTrendChart(data) {
+    var buckets = {}, before = 0;
+    data.forEach(function (p) {
+      if (!p.posted_date) return;
+      var key = String(p.posted_date).slice(0, 7);
+      if (!/^\d{4}-\d{2}$/.test(key)) return;
+      if (key < TREND_START) { before++; return; }
+      if (!buckets[key]) { buckets[key] = { CS: 0, MBA: 0, DATA_ANALYTICS: 0, AI: 0 }; }
+      if (buckets[key][p.domain] !== undefined) buckets[key][p.domain]++;
+    });
+    var months = Object.keys(buckets).sort();
+    setInsight('insight-trend', before
+      ? 'Starts May 2026. ' + fmtFull(before) + ' posting' + (before === 1 ? '' : 's') + ' dated earlier (older listings still open when collection began) ' + (before === 1 ? 'is' : 'are') + ' not shown.'
+      : '');
+    if (months.length < 2) {
+      Plotly.react('chart-trend', [], layout({ height: 240, annotations: [{
+        text: 'Insufficient date data for current filters',
+        showarrow: false, font: { color: '#64748B', size: 13 },
+        xref: 'paper', yref: 'paper', x: 0.5, y: 0.5
+      }]}), PLOTLY_CONFIG);
+      return;
+    }
+    /* Stacked area: domains are exclusive, so the layers add up to the month's total */
+    var totals = months.map(function (m) { return DOMAINS.reduce(function (t, d) { return t + (buckets[m][d] || 0); }, 0); });
+    var mLabel = months.map(function (m) {
+      var d = new Date(m + '-01T12:00:00');
+      return narrow()
+        ? d.toLocaleDateString('en-US', { month: 'short' }) + ' \u2019' + String(d.getFullYear()).slice(2)
+        : d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+    });
+    var traces = DOMAINS.map(function (dom) {
+      var c = DOMAIN_COLORS[dom];
+      return {
+        type: 'scatter', mode: 'lines', stackgroup: 'domains',
+        name: dLabel(dom),
+        x: mLabel,
+        y: months.map(function (m) { return buckets[m][dom] || 0; }),
+        customdata: totals,
+        line: { color: c, width: 1.5, shape: 'spline', smoothing: 0.4 },
+        fillcolor: hexToRgba(c, 0.55),
+        hovertemplate: dLabel(dom) + ': %{y:,}<extra></extra>'
+      };
+    });
+    /* Invisible line carrying the month's total into the unified hover */
+    traces.push({
+      type: 'scatter', mode: 'lines', x: mLabel, y: totals, name: 'Total',
+      line: { width: 0 }, showlegend: false, hoverinfo: 'skip', visible: true
+    });
+    traces[traces.length - 1].hovertemplate = '<b>Total: %{y:,}</b><extra></extra>';
+    traces[traces.length - 1].hoverinfo = undefined;
+    var lay = layout({
+      height: 260,
+      margin: { l: 50, r: 34, t: 16, b: 50 },
+      showlegend: true,
+      hovermode: 'x unified',
+      legend: { orientation: 'h', x: 0, y: -0.16, font: { size: 11 }, bgcolor: 'rgba(0,0,0,0)', traceorder: 'normal' },
+      xaxis: { showgrid: false, fixedrange: true, tickfont: { size: narrow() ? 10 : 11 }, tickangle: 0, automargin: true },
+      yaxis: { showgrid: true, gridcolor: '#EDF2F7', zeroline: false, fixedrange: true, tickformat: ',d' }
+    });
+    Plotly.react('chart-trend', traces, lay, PLOTLY_CONFIG);
+  }
+
+  /* ── Score distribution (area) ── */
+  function renderScoreDistChart(data) {
+    var freq = {};
+    for (var s = 0; s <= 12; s++) freq[s] = 0;
+    data.forEach(function (p) {
+      var sc = parseInt(p.relevance_score, 10);
+      if (!isNaN(sc) && sc >= 0 && sc <= 12) freq[sc]++;
+    });
+    var xs = [0,1,2,3,4,5,6,7,8,9,10,11,12];
+    var ys = xs.map(function (x) { return freq[x]; });
+    var trace = {
+      type: 'scatter', mode: 'lines',
+      x: xs, y: ys,
+      fill: 'tozeroy',
+      line: { color: '#2A78D6', width: 2, shape: 'spline', smoothing: 0.7 },
+      fillcolor: 'rgba(42,120,214,0.12)',
+      hovertemplate: 'Score %{x}: %{y:,} postings<extra></extra>'
+    };
+    var lay = layout({
+      height: 220,
+      margin: { l: 50, r: 10, t: 20, b: 42 },
+      xaxis: { title: { text: 'Relevance score (0–12)', standoff: 8 }, dtick: 1, range: [-0.5, 12.5], fixedrange: true },
+      yaxis: { showgrid: true, gridcolor: '#EDF2F7', zeroline: false, fixedrange: true }
+    });
+    Plotly.react('chart-score', [trace], lay, PLOTLY_CONFIG);
+  }
+
+  /* ── O*NET × Domain heatmap ── */
+  function renderHeatmap(data) {
+    /* Pre-index skills per domain */
+    var skillDomainCounts = {};
+    DOMAINS.forEach(function (d) { skillDomainCounts[d] = {}; });
+    data.forEach(function (p) {
+      if (!skillDomainCounts[p.domain]) return;
+      var skills = p.onet_skills || [];   /* heatmap shows O*NET skills only */
+      skills.forEach(function (sk) {
+        if (!sk) return;
+        skillDomainCounts[p.domain][sk] = (skillDomainCounts[p.domain][sk] || 0) + 1;
+      });
+    });
+    /* Top 15 skills overall */
+    var totalFreq = {};
+    DOMAINS.forEach(function (d) {
+      Object.keys(skillDomainCounts[d]).forEach(function (sk) {
+        totalFreq[sk] = (totalFreq[sk] || 0) + skillDomainCounts[d][sk];
+      });
+    });
+    var top15 = Object.keys(totalFreq)
+      .sort(function (a, b) { return totalFreq[b] - totalFreq[a]; })
+      .slice(0, 15);
+    if (!top15.length) {
+      Plotly.react('chart-heatmap', [], layout({ height: 300 }), PLOTLY_CONFIG);
+      return;
+    }
+    var matrix = top15.map(function (sk) {
+      return DOMAINS.map(function (d) { return skillDomainCounts[d][sk] || 0; });
+    });
+    var trace = {
+      type: 'heatmap',
+      x: DOMAINS.map(dLabel), y: top15, z: matrix,
+      colorscale: [[0,'#EEF4FD'],[0.2,'#93C5FD'],[0.5,'#2A78D6'],[1,'#1F3864']],
+      hovertemplate: '<b>%{y}</b> × %{x}<br>%{z:,} postings<extra></extra>',
+      showscale: true,
+      colorbar: { thickness: 12, len: 0.8, tickfont: { size: 10 } }
+    };
+    var small = narrow();
+    if (small) trace.colorbar = { thickness: 8, len: 0.7, tickfont: { size: 9 } };
+    var lay = layout({
+      height: small ? 380 : 400,
+      margin: small ? { l: 10, r: 40, t: 10, b: 40 } : { l: 190, r: 60, t: 20, b: 60 },
+      xaxis: small
+        ? { fixedrange: true, side: 'bottom', tickangle: 0, tickvals: DOMAINS.map(dLabel), ticktext: ['CS', 'MBA', 'Data', 'AI'], tickfont: { size: 11 } }
+        : { fixedrange: true, side: 'bottom' },
+      yaxis: { fixedrange: true, automargin: true, tickfont: { size: small ? 10 : 12 } }
+    });
+    Plotly.react('chart-heatmap', [trace], lay, PLOTLY_CONFIG);
+  }
+
+  /* ── Narrative annotations ── */
+  function updateAnnotations(data) {
+    var total = data.length || 1;
+
+    /* Domain */
+    var domC = {};
+    data.forEach(function (p) { domC[p.domain] = (domC[p.domain] || 0) + 1; });
+    var topDom = Object.keys(domC).sort(function (a, b) { return domC[b] - domC[a]; })[0] || '';
+    setInsight('insight-domain', topDom
+      ? dLabel(topDom) + ' represents ' + Math.round((domC[topDom] / total) * 100) + '% of postings under current filters.'
+      : '');
+
+    /* Tier */
+    var high = data.filter(function (p) { return p.relevance_tier === 'HIGH'; }).length;
+    var med  = data.filter(function (p) { return p.relevance_tier === 'MEDIUM'; }).length;
+    setInsight('insight-tier',
+      Math.round((high / total) * 100) + '% score HIGH relevance; ' + fmtFull(med) + ' additional qualify as MEDIUM.');
+
+    /* Source */
+    var srcC = {};
+    data.forEach(function (p) { if (p.source) srcC[p.source] = (srcC[p.source] || 0) + 1; });
+    var srcList = Object.keys(srcC).sort(function (a, b) { return srcC[b] - srcC[a]; });
+    if (srcList.length >= 2) {
+      var ratio = (srcC[srcList[0]] / Math.max(srcC[srcList[1]], 1)).toFixed(1);
+      setInsight('insight-source', srcList[0] + ' contributes ' + ratio + 'x more postings than ' + srcList[1] + '.');
+    } else if (srcList.length === 1) {
+      setInsight('insight-source', 'All postings are from ' + srcList[0] + ' under current filters.');
+    } else { setInsight('insight-source', ''); }
+
+
+    /* Score */
+    var scores = data.map(function (p) { return p.relevance_score || 0; }).sort(function (a, b) { return a - b; });
+    if (scores.length) {
+      var mean   = (scores.reduce(function (a, b) { return a + b; }, 0) / scores.length).toFixed(1);
+      var midIdx = Math.floor(scores.length / 2);
+      var median = scores.length % 2 === 0
+        ? ((scores[midIdx - 1] + scores[midIdx]) / 2).toFixed(1)
+        : scores[midIdx].toString();
+      setInsight('insight-score', 'Median relevance score: ' + median + '/12 (mean ' + mean + ').');
+    }
+
+    /* Skills */
+    var freq = {};
+    data.forEach(function (p) {
+      var sks = p.required_skills || [];
+      sks.forEach(function (s) { if (s) freq[s] = (freq[s] || 0) + 1; });
+    });
+    var topSk = Object.keys(freq).sort(function (a, b) { return freq[b] - freq[a]; })[0];
+    setInsight('insight-skills', topSk
+      ? "Top skill '" + topSk + "' appears in " + Math.round((freq[topSk] / total) * 100) + '% of filtered postings.'
+      : '');
+  }
+
+  function setInsight(id, text) {
+    var node = el(id);
+    if (node) node.textContent = text;
+  }
+
+  /* ── O*NET spotlight panel ── */
+  var currentSpotlight = null;
+
+  function initSpotlight() {
+    el('spotlight-close').addEventListener('click', closeSpotlight);
+    el('spotlight-filter').addEventListener('click', function () {
+      if (!currentSpotlight) return;
+      filterState.skill = (filterState.skill === currentSpotlight) ? '' : currentSpotlight;
+      renderAll();
+    });
+    var chartEl = el('chart-skills');
+    if (chartEl && chartEl.on) {
+      chartEl.on('plotly_click', function (evtData) {
+        if (!evtData || !evtData.points || !evtData.points.length) return;
+        var pt   = evtData.points[0];
+        var skill = pt.y !== undefined ? pt.y : pt.x;
+        if (!skill) return;
+        if (skill === currentSpotlight) { closeSpotlight(); return; }
+        openSpotlight(skill, getFiltered());
+      });
+    }
+  }
+
+  function openSpotlight(skill, data) {
+    currentSpotlight = skill;
+    var total = data.length || 1;
+    var withSkill = data.filter(function (p) {
+      var sks = p.required_skills || [];
+      return sks.indexOf(skill) !== -1;
+    });
+    var count    = withSkill.length;
+    var pct      = Math.round((count / total) * 100);
+    var avgScore = count
+      ? (withSkill.reduce(function (s, p) { return s + (p.relevance_score || 0); }, 0) / count).toFixed(1)
+      : '—';
+    el('spotlight-title').textContent = skill;
+    el('spotlight-meta').textContent  = fmtFull(count) + ' postings (' + pct + '% of filtered) · avg score ' + avgScore + '/12';
+
+    var domCounts = DOMAINS.map(function (d) {
+      return withSkill.filter(function (p) { return p.domain === d; }).length;
+    });
+    Plotly.react('chart-spotlight', [{
+      type: 'bar', x: DOMAINS.map(dLabel), y: domCounts,
+      marker: { color: DOMAINS.map(function (d) { return DOMAIN_COLORS[d]; }) },
+      hovertemplate: '<b>%{x}</b>: %{y:,}<extra></extra>'
+    }], layout({
+      height: 150,
+      margin: { l: 40, r: 10, t: 10, b: 36 },
+      yaxis: { showgrid: true, gridcolor: '#EDF2F7', zeroline: false, fixedrange: true },
+      xaxis: { fixedrange: true }
+    }), PLOTLY_CONFIG);
+
+    var pills = el('spotlight-pills');
+    pills.innerHTML = '';
+    withSkill.slice(0, 20).forEach(function (p) {
+      var span = document.createElement('span');
+      span.className = 'skill-pill';
+      var title = p.title || '(no title)';
+      span.textContent = title.length > 70 ? title.substring(0, 70) + '…' : title;
+      pills.appendChild(span);
+    });
+
+    var fbtn = el('spotlight-filter');
+    fbtn.textContent = filterState.skill === skill ? 'Remove “' + skill + '” filter' : 'Filter dashboard to “' + skill + '”';
+    el('spotlight-panel').classList.add('open');
+    setTimeout(function () {
+      el('spotlight-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 50);
+  }
+
+  function closeSpotlight() {
+    currentSpotlight = null;
+    var panel = el('spotlight-panel');
+    if (panel) panel.classList.remove('open');
+  }
+
+  /* ── Guided tour ── */
+  var TOUR_STEPS = [
+    { target: '.kpi-strip',    text: 'These four metrics summarize the filtered data — total postings, postings new in the latest weekly run, HIGH-tier count, and average relevance score. They update as you change filters.' },
+    { target: '#active-filters', text: 'Every filter you apply shows up here as a chip. Remove one with ×, clear everything with Reset all, or copy a link that reopens this exact view.' },
+    { target: '#domain-toggle', text: 'Use the domain buttons to focus on CS, MBA, Data Analytics, or AI job postings — or click a bar in any chart. All charts and KPIs update live.' },
+    { target: '#card-tier',    text: 'HIGH tier postings score 6–12 on the O*NET relevance rubric. MEDIUM is 4–5 and LOW is 2–3. These thresholds are set in the pipeline configuration.' },
+    { target: '#card-skills',  text: 'Click any bar in the Top Skills chart to open the Skill Spotlight — a cross-domain breakdown with sample job titles for that skill.' },
+    { target: '.export-panel', text: 'Download the currently filtered dataset as CSV, XLSX, or JSON. The file will reflect whatever domain, tier, and keyword filters are active.' }
+  ];
+  var tourStep = 0;
+  var tourHighlightEl = null;
+
+  function initTour() {
+    el('tour-toggle').addEventListener('click', function () {
+      var body = el('tour-body');
+      var nowOpen = body.classList.toggle('open');
+      this.setAttribute('aria-expanded', nowOpen.toString());
+      if (nowOpen) showTourStep(0);
+      else clearTourHighlight();
+    });
+    el('tour-prev').addEventListener('click', function () {
+      if (tourStep > 0) showTourStep(--tourStep);
+    });
+    el('tour-next').addEventListener('click', function () {
+      if (tourStep < TOUR_STEPS.length - 1) {
+        showTourStep(++tourStep);
+      } else {
+        clearTourHighlight();
+        el('tour-body').classList.remove('open');
+        el('tour-toggle').setAttribute('aria-expanded', 'false');
+        tourStep = 0;
+      }
+    });
+  }
+
+  function showTourStep(i) {
+    tourStep = i;
+    var step = TOUR_STEPS[i];
+    el('tour-progress').textContent  = 'Step ' + (i + 1) + ' of ' + TOUR_STEPS.length;
+    el('tour-text').textContent      = step.text;
+    el('tour-prev').disabled         = (i === 0);
+    el('tour-next').textContent      = (i === TOUR_STEPS.length - 1) ? 'Done' : 'Next →';
+    clearTourHighlight();
+    var target = document.querySelector(step.target);
+    if (target) {
+      tourHighlightEl = target;
+      target.classList.add('tour-highlight');
+      setTimeout(function () { target.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 50);
+    }
+  }
+
+  function clearTourHighlight() {
+    if (tourHighlightEl) { tourHighlightEl.classList.remove('tour-highlight'); tourHighlightEl = null; }
+  }
+
+  /* ── Exports ── */
+  function initExports() {
+    el('export-csv').addEventListener('click',  exportCSV);
+    el('export-json').addEventListener('click', exportJSON);
+    el('export-xlsx').addEventListener('click', exportXLSX);
+  }
+
+  function updateExportNote(data) {
+    var note = el('export-note');
+    if (note) note.textContent = fmtFull(data.length) + ' records match current filters';
+  }
+
+  var EXPORT_COLS = ['title','company','location','domain','era','relevance_score','relevance_tier','source','posted_date','first_seen','job_url','required_skills','onet_skills','company_raw','location_raw'];
+  function flatArr(arr) { return Array.isArray(arr) ? arr.join('|') : (arr || ''); }
+
+  function download(filename, content, mime) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(a.href);
+  }
+
+  function exportCSV() {
+    var COLS = EXPORT_COLS;
+    var filtered = getFiltered();
+    var header = COLS.join(',');
+    var rows = filtered.map(function (p) {
+      return COLS.map(function (c) {
+        var v = (c === 'required_skills' || c === 'onet_skills') ? flatArr(p[c]) : (p[c] != null ? p[c] : '');
+        var s = String(v).replace(/"/g, '""');
+        return /[,"\n\r]/.test(s) ? '"' + s + '"' : s;
+      }).join(',');
+    });
+    download('job-pipeline-export.csv', header + '\n' + rows.join('\n'), 'text/csv;charset=utf-8;');
+  }
+
+  function exportJSON() {
+    var filtered = getFiltered();
+    var out = {
+      metadata: { exported_at: new Date().toISOString(), record_count: filtered.length, filters: filterState, release: latestTag },
+      postings: filtered
+    };
+    download('job-pipeline-export.json', JSON.stringify(out, null, 2), 'application/json');
+  }
+
+  function exportXLSX() {
+    if (typeof XLSX === 'undefined') {
+      alert('SheetJS did not load. Downloading CSV instead.');
+      exportCSV();
+      return;
+    }
+    var COLS = EXPORT_COLS;
+    var filtered = getFiltered();
+    var postRows = [COLS].concat(filtered.map(function (p) {
+      return COLS.map(function (c) {
+        return (c === 'required_skills' || c === 'onet_skills') ? flatArr(p[c]) : (p[c] != null ? p[c] : '');
+      });
+    }));
+    var freq = {};
+    filtered.forEach(function (p) {
+      var sks = p.required_skills || [];
+      sks.forEach(function (s) { if (s) freq[s] = (freq[s] || 0) + 1; });
+    });
+    var freqRows = [['Skill','Count']].concat(
+      Object.keys(freq).sort(function (a, b) { return freq[b] - freq[a]; })
+        .map(function (k) { return [k, freq[k]]; })
+    );
+    var wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(postRows), 'Postings');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(freqRows), 'ONET_Frequency');
+    XLSX.writeFile(wb, 'job-pipeline-export.xlsx');
+  }
+
+  /* ── Job listings table ── */
+  var ROWS_PER_PAGE = 50;   /* 20 on phones, see rowsPerPage() */
+  function rowsPerPage() { return narrow() ? 20 : ROWS_PER_PAGE; }
+  var listingsState = { page: 1, sortCol: 'score', sortDir: 'desc' };
+
+  function escHtml(s) {
+    if (s == null) return '';
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function pill(text, bg, fg) {
+    if (!text) return '—';
+    return '<span class="pill" style="background:' + bg + ';color:' + (fg || '#fff') + '">' + escHtml(text) + '</span>';
+  }
+
+  function domainPill(d) {
+    return pill(dLabel(d), DOMAIN_COLORS[d] || '#64748B');
+  }
+  function sourcePill(s) {
+    return pill(s, {USAJOBS:'#2A78D6',JOOBLE:'#E07B39'}[s] || '#64748B');
+  }
+  function eraPill(e) {
+    return pill(e, {current:'#2D6A4F',historical:'#6B7280'}[e] || '#6B7280');
+  }
+  function tierPill(t) {
+    if (t === 'HIGH')   return pill(t, '#1F3864');
+    if (t === 'MEDIUM') return pill(t, '#2A78D6');
+    if (t === 'LOW')    return pill(t, '#93C5FD', '#1F3864');
+    return pill(t, '#6B7280');
+  }
+
+  function skillChips(p) {
+    var skills = (p.required_skills && p.required_skills.length ? p.required_skills : (p.technical_skills || []));
+    if (!skills.length) return '—';
+    var shown = skills.slice(0, 4);
+    var rest  = skills.length - shown.length;
+    var html  = shown.map(function (s) {
+      return '<button type="button" class="skill-chip" data-skill="' + escHtml(s) + '" title="Filter to postings that require ' + escHtml(s) + '">' + escHtml(s) + '</button>';
+    }).join('');
+    if (rest > 0) html += '<span class="skill-chip skill-more" tabindex="0" title="' + escHtml(skills.slice(4).join(', ')) + '">+' + rest + '</span>';
+    return html;
+  }
+
+  function sortListingsData(data) {
+    var col = listingsState.sortCol, dir = listingsState.sortDir === 'asc' ? 1 : -1;
+    return data.slice().sort(function (a, b) {
+      var av, bv;
+      if (col === 'score')      { av = a.relevance_score || 0;      bv = b.relevance_score || 0; }
+      else if (col === 'date')  { av = a.posted_date || '';          bv = b.posted_date || ''; }
+      else                      { av = (a.title||'').toLowerCase();  bv = (b.title||'').toLowerCase(); }
+      return av < bv ? -dir : av > bv ? dir : 0;
+    });
+  }
+
+  function renderListings(filtered) {
+    if (!el('listings-panel') || el('listings-panel').style.display === 'none') return;
+    if (!listingQuery) {
+      el('lf-results').hidden = true;
+      el('listings-controls').hidden = true;
+      return;
+    }
+    filtered = listingRows(filtered);
+    el('lf-results').hidden = false;
+    el('listings-controls').hidden = false;
+    setListingMsg(filtered.length);
+    var sorted = sortListingsData(filtered);
+    var total  = sorted.length;
+    var pages  = Math.max(1, Math.ceil(total / rowsPerPage()));
+    if (listingsState.page > pages) listingsState.page = pages;
+    var start  = (listingsState.page - 1) * rowsPerPage();
+    var end    = Math.min(start + rowsPerPage(), total);
+    var rows   = sorted.slice(start, end).map(function (p) {
+      var title = p.job_url
+        ? '<a href="' + escHtml(p.job_url) + '" target="_blank" rel="noopener">' + escHtml(p.title||'—') + '</a>'
+        : escHtml(p.title || '—');
+      return '<tr>' +
+        '<td class="col-title">'    + title + '</td>' +
+        '<td class="col-company">'  + escHtml(p.company||'—') + '</td>' +
+        '<td class="col-location">' + escHtml(p.location||'—') + '</td>' +
+        '<td class="col-domain">'   + domainPill(p.domain) + '</td>' +
+        '<td class="col-source">'   + sourcePill(p.source) + '</td>' +
+        '<td class="col-era">'      + eraPill(p.era) + '</td>' +
+        '<td class="col-score">'    + (p.relevance_score != null ? p.relevance_score : '—') + '</td>' +
+        '<td class="col-tier">'     + tierPill(p.relevance_tier) + '</td>' +
+        '<td class="col-skills">'   + skillChips(p) + '</td>' +
+        '<td class="col-date">'     + escHtml(p.posted_date||'—') + '</td>' +
+      '</tr>';
+    }).join('');
+    el('listings-body').innerHTML = rows ||
+      '<tr><td colspan="10" class="listings-empty">No postings match this search under the current dashboard filters.</td></tr>';
+    var from = total === 0 ? 0 : start + 1;
+    el('listings-info').textContent = 'Showing ' + from + '–' + end + ' of ' + fmtFull(total) + ' postings';
+    el('pager-pages').textContent   = 'Page ' + listingsState.page + ' of ' + pages;
+    el('pager-prev').disabled = listingsState.page <= 1;
+    el('pager-next').disabled = listingsState.page >= pages;
+    ['title','score','date'].forEach(function (c) {
+      var ind = el('sind-' + c);
+      if (ind) ind.textContent = listingsState.sortCol === c ? (listingsState.sortDir === 'asc' ? '↑' : '↓') : '';
+    });
+  }
+
+  function initListings() {
+    el('sort-select').addEventListener('change', function () {
+      var p = this.value.split('-');
+      listingsState.sortCol = p[0]; listingsState.sortDir = p[1]; listingsState.page = 1;
+      renderListings(getFiltered());
+    });
+    document.querySelectorAll('.listings-table th.sortable').forEach(function (th) {
+      th.addEventListener('click', function () {
+        var col = th.dataset.col;
+        if (listingsState.sortCol === col) {
+          listingsState.sortDir = listingsState.sortDir === 'asc' ? 'desc' : 'asc';
+        } else {
+          listingsState.sortCol = col;
+          listingsState.sortDir = col === 'title' ? 'asc' : 'desc';
+        }
+        listingsState.page = 1;
+        var key = listingsState.sortCol + '-' + listingsState.sortDir;
+        var opt = el('sort-select').querySelector('option[value="' + key + '"]');
+        if (opt) el('sort-select').value = key;
+        renderListings(getFiltered());
+      });
+    });
+    el('pager-prev').addEventListener('click', function () {
+      if (listingsState.page > 1) { listingsState.page--; renderListings(getFiltered()); }
+    });
+    el('pager-next').addEventListener('click', function () {
+      var pages = Math.max(1, Math.ceil(listingRows(getFiltered()).length / rowsPerPage()));
+      if (listingsState.page < pages) { listingsState.page++; renderListings(getFiltered()); }
+    });
+    el('listings-body').addEventListener('click', function (e) {
+      var chip = e.target.closest('button.skill-chip');
+      if (!chip) return;
+      filterState.skill = chip.dataset.skill;
+      renderAll();
+      el('dashboard').scrollIntoView({ behavior: 'smooth' });
+    });
+    initListingSearch();
+    el('listings-panel').style.display = '';
+  }
+
+  /* ── Job listings search: Company / Location / Skill dropdowns + Show jobs ──
+     Nothing is listed until the user submits a search (at least one of the three).
+     Each dropdown is searchable (23k+ companies, 4k+ places) and only offers values that
+     still have postings given the other picks and the dashboard filters above. */
+  var listingQuery = null;          /* {company, location, skill} once submitted */
+  var pendingListingHash = null;    /* search restored from a shared link */
+  var combos = {};
+
+  function listingMatch(p, q, skipKey) {
+    if (q.company && skipKey !== 'company' && p.company !== q.company) return false;
+    if (q.location && skipKey !== 'location') {
+      if (q.location.indexOf('|') >= 0 ? p._pk !== q.location : p._pst !== q.location) return false;
+    }
+    if (q.skill && skipKey !== 'skill' && (p.required_skills || []).indexOf(q.skill) === -1) return false;
+    return true;
+  }
+  function listingRows(base) {
+    if (!listingQuery) return [];
+    return base.filter(function (p) { return listingMatch(p, listingQuery); });
+  }
+  function locationLabel(v) {
+    if (!v) return '';
+    if (v.indexOf('|') >= 0) return cityLabels[v] || v;
+    return titleCase(STATE_NAMES[v] || v) + ' (all of ' + v + ')';
+  }
+  function currentPicks() {
+    return { company: combos.company.value, location: combos.location.value, skill: combos.skill.value };
+  }
+  function buildOptions(key) {
+    var picks = currentPicks(), counts = {};
+    getFiltered().forEach(function (p) {
+      if (!listingMatch(p, picks, key)) return;
+      if (key === 'company') { if (p.company) counts[p.company] = (counts[p.company] || 0) + 1; }
+      else if (key === 'skill') { (p.required_skills || []).forEach(function (sk) { counts[sk] = (counts[sk] || 0) + 1; }); }
+      else {
+        if (p._pst && STATE_NAMES[p._pst]) counts[p._pst] = (counts[p._pst] || 0) + 1;
+        if (p._pk) counts[p._pk] = (counts[p._pk] || 0) + 1;
+      }
+    });
+    return Object.keys(counts).map(function (v) {
+      var label = key === 'location' ? locationLabel(v) : v;
+      return { value: v, label: label, low: label.toLowerCase(), n: counts[v], state: key === 'location' && v.indexOf('|') < 0 };
+    }).sort(function (a, b) { return (b.state - a.state) || (b.n - a.n) || (a.low < b.low ? -1 : 1); });
+  }
+
+  var COMBO_MAX = 60;
+  function makeCombo(key) {
+    var root = el('combo-' + key), input = root.querySelector('.combo-input'), list = root.querySelector('.combo-list');
+    var clearBtn = root.querySelector('.combo-clear'), arrow = root.querySelector('.combo-arrow');
+    var c = { key: key, value: '', label: '', input: input, opts: null, shown: [], active: -1 };
+    var noun = root.dataset.noun;
+
+    function close() {
+      list.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant');
+      c.opts = null; c.active = -1;
+    }
+    function render() {
+      if (!c.opts) c.opts = buildOptions(key);
+      var q = input.value.trim().toLowerCase();
+      if (c.value && input.value === c.label) q = '';
+      var hits = q ? c.opts.filter(function (o) { return o.low.indexOf(q) !== -1; }) : c.opts;
+      if (q) hits = hits.slice().sort(function (a, b) {
+        var pa = a.low.indexOf(q) === 0, pb = b.low.indexOf(q) === 0;
+        return (pb - pa) || (b.n - a.n);
+      });
+      c.shown = hits.slice(0, COMBO_MAX);
+      var html = c.shown.map(function (o, i) {
+        var lab = escHtml(o.label);
+        if (q) { var at = o.low.indexOf(q); lab = escHtml(o.label.slice(0, at)) + '<mark>' + escHtml(o.label.slice(at, at + q.length)) + '</mark>' + escHtml(o.label.slice(at + q.length)); }
+        return '<li role="option" id="' + key + '-opt-' + i + '" data-i="' + i + '" aria-selected="' + (i === c.active) + '"><span>' + lab + '</span><span class="n">' + fmtFull(o.n) + '</span></li>';
+      }).join('');
+      if (!hits.length) html = '<li class="combo-note">No ' + noun + ' match “' + escHtml(input.value.trim()) + '” under the current filters</li>';
+      else if (hits.length > COMBO_MAX) html += '<li class="combo-note">Showing ' + COMBO_MAX + ' of ' + fmtFull(hits.length) + ' ' + noun + ' — type to narrow</li>';
+      list.innerHTML = html;
+      list.hidden = false; input.setAttribute('aria-expanded', 'true');
+    }
+    function setActive(i) {
+      if (!c.shown.length) return;
+      c.active = (i + c.shown.length) % c.shown.length;
+      list.querySelectorAll('li[role=option]').forEach(function (li, j) { li.setAttribute('aria-selected', j === c.active ? 'true' : 'false'); });
+      var li = el(key + '-opt-' + c.active);
+      if (li) { li.scrollIntoView({ block: 'nearest' }); input.setAttribute('aria-activedescendant', li.id); }
+    }
+    c.select = function (o) {
+      c.value = o ? o.value : ''; c.label = o ? o.label : '';
+      input.value = c.label; clearBtn.hidden = !c.label;
+      root.classList.remove('invalid');
+      close();
+    };
+    c.resolveTyped = function () {   /* text typed but nothing picked: accept an exact (case-insensitive) match */
+      var t = input.value.trim().toLowerCase();
+      if (!t) { c.select(null); return true; }
+      if (c.value && input.value === c.label) return true;
+      var hit = buildOptions(key).filter(function (o) { return o.low === t; })[0];
+      if (hit) { c.select(hit); return true; }
+      root.classList.add('invalid');
+      return false;
+    };
+    input.addEventListener('focus', function () { render(); });
+    input.addEventListener('input', function () {
+      if (input.value !== c.label) c.value = '';
+      clearBtn.hidden = !input.value; root.classList.remove('invalid');
+      c.active = -1; render();
+    });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (list.hidden) render(); setActive(c.active + 1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(c.active - 1); }
+      else if (e.key === 'Enter' && !list.hidden && c.active >= 0) { e.preventDefault(); c.select(c.shown[c.active]); }
+      else if (e.key === 'Escape') { close(); }
+      else if (e.key === 'Tab') { close(); }
+    });
+    input.addEventListener('blur', function () { setTimeout(function () { if (document.activeElement !== input) close(); }, 120); });
+    list.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    list.addEventListener('click', function (e) {
+      var li = e.target.closest('li[data-i]');
+      if (li) c.select(c.shown[+li.dataset.i]);
+    });
+    clearBtn.addEventListener('click', function () { c.select(null); input.focus(); });
+    arrow.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    arrow.addEventListener('click', function () {
+      if (list.hidden) { input.focus(); render(); } else close();
+    });
+    return c;
+  }
+
+  function setListingMsg(n) {
+    if (!listingQuery) return;
+    var parts = [];
+    if (listingQuery.company) parts.push('Company: ' + escHtml(listingQuery.company));
+    if (listingQuery.location) parts.push('Location: ' + escHtml(locationLabel(listingQuery.location)));
+    if (listingQuery.skill) parts.push('Skill: ' + escHtml(listingQuery.skill));
+    var nf = activeFilterList().length;
+    el('lf-msg').className = 'lf-msg';
+    el('lf-msg').innerHTML = '<strong>' + fmtFull(n) + '</strong> posting' + (n === 1 ? '' : 's') + ' for ' + parts.join(' · ') +
+      (nf ? ' (within ' + nf + ' dashboard filter' + (nf === 1 ? '' : 's') + ')' : '');
+  }
+
+  function initListingSearch() {
+    ['company', 'location', 'skill'].forEach(function (k) { combos[k] = makeCombo(k); });
+    el('lf-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var bad = ['company', 'location', 'skill'].filter(function (k) { return !combos[k].resolveTyped(); });
+      if (bad.length) {
+        el('lf-msg').className = 'lf-msg err';
+        el('lf-msg').textContent = 'Pick a ' + bad.join(' and ') + ' from the list (or clear the box).';
+        combos[bad[0]].input.focus();
+        return;
+      }
+      var q = currentPicks();
+      if (!q.company && !q.location && !q.skill) {
+        el('lf-msg').className = 'lf-msg err';
+        el('lf-msg').textContent = 'Choose at least one: a company, a location or a skill.';
+        return;
+      }
+      listingQuery = q; listingsState.page = 1;
+      renderListings(getFiltered());
+      writeHash();
+      if (narrow()) el('lf-msg').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    el('lf-reset').addEventListener('click', function () {
+      ['company', 'location', 'skill'].forEach(function (k) { combos[k].select(null); });
+      listingQuery = null;
+      el('lf-msg').className = 'lf-msg'; el('lf-msg').textContent = '';
+      renderListings(getFiltered());
+      writeHash();
+    });
+    applyPendingListing();
+  }
+  function applyPendingListing() {
+    if (!combos.company) return;
+    var h = pendingListingHash || {}; pendingListingHash = null;
+    combos.company.select(h.company ? { value: h.company, label: h.company } : null);
+    combos.location.select(h.location ? { value: h.location, label: locationLabel(h.location) } : null);
+    combos.skill.select(h.skill ? { value: h.skill, label: h.skill } : null);
+    listingQuery = (h.company || h.location || h.skill) ? currentPicks() : null;
+    if (!listingQuery) { el('lf-msg').className = 'lf-msg'; el('lf-msg').textContent = ''; }
+  }
+
+  /* ── Hex state map ── */
+  var HEX_R = 19;
+  var HEX_S3 = 1.7320508;
+
+  var STATE_GRID = [
+    ['ME',10,0],
+    ['WA',0,1],['MT',3,1],['ND',4,1],['MN',5,1],['MI',8,1],['NY',9,1],['VT',10,1],['NH',11,1],
+    ['OR',0,2],['ID',2,2],['WY',3,2],['SD',4,2],['WI',5,2],['IN',7,2],['OH',8,2],['PA',9,2],['MA',10,2],['RI',11,2],
+    ['CA',0,3],['NV',2,3],['CO',3,3],['NE',4,3],['IA',5,3],['IL',6,3],['KY',7,3],['WV',8,3],['VA',9,3],['NJ',10,3],['CT',11,3],
+    ['UT',2,4],['KS',4,4],['MO',5,4],['TN',6,4],['NC',8,4],['SC',9,4],['MD',10,4],['DE',11,4],
+    ['AZ',2,5],['NM',3,5],['OK',4,5],['AR',5,5],['AL',7,5],['GA',8,5],['DC',10,5],
+    ['TX',3,6],['LA',5,6],['MS',6,6],['FL',8,6],
+    ['AK',0,8],['HI',2,8]
+  ];
+
+  function extractState(loc) {
+    if (!loc) return null;
+    var parts = loc.split(',');
+    for (var i = parts.length - 1; i >= 0; i--) {
+      var t = parts[i].trim().replace(/\s+US$/, '').trim();
+      if (/^[A-Z]{2}$/.test(t)) {
+        for (var j = 0; j < STATE_GRID.length; j++) {
+          if (STATE_GRID[j][0] === t) return t;
+        }
+      }
+    }
+    return null;
+  }
+
+  function hexCenter(col, row) {
+    return {
+      x: (col + 0.5 * (row & 1)) * HEX_R * HEX_S3 + 22,
+      y: row * HEX_R * 1.5 + 22
+    };
+  }
+
+  function hexPoints(cx, cy) {
+    var pts = [];
+    for (var i = 0; i < 6; i++) {
+      var a = Math.PI / 180 * (60 * i + 30);
+      pts.push((cx + HEX_R * Math.cos(a)).toFixed(1) + ',' + (cy + HEX_R * Math.sin(a)).toFixed(1));
+    }
+    return pts.join(' ');
+  }
+
+  function buildHexMap() {
+    var container = el('state-map-container');
+    var maxX = 0, maxY = 0;
+    STATE_GRID.forEach(function (s) {
+      var c = hexCenter(s[1], s[2]);
+      if (c.x + HEX_R + 4 > maxX) maxX = c.x + HEX_R + 4;
+      if (c.y + HEX_R + 4 > maxY) maxY = c.y + HEX_R + 4;
+    });
+
+    var NS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + Math.ceil(maxX) + ' ' + Math.ceil(maxY));
+    svg.setAttribute('width', '100%');
+    svg.style.maxWidth = Math.ceil(maxX) + 'px';
+    svg.id = 'state-hex-svg';
+
+    STATE_GRID.forEach(function (s) {
+      var abbr = s[0];
+      var c = hexCenter(s[1], s[2]);
+      var g = document.createElementNS(NS, 'g');
+      g.classList.add('hex-state');
+      g.dataset.state = abbr;
+
+      var poly = document.createElementNS(NS, 'polygon');
+      poly.setAttribute('points', hexPoints(c.x, c.y));
+      poly.setAttribute('fill', '#E8ECF0');
+      poly.setAttribute('stroke', '#fff');
+      poly.setAttribute('stroke-width', '2');
+      poly.id = 'hex-' + abbr;
+
+      var txt = document.createElementNS(NS, 'text');
+      txt.setAttribute('x', c.x);
+      txt.setAttribute('y', c.y + 1);
+      txt.setAttribute('text-anchor', 'middle');
+      txt.setAttribute('dominant-baseline', 'middle');
+      txt.setAttribute('font-size', '7.5');
+      txt.setAttribute('font-family', "'DM Sans', system-ui, sans-serif");
+      txt.setAttribute('font-weight', '500');
+      txt.setAttribute('fill', '#64748B');
+      txt.setAttribute('pointer-events', 'none');
+      txt.id = 'hex-txt-' + abbr;
+      txt.textContent = abbr;
+
+      var tip = document.createElementNS(NS, 'title');
+      tip.id = 'hex-tip-' + abbr;
+      tip.textContent = abbr;
+
+      g.appendChild(tip);
+      g.appendChild(poly);
+      g.appendChild(txt);
+      svg.appendChild(g);
+
+      g.setAttribute('tabindex', '0');
+      g.setAttribute('role', 'button');
+      g.addEventListener('click', function () { toggleState(abbr); });
+      g.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleState(abbr); }
+      });
+      g.addEventListener('mouseenter', function () { poly.setAttribute('stroke', '#E07B39'); poly.setAttribute('stroke-width', '2.5'); });
+      g.addEventListener('mouseleave', function () { poly.setAttribute('stroke', '#fff'); poly.setAttribute('stroke-width', '2'); });
+    });
+
+    container.appendChild(svg);
+    el('geo-filter-panel').style.display = '';
+  }
+
+  function toggleState(abbr) {
+    var idx = filterState.states.indexOf(abbr);
+    if (idx === -1) filterState.states.push(abbr);
+    else filterState.states.splice(idx, 1);
+    renderAll();
+  }
+
+  /* Shade each state by postings under every filter except geography (log scale so
+     CA/TX/VA don't wash out everyone else). Selected states get an orange outline. */
+  function updateHexColors() {
+    var counts = {};
+    getFiltered({ ignoreStates: true, ignoreCity: true }).forEach(function (p) {
+      var st = extractState(p.location);
+      if (st) counts[st] = (counts[st] || 0) + 1;
+    });
+    var max = 0;
+    Object.keys(counts).forEach(function (k) { if (counts[k] > max) max = counts[k]; });
+    var anySel = filterState.states.length > 0;
+    STATE_GRID.forEach(function (s) {
+      var abbr = s[0];
+      var poly = document.getElementById('hex-' + abbr);
+      var txt  = document.getElementById('hex-txt-' + abbr);
+      var tip  = document.getElementById('hex-tip-' + abbr);
+      if (!poly || !txt) return;
+      var n = counts[abbr] || 0;
+      var t = (n && max) ? Math.log(1 + n) / Math.log(1 + max) : 0;
+      var fill = n ? rampColor(t) : '#F1F4F8';
+      var sel = filterState.states.indexOf(abbr) !== -1;
+      poly.setAttribute('fill', fill);
+      poly.setAttribute('fill-opacity', (anySel && !sel) ? '0.45' : '1');
+      poly.style.outline = 'none';
+      poly.setAttribute('class', sel ? 'hex-selected' : '');
+      txt.setAttribute('fill', t > 0.55 ? '#fff' : '#1A2332');
+      txt.setAttribute('font-weight', sel ? '700' : '500');
+      if (tip) tip.textContent = abbr + ': ' + fmtFull(n) + ' posting' + (n === 1 ? '' : 's') + (sel ? ' (selected — click to remove)' : ' — click to filter');
+    });
+  }
+  function rampColor(t) {
+    var stops = ['#EEF4FD', '#93C5FD', '#2A78D6', '#1F3864'];
+    var seg = Math.min(stops.length - 2, Math.floor(t * (stops.length - 1)));
+    var local = t * (stops.length - 1) - seg;
+    return lerpColor(stops[seg], stops[seg + 1], Math.max(0, Math.min(1, local)));
+  }
+
+  function updateGeoCount() {
+    var n = filterState.states.length;
+    el('geo-filter-count').textContent = n === 0 ? 'All States' : n + ' State' + (n !== 1 ? 's' : '') + ' selected';
+  }
+
+  /* ── Small helpers for the new UI ── */
+  function niceDate(iso) {
+    var d = new Date(iso + 'T00:00:00');
+    return isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
+
+  /* ── Click any chart to filter ── */
+  function initChartClicks() {
+    el('chart-domain').on('plotly_click', function (ev) {
+      var d = ev && ev.points && ev.points[0] && ev.points[0].customdata;
+      if (!d) return;
+      filterState.domain = (filterState.domain === d) ? 'ALL' : d;
+      syncControls(); renderAll();
+    });
+    el('chart-tier').on('plotly_click', function (ev) {
+      var t = ev && ev.points && ev.points[0] && ev.points[0].y;
+      if (!t) return;
+      filterState.tiers = (filterState.tiers.length === 1 && filterState.tiers[0] === t) ? ['HIGH','MEDIUM','LOW'] : [t];
+      syncControls(); renderAll();
+    });
+    el('chart-heatmap').on('plotly_click', function (ev) {
+      var pt = ev && ev.points && ev.points[0];
+      if (!pt) return;
+      var dom = DOMAINS[DOMAINS.map(dLabel).indexOf(pt.x)];
+      var same = filterState.onet === pt.y && filterState.domain === dom;
+      filterState.onet   = same ? '' : pt.y;
+      filterState.domain = same ? 'ALL' : (dom || 'ALL');
+      syncControls(); renderAll();
+    });
+  }
+
+  /* ── Push filterState back into the form controls (after chip removal, chart clicks, URL load) ── */
+  function syncControls() {
+    el('domain-toggle').querySelectorAll('.toggle-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.val === filterState.domain); });
+    el('era-toggle').querySelectorAll('.toggle-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.val === filterState.era); });
+    el('tier-high').checked = filterState.tiers.indexOf('HIGH') !== -1;
+    el('tier-med').checked  = filterState.tiers.indexOf('MEDIUM') !== -1;
+    el('tier-low').checked  = filterState.tiers.indexOf('LOW') !== -1;
+    el('source-select').value = filterState.source;
+    if (el('source-select').value !== filterState.source) { filterState.source = 'ALL'; el('source-select').value = 'ALL'; }
+    el('keyword-input').value = filterState.keyword;
+    el('date-from').value = filterState.dateFrom;
+    el('date-to').value   = filterState.dateTo;
+    if (!el('date-basis').disabled) el('date-basis').value = filterState.dateBasis;
+  }
+
+  /* ── Active-filter chips ── */
+  function activeFilterList() {
+    var f = filterState, out = [];
+    if (f.domain !== 'ALL') out.push({ label: 'Domain: ' + dLabel(f.domain), clear: function () { f.domain = 'ALL'; } });
+    if (f.tiers.length !== 3) out.push({ label: 'Tier: ' + (f.tiers.length ? f.tiers.join(' + ') : 'none'), clear: function () { f.tiers = ['HIGH','MEDIUM','LOW']; } });
+    if (f.source !== 'ALL') out.push({ label: 'Source: ' + f.source, clear: function () { f.source = 'ALL'; } });
+    if (f.era !== 'ALL') out.push({ label: 'Era: ' + f.era, clear: function () { f.era = 'ALL'; } });
+    if (f.keyword) out.push({ label: 'Title: “' + f.keyword + '”', clear: function () { f.keyword = ''; } });
+    if (f.dateFrom || f.dateTo) out.push({ label: (f.dateBasis === 'collected' ? 'Collected ' : 'Posted ') + (f.dateFrom || '…') + ' – ' + (f.dateTo || '…'), clear: function () { f.dateFrom = ''; f.dateTo = ''; } });
+    if (f.states.length) out.push({ label: 'States: ' + (f.states.length > 4 ? f.states.slice(0, 4).join(', ') + ' +' + (f.states.length - 4) : f.states.join(', ')), clear: function () { f.states = []; } });
+    if (f.skill) out.push({ label: 'Skill: ' + f.skill, clear: function () { f.skill = ''; } });
+    if (f.onet) out.push({ label: 'O*NET: ' + f.onet, clear: function () { f.onet = ''; } });
+    if (f.city) out.push({ label: 'City: ' + (cityLabels[f.city] || f.city), clear: function () { f.city = ''; } });
+    return out;
+  }
+  var activeChips = [];
+  function renderActiveFilters() {
+    activeChips = activeFilterList();
+    el('filter-toggle-n').textContent = activeChips.length ? String(activeChips.length) : '';
+    var box = el('active-filters');
+    box.hidden = activeChips.length === 0;
+    el('af-chips').innerHTML = activeChips.map(function (c, i) {
+      return '<span class="af-chip">' + escHtml(c.label) +
+             '<button type="button" data-i="' + i + '" aria-label="Remove filter ' + escHtml(c.label) + '">×</button></span>';
+    }).join('');
+  }
+  function initActiveFilters() {
+    el('af-chips').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-i]');
+      if (!b) return;
+      activeChips[+b.dataset.i].clear();
+      syncControls(); renderAll();
+    });
+    el('af-reset').addEventListener('click', function () {
+      var basis = filterState.dateBasis;
+      filterState = JSON.parse(JSON.stringify(DEFAULT_FILTERS));
+      if (el('date-basis').disabled) filterState.dateBasis = basis;
+      syncControls(); renderAll();
+    });
+    el('af-copy').addEventListener('click', function () {
+      var btn = this, url = location.href;
+      var done = function () { btn.textContent = 'Link copied ✓'; setTimeout(function () { btn.textContent = 'Copy link to this view'; }, 1800); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { prompt('Copy this link:', url); });
+      else prompt('Copy this link:', url);
+    });
+    window.addEventListener('hashchange', function () {
+      if (location.hash === lastHash) return;
+      filterState = JSON.parse(JSON.stringify(DEFAULT_FILTERS));
+      pendingListingHash = null;
+      readHash(); applyPendingListing(); syncControls(); renderAll();
+    });
+  }
+
+  /* ── Shareable views: filters live in the URL hash (#domain=AI&states=PA,NJ&skill=Python) ── */
+  var lastHash = '';
+  function writeHash() {
+    var f = filterState, q = [];
+    var add = function (k, v) { q.push(k + '=' + encodeURIComponent(v)); };
+    if (f.domain !== 'ALL') add('domain', f.domain);
+    if (f.tiers.length !== 3) add('tiers', f.tiers.join(','));
+    if (f.source !== 'ALL') add('source', f.source);
+    if (f.era !== 'ALL') add('era', f.era);
+    if (f.keyword) add('q', f.keyword);
+    if (f.dateFrom) add('from', f.dateFrom);
+    if (f.dateTo) add('to', f.dateTo);
+    if ((f.dateFrom || f.dateTo) && f.dateBasis !== 'collected') add('basis', f.dateBasis);
+    if (f.states.length) add('states', f.states.join(','));
+    if (f.skill) add('skill', f.skill);
+    if (f.onet) add('onet', f.onet);
+    if (f.city) add('city', f.city);
+    if (listingQuery) {
+      if (listingQuery.company) add('jc', listingQuery.company);
+      if (listingQuery.location) add('jl', listingQuery.location);
+      if (listingQuery.skill) add('js', listingQuery.skill);
+    }
+    lastHash = q.length ? '#' + q.join('&') : '';
+    if (location.hash !== lastHash) history.replaceState(null, '', location.pathname + location.search + lastHash);
+  }
+  function readHash() {
+    var h = location.hash.replace(/^#/, '');
+    if (!h) return;
+    h.split('&').forEach(function (kv) {
+      var i = kv.indexOf('='); if (i < 0) return;
+      var k = kv.slice(0, i), v = decodeURIComponent(kv.slice(i + 1));
+      if (k === 'domain' && (v === 'ALL' || DOMAINS.indexOf(v) !== -1)) filterState.domain = v;
+      else if (k === 'tiers') filterState.tiers = v.split(',').filter(function (t) { return ['HIGH','MEDIUM','LOW'].indexOf(t) !== -1; });
+      else if (k === 'source') filterState.source = v;
+      else if (k === 'era' && ['current','historical'].indexOf(v) !== -1) filterState.era = v;
+      else if (k === 'q') filterState.keyword = v;
+      else if (k === 'from' && /^\d{4}-\d{2}-\d{2}$/.test(v)) filterState.dateFrom = v;
+      else if (k === 'to' && /^\d{4}-\d{2}-\d{2}$/.test(v)) filterState.dateTo = v;
+      else if (k === 'basis' && (v === 'posted' || v === 'collected')) filterState.dateBasis = v;
+      else if (k === 'states') filterState.states = v.split(',').filter(function (s) { return STATE_GRID.some(function (g) { return g[0] === s; }); });
+      else if (k === 'skill') filterState.skill = v;
+      else if (k === 'onet') filterState.onet = v;
+      else if (k === 'city' && /^[a-z0-9]+\|[A-Z]{2}$/.test(v)) filterState.city = v;
+      else if (k === 'jc' || k === 'jl' || k === 'js') {
+        pendingListingHash = pendingListingHash || {};
+        if (k === 'jc') pendingListingHash.company = v;
+        if (k === 'jl' && (/^[A-Z]{2}$/.test(v) || /^[a-z0-9]+\|[A-Z]{2}$/.test(v))) pendingListingHash.location = v;
+        if (k === 'js') pendingListingHash.skill = v;
+      }
+    });
+  }
+
+  /* ── City bubble map ──
+     Nationwide when no state is selected; zooms to the selected state(s) otherwise.
+     One bubble per city (postings only carry a city, not an address), sized by postings,
+     coloured by the domain with the most postings there. Click a bubble to filter to that city. */
+  var placeCoords = null;      /* {ST: {normcity: [lat, lon]}} once loaded */
+  var cityMapReady = false;
+
+  function loadPlaces() {
+    var tryUrl = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
+    tryUrl('dashboard/geo/us_places.json')
+      .catch(function () { return tryUrl('geo/us_places.json'); })
+      .then(function (j) {
+        placeCoords = j.places || {};
+        el('city-map-panel').hidden = false;
+        renderCityMap();
+      })
+      .catch(function () { /* map stays hidden; everything else still works */ });
+  }
+
+  function coordsFor(pk) {
+    if (!pk) return null;
+    var i = pk.lastIndexOf('|'), st = pk.slice(i + 1), c = pk.slice(0, i);
+    return placeCoords[st] && placeCoords[st][c] || null;
+  }
+
+  function renderCityMap() {
+    if (!placeCoords || !window.Plotly) return;
+    var data = getFiltered({ ignoreCity: true });
+    var cities = {}, stateOnly = 0, unplaced = 0;
+    data.forEach(function (p) {
+      if (!p._pst) return;
+      if (!p._pk) { stateOnly++; return; }
+      var ll = coordsFor(p._pk);
+      if (!ll) { unplaced++; return; }
+      var c = cities[p._pk] || (cities[p._pk] = { n: 0, dom: {}, co: {}, ll: ll });
+      c.n++;
+      c.dom[p.domain] = (c.dom[p.domain] || 0) + 1;
+      if (p.company) c.co[p.company] = (c.co[p.company] || 0) + 1;
+    });
+    var keys = Object.keys(cities).sort(function (a, b) { return cities[b].n - cities[a].n; });
+    var max = keys.length ? cities[keys[0]].n : 1;
+    var sel = filterState.states.slice();
+    var zoomed = sel.length > 0;
+
+    var top = function (o, k) { return Object.keys(o).sort(function (a, b) { return o[b] - o[a]; }).slice(0, k); };
+    var lat = [], lon = [], size = [], color = [], text = [], cd = [];
+    keys.forEach(function (k) {
+      var c = cities[k], lead = top(c.dom, 1)[0];
+      var mix = DOMAINS.filter(function (d) { return c.dom[d]; })
+        .map(function (d) { return dLabel(d) + ' ' + Math.round(100 * c.dom[d] / c.n) + '%'; }).join(' · ');
+      lat.push(c.ll[0]); lon.push(c.ll[1]); size.push(c.n);
+      color.push(DOMAIN_COLORS[lead] || '#64748B');
+      cd.push(k);
+      text.push('<b>' + escHtml(cityLabels[k]) + '</b><br>' + fmtFull(c.n) + ' posting' + (c.n === 1 ? '' : 's') +
+                '<br>' + mix + '<br><span style="color:#64748B">Top employers: ' +
+                top(c.co, 3).map(function (n) { return escHtml(n.length > 32 ? n.slice(0, 31) + '…' : n); }).join(', ') + '</span>');
+    });
+
+    var maxPx = zoomed ? 38 : 30;
+    var traces = [];
+    if (zoomed) {
+      traces.push({
+        type: 'choropleth', locationmode: 'USA-states', locations: sel, z: sel.map(function () { return 1; }),
+        colorscale: [[0, '#EEF4FD'], [1, '#EEF4FD']], showscale: false, hoverinfo: 'skip',
+        marker: { line: { color: '#1F3864', width: 1.2 } }
+      });
+    }
+    traces.push({
+      type: 'scattergeo', locationmode: 'USA-states', lat: lat, lon: lon, customdata: cd,
+      text: text, hovertemplate: '%{text}<extra></extra>',
+      marker: {
+        size: size, sizemode: 'area', sizeref: 2 * max / (maxPx * maxPx), sizemin: zoomed ? 4 : 2.5,
+        color: color, opacity: 0.8, line: { color: '#fff', width: 0.6 }
+      }
+    });
+    if (filterState.city && cities[filterState.city]) {
+      var sc = cities[filterState.city];
+      traces.push({
+        type: 'scattergeo', lat: [sc.ll[0]], lon: [sc.ll[1]], hoverinfo: 'skip', customdata: [filterState.city],
+        marker: { size: [sc.n], sizemode: 'area', sizeref: 2 * max / (maxPx * maxPx), sizemin: zoomed ? 4 : 2.5,
+                  color: 'rgba(0,0,0,0)', line: { color: '#E07B39', width: 3 } }
+      });
+    }
+
+    var geo = {
+      scope: 'usa', projection: { type: 'albers usa' },
+      showland: true, landcolor: '#F4F7FB', showlakes: false,
+      subunitcolor: '#CBD5E1', subunitwidth: 0.6, countrycolor: '#CBD5E1',
+      bgcolor: 'rgba(0,0,0,0)'
+    };
+    if (zoomed) geo.fitbounds = 'locations';
+    Plotly.react('city-map', traces, layout({ height: narrow() ? 250 : 330, margin: { l: 0, r: 0, t: 0, b: 0 }, geo: geo, dragmode: false }),
+                 Object.assign({}, PLOTLY_CONFIG, { scrollZoom: false }));
+
+    if (!cityMapReady) {
+      cityMapReady = true;
+      el('city-map').on('plotly_click', function (ev) {
+        var pt = ev && ev.points && ev.points[0];
+        var k = pt && pt.customdata;
+        if (!k || typeof k !== 'string' || k.indexOf('|') < 0) return;
+        filterState.city = (filterState.city === k) ? '' : k;
+        renderAll();
+      });
+      el('city-top').addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-city]');
+        if (!b) return;
+        filterState.city = (filterState.city === b.dataset.city) ? '' : b.dataset.city;
+        renderAll();
+      });
+      el('city-legend').innerHTML = '<span>Colour = leading domain:</span>' + DOMAINS.map(function (d) {
+        return '<span><span class="sw" style="background:' + DOMAIN_COLORS[d] + '"></span>' + dLabel(d) + '</span>';
+      }).join('');
+    }
+
+    /* Header text */
+    var placed = keys.reduce(function (a, k) { return a + cities[k].n; }, 0);
+    if (!zoomed) {
+      el('city-map-title').textContent = 'Where the jobs are — nationwide';
+    } else if (sel.length === 1) {
+      el('city-map-title').textContent = titleCase(STATE_NAMES[sel[0]] || sel[0]);
+    } else {
+      el('city-map-title').textContent = sel.length + ' states selected';
+    }
+    el('city-map-sub').textContent = keys.length
+      ? fmtFull(placed) + ' postings in ' + fmtFull(keys.length) + ' cit' + (keys.length === 1 ? 'y' : 'ies') + ' · bubble size = postings · click a bubble to filter'
+      : 'No postings with a city for the current filters.';
+
+    /* Top cities — a keyboard-friendly way in, and the answer to "where?" at a glance */
+    el('city-top').innerHTML = keys.length ? '<span>Top cities:</span>' + keys.slice(0, 6).map(function (k) {
+      var lead = top(cities[k].dom, 1)[0];
+      return '<button type="button" data-city="' + escHtml(k) + '"' + (filterState.city === k ? ' class="on" aria-pressed="true"' : '') + '>' +
+             '<span class="dot" style="background:' + (DOMAIN_COLORS[lead] || '#64748B') + '"></span>' +
+             escHtml(cityLabels[k]) + ' · ' + fmt(cities[k].n) + '</button>';
+    }).join('') : '';
+
+    var notes = [];
+    if (stateOnly) notes.push(fmtFull(stateOnly) + ' posting' + (stateOnly === 1 ? '' : 's') + ' list only a state, not a city');
+    if (unplaced) notes.push(fmtFull(unplaced) + ' couldn’t be placed (unrecognised place name)');
+    el('city-map-note').textContent = notes.length ? '+ ' + notes.join(' · ') + '.' : '';
+  }
+  function titleCase(t) { return t.replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); }); }
+
+  /* ── Phones ── */
+  var PHONE = window.matchMedia ? window.matchMedia('(max-width: 640px)') : null;
+  function narrow() { return !!(PHONE && PHONE.matches); }
+  function initMobile() {
+    var strip = el('filter-strip'), btn = el('filter-toggle');
+    var setOpen = function (open) {
+      strip.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    btn.addEventListener('click', function () { setOpen(!strip.classList.contains('open')); });
+    el('filter-done').addEventListener('click', function () {
+      setOpen(false);
+      document.querySelector('.kpi-strip').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    /* Re-draw charts when crossing the phone breakpoint (rotation, resizing) */
+    if (PHONE) {
+      var onChange = function () { if (!narrow()) setOpen(false); renderAll(); };
+      if (PHONE.addEventListener) PHONE.addEventListener('change', onChange); else if (PHONE.addListener) PHONE.addListener(onChange);
+    }
+    /* "?" hints: hover shows the title on desktop; a tap or Enter shows it everywhere */
+    var pop = null;
+    var closePop = function () { if (pop) { pop.remove(); pop = null; } };
+    document.addEventListener('click', function (e) {
+      var h = e.target.closest('.hint');
+      if (!h) { closePop(); return; }
+      e.preventDefault(); e.stopPropagation();
+      var text = h.dataset.tip || h.getAttribute('title') || '';
+      if (!h.dataset.tip) { h.dataset.tip = text; }
+      var same = pop && pop._for === h;
+      closePop();
+      if (same || !text) return;
+      pop = document.createElement('div');
+      pop.className = 'hint-pop'; pop.setAttribute('role', 'tooltip'); pop.textContent = text; pop._for = h;
+      document.body.appendChild(pop);
+      var r = h.getBoundingClientRect(), w = Math.min(260, document.documentElement.clientWidth - 24);
+      pop.style.maxWidth = w + 'px';
+      var left = Math.max(12, Math.min(r.left + window.scrollX - 20, window.scrollX + document.documentElement.clientWidth - pop.offsetWidth - 12));
+      pop.style.left = left + 'px';
+      pop.style.top = (r.bottom + window.scrollY + 6) + 'px';
+    }, true);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closePop();
+      if ((e.key === 'Enter' || e.key === ' ') && document.activeElement && document.activeElement.classList.contains('hint')) {
+        e.preventDefault(); document.activeElement.click();
+      }
+    });
+    window.addEventListener('scroll', closePop, { passive: true });
+  }
+
+  /* ── Boot ── */
+  init();
+
+})();
+</script>
+</body>
+</html>

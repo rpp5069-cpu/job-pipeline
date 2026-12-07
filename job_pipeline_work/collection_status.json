@@ -1,0 +1,33 @@
+{
+  "USAJobs": {
+    "CS": 435,
+    "MBA": 560,
+    "DATA_ANALYTICS": 153,
+    "AI": 64
+  },
+  "Jooble": {
+    "CS": 695,
+    "MBA": 529,
+    "DATA_ANALYTICS": 519,
+    "AI": 705
+  },
+  "Jooble_keywords_covered": {
+    "CS": "11/11",
+    "MBA": "9/9",
+    "DATA_ANALYTICS": "9/9",
+    "AI": "13/13"
+  },
+  "Jooble_all_keywords_covered": true,
+  "Jooble_pages_fetched": 95,
+  "Jooble_requests": {
+    "requests": 95,
+    "http_429": 0,
+    "http_other": 0,
+    "quota_exhausted": false,
+    "budget_reached": true,
+    "stopped_at": "request budget of 95 reached"
+  },
+  "empty_source_domains": [],
+  "depth_limited": true,
+  "incomplete": false
+}
