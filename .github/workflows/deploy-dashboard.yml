@@ -40,6 +40,7 @@ jobs:
       - name: Build publish root
         run: |
           cp dashboard/index.html index.html
+          cp dashboard/philly.html philly.html
 
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
