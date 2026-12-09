@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Greater Philadelphia: Highest-Paying Jobs — Job Pipeline</title>
+<meta name="description" content="Highest-paying job titles in Philadelphia, Delaware, Montgomery, Chester and Bucks counties, from posted salaries in collected job listings.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<style>
+:root {
+  --navy: #1F3864; --blue: #2A78D6; --blue-mid: #4B9AE8; --blue-light: #93C5FD; --ice: #EEF4FD;
+  --slate: #64748B; --border: #CBD5E1; --bg: #FFFFFF; --bg-alt: #F4F7FB; --text: #1A2332; --text-muted: #64748B;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', system-ui, sans-serif; font-size: 14px; color: var(--text); background: var(--bg-alt); line-height: 1.5; }
+a { color: var(--blue); }
+button, select, input { font: inherit; color: inherit; }
+
+.site-header { background: var(--navy); color: #fff; padding: 18px 32px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; justify-content: space-between; }
+.site-header h1 { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+.site-header p { font-size: 12.5px; color: rgba(255,255,255,0.72); margin-top: 3px; font-weight: 300; max-width: 820px; }
+.site-header .back { color: #fff; font-size: 12.5px; text-decoration: none; border: 1px solid rgba(255,255,255,.35); border-radius: 4px; padding: 5px 10px; white-space: nowrap; }
+.site-header .back:hover { background: rgba(255,255,255,.1); }
+
+#loader { padding: 70px 32px; text-align: center; color: var(--slate); }
+.progress { width: 320px; max-width: 100%; height: 4px; background: var(--border); border-radius: 2px; margin: 14px auto 8px; overflow: hidden; }
+.progress div { height: 100%; width: 0; background: var(--blue); transition: width .2s; }
+#loader .err { color: #B42318; margin-top: 10px; }
+
+/* Filters (apply to every tab) */
+.filters { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--border); padding: 12px 32px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: flex-end; box-shadow: 0 1px 3px rgba(15,23,42,.04); }
+.f { display: flex; flex-direction: column; gap: 4px; }
+.f-label { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); }
+.f select { border: 1px solid var(--border); border-radius: 4px; padding: 6px 8px; background: #fff; min-height: 32px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--border); border-radius: 14px; padding: 4px 10px; font-size: 12px; cursor: pointer; user-select: none; background: #fff; }
+.chip:has(input:checked) { background: var(--ice); border-color: var(--blue); color: var(--navy); }
+.chip input { margin: 0; accent-color: var(--blue); }
+.f-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.btn { border: 1px solid var(--border); background: #fff; border-radius: 4px; padding: 6px 12px; cursor: pointer; font-size: 12.5px; min-height: 32px; }
+.btn:hover { border-color: var(--blue); color: var(--blue); }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn.primary { background: var(--navy); border-color: var(--navy); color: #fff; }
+.btn.primary:hover { background: var(--blue); border-color: var(--blue); color: #fff; }
+.summary { padding: 10px 32px; font-size: 12.5px; color: var(--text-muted); background: var(--bg); border-bottom: 1px solid var(--border); }
+.summary strong { color: var(--navy); }
+
+/* Tabs */
+.tabs { display: flex; gap: 2px; padding: 0 32px; background: var(--bg); border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: thin; }
+.tab { border: none; background: none; padding: 11px 14px 9px; cursor: pointer; font-size: 13px; color: var(--text-muted); border-bottom: 3px solid transparent; white-space: nowrap; }
+.tab:hover { color: var(--navy); }
+.tab[aria-selected="true"] { color: var(--navy); font-weight: 600; border-bottom-color: var(--blue); }
+.tab:focus-visible, .btn:focus-visible, .seg button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+main { padding: 20px 32px 36px; max-width: 1400px; margin: 0 auto; }
+.panel[hidden] { display: none; }
+.card { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 16px 18px; margin-bottom: 16px; }
+.card-head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.card-title { font-size: 15px; font-weight: 600; color: var(--navy); }
+.card-sub { font-size: 12.5px; color: var(--text-muted); margin-bottom: 10px; max-width: 900px; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+.seg button { border: none; background: #fff; padding: 5px 12px; cursor: pointer; font-size: 12.5px; min-height: 30px; }
+.seg button + button { border-left: 1px solid var(--border); }
+.seg button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+.chart { width: 100%; min-height: 380px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+.kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 16px; }
+.kpi { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 12px 14px; }
+.kpi-v { font-size: 24px; font-weight: 600; color: var(--navy); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.kpi-l { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+.tbl-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 4px; max-height: 620px; overflow-y: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+th { position: sticky; top: 0; background: var(--bg-alt); text-align: left; font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .03em; padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; cursor: pointer; user-select: none; }
+th[aria-sort="ascending"]::after { content: " ▲"; font-size: 9px; }
+th[aria-sort="descending"]::after { content: " ▼"; font-size: 9px; }
+td { padding: 7px 10px; border-bottom: 1px solid #EDF2F7; vertical-align: top; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+td.minor { color: var(--text-muted); font-size: 11.5px; }
+tr:last-child td { border-bottom: none; }
+.empty { padding: 30px; text-align: center; color: var(--text-muted); }
+.search { border: 1px solid var(--border); border-radius: 4px; padding: 6px 10px; min-height: 32px; width: 240px; max-width: 100%; }
+.note { font-size: 12px; color: var(--text-muted); margin-top: 10px; max-width: 980px; }
+.note li { margin: 3px 0 3px 18px; }
+details.method { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 12px 18px; font-size: 12.5px; color: var(--text-muted); }
+details.method summary { cursor: pointer; color: var(--navy); font-weight: 600; }
+details.method ul { margin-top: 8px; }
+details.method li { margin: 4px 0 4px 18px; }
+
+@media (max-width: 1100px) { .kpis { grid-template-columns: repeat(3, 1fr); } .grid2 { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .site-header, .filters, .summary, main { padding-left: 14px; padding-right: 14px; }
+  .tabs { padding: 0 6px; }
+  .filters { position: static; }
+  .f, .f select { width: 100%; }
+  .f-actions { margin-left: 0; width: 100%; }
+  .f-actions .btn { flex: 1; }
+  .kpis { grid-template-columns: 1fr 1fr; }
+  .kpi-v { font-size: 20px; }
+  .chart { min-height: 320px; }
+  .hide-sm { display: none; }
+  .search { width: 100%; }
+}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div>
+    <h1>Greater Philadelphia: highest-paying jobs</h1>
+    <p>Job titles in Philadelphia, Delaware, Montgomery, Chester and Bucks counties (PA), ranked by the annual salary posted in their listings. The filters below apply to every tab, so charts and tables always show the same postings.</p>
+  </div>
+  <a class="back" href="./">← Job Pipeline Dashboard</a>
+</header>
+
+<div id="loader" role="status" aria-live="polite">
+  <div id="loader-label">Loading job postings…</div>
+  <div class="progress"><div id="progress-fill"></div></div>
+  <div id="loader-bytes" style="font-size:12px"></div>
+</div>
+
+<div id="app" hidden>
+  <div class="filters" role="region" aria-label="Filters for every tab">
+    <div class="f">
+      <span class="f-label" id="lbl-counties">Counties</span>
+      <div class="chips" id="f-counties" role="group" aria-labelledby="lbl-counties"></div>
+    </div>
+    <div class="f">
+      <label class="f-label" for="f-window">Collected in</label>
+      <select id="f-window">
+        <option value="14">Last 2 weeks</option>
+        <option value="21">Last 3 weeks</option>
+        <option value="all" selected>Everything collected</option>
+      </select>
+    </div>
+    <div class="f">
+      <label class="f-label" for="f-source">Source</label>
+      <select id="f-source">
+        <option value="PHL" id="src-phl" hidden disabled>Philadelphia-wide collection (all jobs)</option>
+        <option value="Jooble" selected>Jooble (weekly collection)</option>
+        <option value="USAJobs">USAJobs (weekly collection)</option>
+        <option value="ALL">Weekly collection, all sources</option>
+      </select>
+    </div>
+    <div class="f">
+      <label class="f-label" for="f-field">Field</label>
+      <select id="f-field">
+        <option value="ALL" selected>All fields</option>
+        <option value="CS">Computer science</option>
+        <option value="MBA">Business (MBA)</option>
+        <option value="DATA_ANALYTICS">Data analytics</option>
+        <option value="AI">AI</option>
+      </select>
+    </div>
+    <div class="f">
+      <label class="f-label" for="f-minpay">Annual pay</label>
+      <select id="f-minpay">
+        <option value="0" selected>Any</option>
+        <option value="100000">$100,000 or more</option>
+        <option value="150000">$150,000 or more</option>
+        <option value="200000">$200,000 or more</option>
+      </select>
+    </div>
+    <div class="f">
+      <label class="f-label" for="f-min">Titles ranked with</label>
+      <select id="f-min">
+        <option value="1" selected>1+ salaried posting</option>
+        <option value="2">2+ salaried postings</option>
+        <option value="3">3+ salaried postings</option>
+      </select>
+    </div>
+    <div class="f-actions">
+      <button class="btn" id="f-reset" type="button">Reset filters</button>
+      <button class="btn" id="f-copy" type="button">Copy link to this view</button>
+    </div>
+  </div>
+  <div class="summary" id="summary" role="status" aria-live="polite"></div>
+
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button class="tab" role="tab" id="tab-overview" aria-controls="p-overview" data-tab="overview">Overview</button>
+    <button class="tab" role="tab" id="tab-top" aria-controls="p-top" data-tab="top">Top jobs</button>
+    <button class="tab" role="tab" id="tab-flows" aria-controls="p-flows" data-tab="flows">Pay flows (Sankey)</button>
+    <button class="tab" role="tab" id="tab-breakdown" aria-controls="p-breakdown" data-tab="breakdown">Breakdown (sunburst)</button>
+    <button class="tab" role="tab" id="tab-compare" aria-controls="p-compare" data-tab="compare">Compare (radar)</button>
+    <button class="tab" role="tab" id="tab-employers" aria-controls="p-employers" data-tab="employers">Employers</button>
+    <button class="tab" role="tab" id="tab-postings" aria-controls="p-postings" data-tab="postings">Postings</button>
+  </nav>
+
+  <main>
+    <!-- Overview -->
+    <section class="panel" id="p-overview" role="tabpanel" aria-labelledby="tab-overview">
+      <div class="kpis" id="kpis"></div>
+      <div class="grid2">
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">Top 10 job titles by median annual pay</h2><div class="tools" data-view="ov-top"></div></div>
+          <p class="card-sub">The ten highest-paying job titles under the current filters.</p>
+          <div class="chart" id="ov-top-chart"></div><div id="ov-top-table" hidden></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">How pay is spread</h2><div class="tools" data-view="ov-bands"></div></div>
+          <p class="card-sub">Salaried postings in each annual pay band, split by field.</p>
+          <div class="chart" id="ov-bands-chart"></div><div id="ov-bands-table" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Top jobs -->
+    <section class="panel" id="p-top" role="tabpanel" aria-labelledby="tab-top" hidden>
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Highest-paying job titles</h2>
+          <div class="tools">
+            <label class="f-label" for="top-n" style="text-transform:none;letter-spacing:0;font-size:12.5px">Show</label>
+            <select id="top-n" class="btn"><option value="10" selected>Top 10</option><option value="25">Top 25</option><option value="all">All titles</option></select>
+            <span data-view="top"></span>
+          </div>
+        </div>
+        <p class="card-sub">Each dot is a title's median annual pay; the line spans the lowest to highest salary posted for it. Titles are grouped after removing level numbers (I, II, 3) and text after “ - ”.</p>
+        <div class="chart" id="top-chart" style="min-height:460px"></div><div id="top-table" hidden></div>
+      </div>
+    </section>
+
+    <!-- Sankey -->
+    <section class="panel" id="p-flows" role="tabpanel" aria-labelledby="tab-flows" hidden>
+      <div class="card">
+        <div class="card-head"><h2 class="card-title">Where the pay is: county → field → pay band</h2><div class="tools" data-view="flows"></div></div>
+        <p class="card-sub">Each band's width is the number of salaried postings flowing along it. Follow a county to see which fields its postings come from and what they pay.</p>
+        <div class="chart" id="flows-chart" style="min-height:520px"></div><div id="flows-table" hidden></div>
+      </div>
+    </section>
+
+    <!-- Sunburst -->
+    <section class="panel" id="p-breakdown" role="tabpanel" aria-labelledby="tab-breakdown" hidden>
+      <div class="card">
+        <div class="card-head"><h2 class="card-title">Breakdown: county → field → job title</h2><div class="tools" data-view="breakdown"></div></div>
+        <p class="card-sub">Slice size is the number of salaried postings; colour is the median annual pay. Click a slice to zoom in, and the centre to zoom back out.</p>
+        <div class="chart" id="breakdown-chart" style="min-height:560px"></div><div id="breakdown-table" hidden></div>
+      </div>
+    </section>
+
+    <!-- Radar -->
+    <section class="panel" id="p-compare" role="tabpanel" aria-labelledby="tab-compare" hidden>
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Compare on six measures</h2>
+          <div class="tools">
+            <div class="seg" role="group" aria-label="Compare"><button type="button" data-by="county" aria-pressed="true">Counties</button><button type="button" data-by="field" aria-pressed="false">Fields</button></div>
+            <span data-view="compare"></span>
+          </div>
+        </div>
+        <p class="card-sub">Each axis is scaled 0–100, where 100 is the highest value among the groups shown. The table gives the actual values. Groups with no salaried postings are left out.</p>
+        <div class="chart" id="compare-chart" style="min-height:500px"></div><div id="compare-table" hidden></div>
+      </div>
+    </section>
+
+    <!-- Employers -->
+    <section class="panel" id="p-employers" role="tabpanel" aria-labelledby="tab-employers" hidden>
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Employers posting the highest pay</h2>
+          <div class="tools">
+            <select id="emp-sort" class="btn" aria-label="Rank employers by"><option value="median" selected>By median annual pay</option><option value="n">By number of salaried postings</option></select>
+            <span data-view="employers"></span>
+          </div>
+        </div>
+        <p class="card-sub">The 15 employers at the top under the current filters; the table lists every employer.</p>
+        <div class="chart" id="employers-chart" style="min-height:460px"></div><div id="employers-table" hidden></div>
+      </div>
+    </section>
+
+    <!-- Postings -->
+    <section class="panel" id="p-postings" role="tabpanel" aria-labelledby="tab-postings" hidden>
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Salaried postings</h2>
+          <div class="tools"><input class="search" id="post-search" type="search" placeholder="Search title or employer" aria-label="Search postings by title or employer"><button class="btn primary" id="post-dl" type="button">Download CSV</button></div>
+        </div>
+        <p class="card-sub">Every posting behind the charts, with the salary as written and its annual equivalent. Click a column heading to sort.</p>
+        <div id="postings-table"></div>
+      </div>
+    </section>
+
+    <details class="method">
+      <summary>How this is calculated</summary>
+      <ul>
+        <li><strong>Area:</strong> a posting counts when its city is in one of the five counties (lookup built from GeoNames and ZIP-code data, border towns checked by hand) or its location names one of those counties.</li>
+        <li><strong>Collected in:</strong> postings seen in the collections of the last 2 or 3 weeks, counted back from the latest collection, or everything collected.</li>
+        <li><strong>Pay:</strong> the salary in the listing as an annual figure. Ranges use their midpoint; hourly pay × 2,080, monthly × 12, weekly × 52, daily × 260. Figures under $25,000 or over $1,000,000 a year are left out as unreadable.</li>
+        <li><strong>Job titles:</strong> grouped after removing level numbers (I, II, 3), bracketed text and anything after “ - ”, and spelling out Sr./Jr.</li>
+        <li><strong>Data cleaning:</strong> the same as the main dashboard: employer spellings merged and exact duplicates removed.</li>
+        <li><strong>Sources:</strong> the weekly collection searches computer science, business (MBA), AI and data analytics jobs nationwide, so it ranks those fields, not every job in the area. The Philadelphia-wide collection, when available, searches all occupations in the five counties. Many titles rest on one or two postings; “Titles ranked with 2+ / 3+” gives steadier medians.</li>
+      </ul>
+    </details>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  function el(id) { return document.getElementById(id); }
+  function fmtFull(n) { return Number(n).toLocaleString('en-US'); }
+  function money(v) { return '$' + Math.round(v).toLocaleString('en-US'); }
+  function moneyK(v) { return '$' + Math.round(v / 1000) + 'k'; }
+  function escHtml(s) { return s == null ? '' : String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function niceDate(iso) { var d = new Date(iso + 'T00:00:00'); return isNaN(d) ? iso : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
+  function median(a) { var s = a.slice().sort(function (x, y) { return x - y; }), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; }
+  function quantile(a, q) { var s = a.slice().sort(function (x, y) { return x - y; }); var p = (s.length - 1) * q, lo = Math.floor(p), hi = Math.ceil(p); return s[lo] + (s[hi] - s[lo]) * (p - lo); }
+  function isoMinusDays(iso, n) { var d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); }
+
+  var COUNTIES = ['Philadelphia', 'Delaware', 'Montgomery', 'Chester', 'Bucks'];
+  var FIELDS = ['CS', 'MBA', 'DATA_ANALYTICS', 'AI'];
+  var FIELD_LABEL = { CS: 'Computer science', MBA: 'Business (MBA)', DATA_ANALYTICS: 'Data analytics', AI: 'AI', OTHER: 'All occupations' };
+  var FIELD_COLOR = { CS: '#1F3864', MBA: '#6B4EAC', DATA_ANALYTICS: '#0D7377', AI: '#E07B39', OTHER: '#64748B' };
+  var COUNTY_COLOR = { Philadelphia: '#1F3864', Delaware: '#2A78D6', Montgomery: '#0D7377', Chester: '#6B4EAC', Bucks: '#E07B39' };
+  var BANDS = [[0, 75000, 'Under $75k'], [75000, 100000, '$75k–100k'], [100000, 150000, '$100k–150k'], [150000, 200000, '$150k–200k'], [200000, Infinity, '$200k and up']];
+  var BAND_COLOR = ['#BFD7F5', '#93C5FD', '#4B9AE8', '#2A78D6', '#1F3864'];
+  var PCONF = { responsive: true, displayModeBar: false };
+  var FONT = { family: "'DM Sans', system-ui, sans-serif", size: 12, color: '#1A2332' };
+  function fieldOf(p) { return FIELDS.indexOf(p.domain) !== -1 ? p.domain : 'OTHER'; }
+  function bandOf(a) { for (var i = 0; i < BANDS.length; i++) if (a >= BANDS[i][0] && a < BANDS[i][1]) return i; return BANDS.length - 1; }
+
+  /* ── Data cleaning: same rules as the main dashboard (dashboard/index.html normalizePostings) ── */
+  var DC_CITIES = { 'washington': 1, 'washington navy yard': 1, 'washington dc': 1, 'washington d c': 1 };
+  function companyKey(c) {
+    return (c || '').toLowerCase().replace(/\.com\b/g, '').replace(/[.,]/g, ' ')
+      .replace(/\b(inc|incorporated|corp|corporation|co|llc|ltd|plc|lp|group|gruppe|holdings|services|the|company)\b/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+  }
+  function normalizePostings(list) {
+    list.forEach(function (p) {
+      var parts = (p.location || '').split(',').map(function (t) { return t.trim(); });
+      if (parts.length >= 2 && parts[1] === 'WA') {
+        var city = parts[0].toLowerCase().replace(/\./g, ' ').replace(/\s+/g, ' ').trim();
+        if (DC_CITIES[city]) { parts[1] = 'DC'; p.location = parts.join(', '); }
+        else if (city === 'fort washington') { parts[1] = 'MD'; p.location = parts.join(', '); }
+      }
+    });
+    var groups = {};
+    list.forEach(function (p) {
+      if (p.company && /[㐀-鿿]/.test(p.company)) { p.company = 'Employer name unavailable'; return; }
+      var k = companyKey(p.company); if (!k) return;
+      p._ck = k; var g = groups[k] || (groups[k] = {}); g[p.company] = (g[p.company] || 0) + 1;
+    });
+    var canon = {};
+    Object.keys(groups).forEach(function (k) { canon[k] = Object.keys(groups[k]).sort(function (a, b) { return groups[k][b] - groups[k][a]; })[0]; });
+    list.forEach(function (p) { if (p._ck && canon[p._ck] !== p.company) p.company = canon[p._ck]; });
+    var seen = {};
+    return list.filter(function (p) {
+      var key = [(p.title || '').toLowerCase().trim(), p._ck || '', (p.location || '').toLowerCase(), p.posted_date || ''].join('|');
+      delete p._ck;
+      if (seen[key]) return false; seen[key] = 1; return true;
+    });
+  }
+  /* Must match norm_city() in scripts/build_us_places.py */
+  function normCity(c) {
+    c = (c || '').toLowerCase().replace(/&/g, ' and ').replace(/[.'’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    c = c.replace(/^st\b/, 'saint').replace(/^ft\b/, 'fort').replace(/^mt\b/, 'mount').replace(/\bafb\b/g, 'air force base');
+    return c.replace(/\s+/g, '');
+  }
+  var places = {};
+  function countyOf(p) {
+    var parts = (p.location || '').split(',').map(function (t) { return t.trim(); }).filter(function (t) { return t && t !== 'US'; });
+    if (parts.length < 2 || parts[parts.length - 1] !== 'PA') return null;
+    var m = /\b([A-Za-z]+) County\b/.exec(p.location);
+    if (m) { var n = m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase(); return COUNTIES.indexOf(n) !== -1 ? n : null; }
+    return places[normCity(parts[0])] || null;
+  }
+  /* Salary text → annual USD, or null. Keep in step with "How this is calculated". */
+  function annualPay(s) {
+    s = String(s || '').toLowerCase().replace(/,/g, '').trim();
+    if (!s) return null;
+    var nums = [], re = /\$\s*([\d.]+)\s*(k?)/g, m;
+    while ((m = re.exec(s))) { var v = parseFloat(m[1]); if (!isNaN(v)) nums.push(m[2] ? v * 1000 : v); }
+    if (!nums.length) return null;
+    var a = nums.reduce(function (x, y) { return x + y; }, 0) / nums.length;
+    if (/hour/.test(s)) a *= 2080;
+    else if (/month/.test(s)) a *= 12;
+    else if (/week/.test(s)) a = a * 52 > 1e6 ? a : a * 52;
+    else if (/\bday\b|daily/.test(s)) a *= 260;
+    return a;
+  }
+  function titleParts(t) { return String(t || '').replace(/\(.*?\)|\[.*?\]/g, ' ').split(/ - | – |, | \| /)[0]; }
+  function titleKey(t) {
+    t = titleParts(t).toLowerCase();
+    t = t.replace(/\bsr\b\.?/g, 'senior').replace(/\bjr\b\.?/g, 'junior').replace(/\bmgr\b/g, 'manager');
+    t = t.replace(/\b(i{1,3}|iv|v|[1-5])\b/g, ' ').replace(/[^a-z &/]/g, ' ');
+    return t.replace(/\s+/g, ' ').trim();
+  }
+  function titleLabel(t) {
+    t = titleParts(t).replace(/\bSr\b\.?/g, 'Senior').replace(/\bJr\b\.?/g, 'Junior');
+    t = t.replace(/\b(I{1,3}|IV|V|[1-5])\b/g, ' ').replace(/\s+/g, ' ').trim();
+    return t.replace(/[\s,;:\-–|]+$/, '');
+  }
+
+  /* ── State ── */
+  var weekly = [], wide = null, latest = { weekly: '', wide: '' }, first = { wide: '' };
+  var DEFAULTS = { counties: COUNTIES.slice(), win: 'all', source: 'Jooble', field: 'ALL', minpay: 0, min: 1, tab: 'overview' };
+  var S = JSON.parse(JSON.stringify(DEFAULTS));
+  var views = {};       /* per view: 'chart' | 'table' */
+  var R = null;         /* current filtered result */
+  var compareBy = 'county', topN = '10', empSort = 'median', postQuery = '';
+  var sortState = {};
+
+  /* ── Filtering: one pass feeds every tab ── */
+  function compute() {
+    var useWide = S.source === 'PHL' && wide;
+    var list = useWide ? wide : weekly;
+    var last = useWide ? latest.wide : latest.weekly;
+    var cutoff = S.win === 'all' ? '' : isoMinusDays(last, +S.win);
+    var area = 0, unreadable = 0, rows = [];
+    list.forEach(function (p) {
+      if (!useWide && S.source !== 'ALL' && p.source !== S.source) return;
+      if (cutoff && !(p.last_seen && p.last_seen >= cutoff)) return;
+      var c = p._county; if (!c || S.counties.indexOf(c) === -1) return;
+      var f = fieldOf(p); if (S.field !== 'ALL' && f !== S.field) return;
+      area++;
+      if (!String(p.salary || '').trim()) return;
+      var a = p._annual;
+      if (a == null || a < 25000 || a > 1e6) { unreadable++; return; }
+      if (a < S.minpay) return;
+      rows.push({ p: p, county: c, field: f, annual: a, band: bandOf(a), key: p._tkey, label: p._tlabel });
+    });
+    var titles = groupBy(rows, function (r) { return r.key; }, function (g) {
+      var labels = {}; g.forEach(function (r) { labels[r.label] = (labels[r.label] || 0) + 1; });
+      var lab = Object.keys(labels).sort(function (a, b) { return labels[b] - labels[a] || a.localeCompare(b); })[0];
+      return Object.assign(stats(g), { title: lab });
+    }).filter(function (t) { return t.key; });
+    var ranked = titles.filter(function (t) { return t.n >= S.min; })
+      .sort(function (a, b) { return b.median - a.median || b.n - a.n || a.title.localeCompare(b.title); });
+    var rankedKeys = {}; ranked.forEach(function (t) { rankedKeys[t.key] = 1; });
+    R = { rows: rows, area: area, unreadable: unreadable, titles: titles, ranked: ranked, rankedKeys: rankedKeys,
+          cutoff: cutoff, last: last, useWide: useWide, firstDate: useWide ? first.wide : '' };
+  }
+  function stats(g) {
+    var pay = g.map(function (r) { return r.annual; });
+    var emp = {}, cty = {}, fld = {};
+    g.forEach(function (r) { if (r.p.company) emp[r.p.company] = 1; cty[r.county] = 1; fld[r.field] = 1; });
+    return { n: g.length, median: median(pay), p75: quantile(pay, .75), min: Math.min.apply(null, pay), max: Math.max.apply(null, pay),
+             employers: Object.keys(emp).sort(), counties: COUNTIES.filter(function (c) { return cty[c]; }),
+             fields: FIELDS.concat(['OTHER']).filter(function (f) { return fld[f]; }), hi: g.filter(function (r) { return r.annual >= 150000; }).length };
+  }
+  function groupBy(rows, keyFn, mapFn) {
+    var g = {}; rows.forEach(function (r) { var k = keyFn(r); (g[k] || (g[k] = [])).push(r); });
+    return Object.keys(g).map(function (k) { return Object.assign({ key: k }, mapFn(g[k], k)); });
+  }
+
+  /* ── Rendering ── */
+  function renderAll() {
+    compute();
+    writeHash();
+    renderSummary();
+    renderView(S.tab);
+  }
+  function renderSummary() {
+    var span = R.cutoff ? 'collected ' + niceDate(R.cutoff) + ' to ' + niceDate(R.last)
+                        : (R.useWide ? 'collected ' + niceDate(R.firstDate) + ' to ' + niceDate(R.last) : 'everything collected to ' + niceDate(R.last));
+    var src = R.useWide ? 'Philadelphia-wide collection' : S.source === 'ALL' ? 'weekly collection, all sources' : S.source;
+    el('summary').innerHTML = '<strong>' + fmtFull(R.area) + '</strong> postings in the selected counties · <strong>' + fmtFull(R.rows.length) +
+      '</strong> with a usable salary' + (S.minpay ? ' of ' + money(S.minpay) + ' or more' : '') + ' · <strong>' + fmtFull(R.titles.length) + '</strong> job titles' +
+      (S.min > 1 ? ' (' + fmtFull(R.ranked.length) + ' with ' + S.min + '+ postings)' : '') + ' · ' + escHtml(src) + ', ' + span +
+      (R.unreadable ? ' · ' + fmtFull(R.unreadable) + ' unreadable salar' + (R.unreadable === 1 ? 'y' : 'ies') + ' left out' : '');
+  }
+  function renderView(tab) {
+    ({ overview: renderOverview, top: renderTop, flows: renderFlows, breakdown: renderBreakdown, compare: renderCompare,
+       employers: renderEmployers, postings: renderPostings })[tab]();
+  }
+  function noData(id, msg) { Plotly.purge(el(id)); el(id).innerHTML = '<div class="empty">' + (msg || 'No salaried postings match these filters. Try a longer collection window, another source, or more counties.') + '</div>'; }
+  function plot(id, data, layout) {
+    var node = el(id);
+    if (node.querySelector('.empty')) node.innerHTML = '';   /* noData() already purged the old plot */
+    Plotly.react(node, data, Object.assign({ font: FONT, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', margin: { l: 10, r: 10, t: 10, b: 10 } }, layout), PCONF);
+  }
+  function narrow() { return window.innerWidth <= 640; }
+  function trunc(s, n) { return s.length > n ? s.slice(0, n - 1) + '…' : s; }
+
+  /* Tables: data → sortable HTML; the same rows feed the CSV download */
+  function table(id, cols, rows, opts) {
+    opts = opts || {};
+    var st = sortState[id];
+    if (st) {
+      var c = cols[st.col];
+      rows = rows.slice().sort(function (a, b) {
+        var x = c.sort ? c.sort(a) : c.v(a), y = c.sort ? c.sort(b) : c.v(b);
+        var r = (typeof x === 'number' && typeof y === 'number') ? x - y : String(x).localeCompare(String(y));
+        return st.dir === 'asc' ? r : -r;
+      });
+    }
+    var html = '<div class="tbl-wrap"><table><thead><tr>' + cols.map(function (c, i) {
+      var s = st && st.col === i ? (st.dir === 'asc' ? 'ascending' : 'descending') : 'none';
+      return '<th scope="col" class="' + (c.num ? 'num ' : '') + (c.sm ? 'hide-sm' : '') + '" data-col="' + i + '" aria-sort="' + s + '" tabindex="0">' + escHtml(c.h) + '</th>';
+    }).join('') + '</tr></thead><tbody>' +
+      (rows.length ? rows.map(function (r) {
+        return '<tr>' + cols.map(function (c) {
+          var v = c.html ? c.html(r) : escHtml(c.f ? c.f(r) : c.v(r));
+          return '<td class="' + (c.num ? 'num ' : '') + (c.minor ? 'minor ' : '') + (c.sm ? 'hide-sm' : '') + '">' + v + '</td>';
+        }).join('') + '</tr>';
+      }).join('') : '<tr><td class="empty" colspan="' + cols.length + '">No salaried postings match these filters.</td></tr>') +
+      '</tbody></table></div>';
+    el(id).innerHTML = html;
+    el(id).querySelectorAll('th').forEach(function (th) {
+      function go() {
+        var i = +th.dataset.col, cur = sortState[id];
+        sortState[id] = { col: i, dir: cur && cur.col === i && cur.dir === 'desc' ? 'asc' : 'desc' };
+        table(id, cols, opts.raw || rows, opts);
+      }
+      th.addEventListener('click', go);
+      th.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    });
+    tableData[id] = { cols: cols, rows: rows, name: opts.name };
+  }
+  var tableData = {};
+  function csv(id) {
+    var t = tableData[id]; if (!t) return;
+    var esc = function (v) { var s = String(v == null ? '' : v).replace(/"/g, '""'); return /[,"\n\r]/.test(s) ? '"' + s + '"' : s; };
+    var lines = [t.cols.map(function (c) { return esc(c.csvh || c.h); }).join(',')].concat(t.rows.map(function (r) {
+      return t.cols.map(function (c) { return esc(c.csv ? c.csv(r) : c.v(r)); }).join(',');
+    }));
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' }));
+    a.download = 'greater-philadelphia_' + t.name + '_' + fileTag() + '.csv';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  }
+  function fileTag() {
+    return (S.win === 'all' ? 'all-collected' : 'last-' + (+S.win / 7) + '-weeks') + '_' +
+      (R.useWide ? 'philadelphia-wide' : S.source === 'ALL' ? 'weekly-all-sources' : 'weekly-' + S.source.toLowerCase()) + '_to-' + R.last;
+  }
+
+  /* Chart | Table switch + download, built into each card's tools slot */
+  function initViewTools() {
+    document.querySelectorAll('[data-view]').forEach(function (slot) {
+      var v = slot.dataset.view; views[v] = 'chart';
+      slot.innerHTML = '<div class="seg" role="group" aria-label="Show as"><button type="button" data-mode="chart" aria-pressed="true">Chart</button>' +
+        '<button type="button" data-mode="table" aria-pressed="false">Table</button></div>' +
+        '<button class="btn" type="button" data-dl>Download CSV</button>';
+      slot.querySelectorAll('[data-mode]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          views[v] = b.dataset.mode;
+          slot.querySelectorAll('[data-mode]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+          el(v + '-chart').hidden = views[v] !== 'chart';
+          el(v + '-table').hidden = views[v] !== 'table';
+          renderView(S.tab);
+        });
+      });
+      slot.querySelector('[data-dl]').addEventListener('click', function () { csv(v + '-table'); });
+    });
+  }
+  function showing(v) { return views[v] === 'chart'; }
+
+  /* ── Overview ── */
+  function renderOverview() {
+    var rows = R.rows, pay = rows.map(function (r) { return r.annual; });
+    var emp = {}; rows.forEach(function (r) { emp[r.p.company] = 1; });
+    var k = [
+      [fmtFull(R.area), 'postings in the selected counties'],
+      [fmtFull(rows.length), 'with a usable salary'],
+      [fmtFull(R.titles.length), 'job titles'],
+      [fmtFull(Object.keys(emp).length), 'employers'],
+      [pay.length ? money(median(pay)) : '—', 'median annual pay'],
+      [pay.length ? Math.round(100 * rows.filter(function (r) { return r.annual >= 150000; }).length / pay.length) + '%' : '—', 'pay $150,000 or more']
+    ];
+    el('kpis').innerHTML = k.map(function (x) { return '<div class="kpi"><div class="kpi-v">' + x[0] + '</div><div class="kpi-l">' + x[1] + '</div></div>'; }).join('');
+
+    var top = R.ranked.slice(0, 10);
+    table('ov-top-table', titleCols(true), top, { name: 'top-10' });
+    if (showing('ov-top')) {
+      if (!top.length) noData('ov-top-chart');
+      else {
+        var t = top.slice().reverse();
+        plot('ov-top-chart', [{ type: 'bar', orientation: 'h', x: t.map(function (r) { return r.median; }), y: t.map(function (r, i) { return (top.length - i) + '. ' + trunc(r.title, narrow() ? 24 : 40); }),
+          marker: { color: '#2A78D6' }, text: t.map(function (r) { return moneyK(r.median); }), textposition: 'outside', cliponaxis: false,
+          customdata: t.map(function (r) { return [r.title, r.n, r.employers.slice(0, 3).join('; ')]; }),
+          hovertemplate: '<b>%{customdata[0]}</b><br>Median %{x:$,.0f}<br>%{customdata[1]} salaried posting(s)<br>%{customdata[2]}<extra></extra>' }],
+          { margin: { l: narrow() ? 170 : 290, r: 50, t: 6, b: 34 }, xaxis: { tickformat: '$.3~s', gridcolor: '#EDF2F7', zeroline: false }, yaxis: { automargin: true } });
+      }
+    }
+    var bandRows = BANDS.map(function (b, i) {
+      var o = { band: b[2], i: i, total: 0 };
+      FIELDS.concat(['OTHER']).forEach(function (f) { o[f] = 0; });
+      rows.forEach(function (r) { if (r.band === i) { o[r.field]++; o.total++; } });
+      return o;
+    });
+    var fieldsPresent = FIELDS.concat(['OTHER']).filter(function (f) { return bandRows.some(function (b) { return b[f]; }); });
+    table('ov-bands-table', [{ h: 'Annual pay band', v: function (r) { return r.band; }, sort: function (r) { return r.i; } }]
+      .concat(fieldsPresent.map(function (f) { return { h: FIELD_LABEL[f], num: true, v: function (r) { return r[f]; } }; }))
+      .concat([{ h: 'Total', num: true, v: function (r) { return r.total; } }]), bandRows, { name: 'pay-bands' });
+    if (showing('ov-bands')) {
+      if (!rows.length) noData('ov-bands-chart');
+      else plot('ov-bands-chart', fieldsPresent.map(function (f) {
+        return { type: 'bar', name: FIELD_LABEL[f], x: bandRows.map(function (b) { return b.band; }), y: bandRows.map(function (b) { return b[f]; }), marker: { color: FIELD_COLOR[f] },
+                 hovertemplate: '%{x}<br>' + FIELD_LABEL[f] + ': %{y}<extra></extra>' };
+      }), { barmode: 'stack', showlegend: true, legend: { orientation: 'h', y: -0.18 }, margin: { l: 44, r: 10, t: 6, b: 70 },
+            yaxis: { title: { text: 'Salaried postings', font: { size: 11 } }, gridcolor: '#EDF2F7', rangemode: 'tozero' } });
+    }
+  }
+  function titleCols(withRank) {
+    return (withRank ? [{ h: 'Rank', num: true, v: function (r) { return R.ranked.indexOf(r) + 1; } }] : []).concat([
+      { h: 'Job title', v: function (r) { return r.title; }, html: function (r) { return '<strong style="color:var(--navy)">' + escHtml(r.title) + '</strong>'; } },
+      { h: 'Median annual pay', csvh: 'median_annual_pay_usd', num: true, v: function (r) { return Math.round(r.median); }, f: function (r) { return money(r.median); } },
+      { h: 'Lowest', csvh: 'min_annual_pay_usd', num: true, sm: true, v: function (r) { return Math.round(r.min); }, f: function (r) { return money(r.min); } },
+      { h: 'Highest', csvh: 'max_annual_pay_usd', num: true, sm: true, v: function (r) { return Math.round(r.max); }, f: function (r) { return money(r.max); } },
+      { h: 'Salaried postings', num: true, v: function (r) { return r.n; } },
+      { h: 'Employers', minor: true, sm: true, v: function (r) { return r.employers.join('; '); }, f: function (r) { return r.employers.slice(0, 3).join('; ') + (r.employers.length > 3 ? ' +' + (r.employers.length - 3) + ' more' : ''); } },
+      { h: 'Counties', minor: true, sm: true, v: function (r) { return r.counties.join('; '); } },
+      { h: 'Fields', minor: true, sm: true, v: function (r) { return r.fields.map(function (f) { return FIELD_LABEL[f]; }).join('; '); } }
+    ]);
+  }
+
+  /* ── Top jobs (dot + range) ── */
+  function renderTop() {
+    var list = topN === 'all' ? R.ranked : R.ranked.slice(0, +topN);
+    table('top-table', titleCols(true), list, { name: topN === 'all' ? 'all-titles' : 'top-' + topN });
+    if (!showing('top')) return;
+    if (!list.length) return noData('top-chart');
+    var t = list.slice().reverse();
+    var labels = t.map(function (r) { return (R.ranked.indexOf(r) + 1) + '. ' + trunc(r.title, narrow() ? 24 : 48); });
+    el('top-chart').style.height = Math.max(420, 26 * t.length + 80) + 'px';
+    plot('top-chart', [
+      { type: 'scatter', mode: 'lines', x: [].concat.apply([], t.map(function (r) { return [r.min, r.max, null]; })), y: [].concat.apply([], labels.map(function (l) { return [l, l, null]; })),
+        line: { color: '#93C5FD', width: 4 }, hoverinfo: 'skip' },
+      { type: 'scatter', mode: 'markers', x: t.map(function (r) { return r.median; }), y: labels,
+        marker: { color: t.map(function (r) { return FIELD_COLOR[r.fields[0]]; }), size: t.map(function (r) { return Math.min(18, 8 + 2 * r.n); }), line: { color: '#fff', width: 1 } },
+        customdata: t.map(function (r) { return [r.title, r.n, money(r.min), money(r.max), r.fields.map(function (f) { return FIELD_LABEL[f]; }).join(', ')]; }),
+        hovertemplate: '<b>%{customdata[0]}</b><br>Median %{x:$,.0f} (range %{customdata[2]}–%{customdata[3]})<br>%{customdata[1]} salaried posting(s) · %{customdata[4]}<extra></extra>' }
+    ], { margin: { l: narrow() ? 160 : 320, r: 20, t: 6, b: 36 }, xaxis: { tickformat: '$.3~s', gridcolor: '#EDF2F7', zeroline: false, title: { text: 'Annual pay (dot = median, size = postings, colour = field)', font: { size: 11 } } },
+         yaxis: { automargin: true }, showlegend: false });
+  }
+
+  /* ── Sankey: county → field → pay band ── */
+  function renderFlows() {
+    var links = groupBy(R.rows, function (r) { return r.county + '|' + r.field + '|' + r.band; }, function (g) {
+      return { county: g[0].county, field: g[0].field, band: g[0].band, n: g.length, median: median(g.map(function (r) { return r.annual; })) };
+    }).sort(function (a, b) { return COUNTIES.indexOf(a.county) - COUNTIES.indexOf(b.county) || a.field.localeCompare(b.field) || a.band - b.band; });
+    table('flows-table', [
+      { h: 'County', v: function (r) { return r.county; } },
+      { h: 'Field', v: function (r) { return FIELD_LABEL[r.field]; } },
+      { h: 'Annual pay band', v: function (r) { return BANDS[r.band][2]; }, sort: function (r) { return r.band; } },
+      { h: 'Salaried postings', num: true, v: function (r) { return r.n; } },
+      { h: 'Median annual pay', csvh: 'median_annual_pay_usd', num: true, v: function (r) { return Math.round(r.median); }, f: function (r) { return money(r.median); } }
+    ], links, { name: 'county-field-payband' });
+    if (!showing('flows')) return;
+    if (!links.length) return noData('flows-chart');
+    var cs = COUNTIES.filter(function (c) { return links.some(function (l) { return l.county === c; }); });
+    var fs = FIELDS.concat(['OTHER']).filter(function (f) { return links.some(function (l) { return l.field === f; }); });
+    var bs = BANDS.map(function (b, i) { return i; }).filter(function (i) { return links.some(function (l) { return l.band === i; }); });
+    var labels = cs.concat(fs.map(function (f) { return FIELD_LABEL[f]; }), bs.map(function (i) { return BANDS[i][2]; }));
+    var colors = cs.map(function (c) { return COUNTY_COLOR[c]; }).concat(fs.map(function (f) { return FIELD_COLOR[f]; }), bs.map(function (i) { return BAND_COLOR[i]; }));
+    var src = [], tgt = [], val = [], lc = [];
+    var cf = {}, fb = {};
+    links.forEach(function (l) {
+      var a = l.county + '|' + l.field, b = l.field + '|' + l.band;
+      cf[a] = (cf[a] || 0) + l.n; fb[b] = (fb[b] || 0) + l.n;
+    });
+    Object.keys(cf).forEach(function (k) { var p = k.split('|'); src.push(cs.indexOf(p[0])); tgt.push(cs.length + fs.indexOf(p[1])); val.push(cf[k]); lc.push(hexA(COUNTY_COLOR[p[0]], .35)); });
+    Object.keys(fb).forEach(function (k) { var p = k.split('|'); src.push(cs.length + fs.indexOf(p[0])); tgt.push(cs.length + fs.length + bs.indexOf(+p[1])); val.push(fb[k]); lc.push(hexA(FIELD_COLOR[p[0]], .35)); });
+    plot('flows-chart', [{ type: 'sankey', arrangement: 'snap',
+      node: { label: labels, color: colors, pad: 18, thickness: 18, line: { color: '#fff', width: 1 }, hovertemplate: '%{label}: %{value} salaried posting(s)<extra></extra>' },
+      link: { source: src, target: tgt, value: val, color: lc, hovertemplate: '%{source.label} → %{target.label}: %{value}<extra></extra>' } }],
+      { margin: { l: 10, r: 10, t: 24, b: 10 }, annotations: [
+        { x: 0, y: 1.05, xref: 'paper', yref: 'paper', text: 'County', showarrow: false, font: { size: 11, color: '#64748B' }, xanchor: 'left' },
+        { x: 0.5, y: 1.05, xref: 'paper', yref: 'paper', text: 'Field', showarrow: false, font: { size: 11, color: '#64748B' } },
+        { x: 1, y: 1.05, xref: 'paper', yref: 'paper', text: 'Annual pay band', showarrow: false, font: { size: 11, color: '#64748B' }, xanchor: 'right' }] });
+  }
+  function hexA(hex, a) { var n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; }
+
+  /* ── Sunburst: county → field → title ── */
+  function renderBreakdown() {
+    var rows = R.rows.filter(function (r) { return R.rankedKeys[r.key]; });
+    var leaves = groupBy(rows, function (r) { return r.county + '|' + r.field + '|' + r.key; }, function (g) {
+      var s = stats(g); return { county: g[0].county, field: g[0].field, title: g[0].label, n: s.n, median: s.median };
+    });
+    var titleName = {}; R.ranked.forEach(function (t) { titleName[t.key] = t.title; });
+    leaves.forEach(function (l) { l.title = titleName[l.key.split('|')[2]] || l.title; });
+    leaves.sort(function (a, b) { return COUNTIES.indexOf(a.county) - COUNTIES.indexOf(b.county) || a.field.localeCompare(b.field) || b.median - a.median; });
+    table('breakdown-table', [
+      { h: 'County', v: function (r) { return r.county; } },
+      { h: 'Field', v: function (r) { return FIELD_LABEL[r.field]; } },
+      { h: 'Job title', v: function (r) { return r.title; } },
+      { h: 'Salaried postings', num: true, v: function (r) { return r.n; } },
+      { h: 'Median annual pay', csvh: 'median_annual_pay_usd', num: true, v: function (r) { return Math.round(r.median); }, f: function (r) { return money(r.median); } }
+    ], leaves, { name: 'county-field-title' });
+    if (!showing('breakdown')) return;
+    if (!leaves.length) return noData('breakdown-chart');
+    var ids = [], labels = [], parents = [], values = [], colors = [], hover = [];
+    var agg = {};
+    rows.forEach(function (r) {
+      [['C|' + r.county, r.county, ''], ['F|' + r.county + '|' + r.field, FIELD_LABEL[r.field], 'C|' + r.county]].forEach(function (x) {
+        var a = agg[x[0]] || (agg[x[0]] = { label: x[1], parent: x[2], pay: [] }); a.pay.push(r.annual);
+      });
+    });
+    Object.keys(agg).forEach(function (id) {
+      var a = agg[id]; ids.push(id); labels.push(a.label); parents.push(a.parent); values.push(a.pay.length);
+      var m = median(a.pay); colors.push(m); hover.push(money(m));
+    });
+    leaves.forEach(function (l) {
+      ids.push('T|' + l.county + '|' + l.field + '|' + l.title); labels.push(trunc(l.title, 34)); parents.push('F|' + l.county + '|' + l.field);
+      values.push(l.n); colors.push(l.median); hover.push(money(l.median));
+    });
+    plot('breakdown-chart', [{ type: 'sunburst', ids: ids, labels: labels, parents: parents, values: values, branchvalues: 'total',
+      marker: { colors: colors, colorscale: [[0, '#DCEAFB'], [0.5, '#4B9AE8'], [1, '#1F3864']], showscale: true, line: { color: '#fff', width: 1 },
+        colorbar: { title: { text: 'Median pay', side: 'right', font: { size: 11 } }, tickformat: '$.3~s', thickness: 12 } },
+      customdata: hover, hovertemplate: '<b>%{label}</b><br>%{value} salaried posting(s)<br>Median %{customdata}<extra></extra>',
+      insidetextorientation: 'radial', maxdepth: 3 }], { margin: { l: 0, r: 0, t: 6, b: 6 } });
+  }
+
+  /* ── Radar: compare counties or fields ── */
+  var MEASURES = [
+    ['median', 'Median pay', money], ['p75', 'Pay at 75th percentile', money], ['hiShare', 'Share paying $150k+', function (v) { return Math.round(v) + '%'; }],
+    ['n', 'Salaried postings', fmtFull], ['emp', 'Employers', fmtFull], ['titles', 'Job titles', fmtFull]];
+  function renderCompare() {
+    var keyFn = compareBy === 'county' ? function (r) { return r.county; } : function (r) { return r.field; };
+    var order = compareBy === 'county' ? COUNTIES : FIELDS.concat(['OTHER']);
+    var groups = groupBy(R.rows, keyFn, function (g) {
+      var s = stats(g), tk = {}; g.forEach(function (r) { tk[r.key] = 1; });
+      return { median: s.median, p75: s.p75, hiShare: 100 * s.hi / s.n, n: s.n, emp: s.employers.length, titles: Object.keys(tk).length };
+    }).sort(function (a, b) { return order.indexOf(a.key) - order.indexOf(b.key); });
+    var name = function (g) { return compareBy === 'county' ? g.key : FIELD_LABEL[g.key]; };
+    table('compare-table', [{ h: compareBy === 'county' ? 'County' : 'Field', v: name }].concat(MEASURES.map(function (m) {
+      return { h: m[1], num: true, v: function (r) { return m[0] === 'hiShare' ? Math.round(r[m[0]] * 10) / 10 : Math.round(r[m[0]]); }, f: function (r) { return m[2](r[m[0]]); } };
+    })), groups, { name: 'compare-' + compareBy + 's' });
+    if (!showing('compare')) return;
+    if (!groups.length) return noData('compare-chart');
+    var maxes = {}; MEASURES.forEach(function (m) { maxes[m[0]] = Math.max.apply(null, groups.map(function (g) { return g[m[0]]; })) || 1; });
+    var theta = MEASURES.map(function (m) { return m[1]; }); theta.push(theta[0]);
+    plot('compare-chart', groups.map(function (g) {
+      var r = MEASURES.map(function (m) { return Math.round(100 * g[m[0]] / maxes[m[0]]); }); r.push(r[0]);
+      var raw = MEASURES.map(function (m) { return m[2](g[m[0]]); }); raw.push(raw[0]);
+      var col = compareBy === 'county' ? COUNTY_COLOR[g.key] : FIELD_COLOR[g.key];
+      return { type: 'scatterpolar', r: r, theta: theta, name: name(g), fill: 'toself', fillcolor: hexA(col, .12), line: { color: col, width: 2 },
+               customdata: raw, hovertemplate: '<b>' + escHtml(name(g)) + '</b><br>%{theta}: %{customdata} (scaled %{r})<extra></extra>' };
+    }), { polar: { radialaxis: { range: [0, 100], tickfont: { size: 10 }, gridcolor: '#E2E8F0' }, angularaxis: { tickfont: { size: 11.5 }, gridcolor: '#E2E8F0' } },
+          showlegend: true, legend: { orientation: 'h', y: -0.08 }, margin: { l: 60, r: 60, t: 30, b: 40 } });
+  }
+
+  /* ── Employers ── */
+  function renderEmployers() {
+    var emps = groupBy(R.rows, function (r) { return r.p.company || 'Unknown'; }, function (g, k) {
+      var s = stats(g), tk = {}; g.forEach(function (r) { tk[r.label] = 1; });
+      return { employer: k, n: s.n, median: s.median, min: s.min, max: s.max, titles: Object.keys(tk).sort(), counties: s.counties };
+    }).sort(function (a, b) { return empSort === 'n' ? (b.n - a.n || b.median - a.median) : (b.median - a.median || b.n - a.n); });
+    table('employers-table', [
+      { h: 'Employer', v: function (r) { return r.employer; } },
+      { h: 'Median annual pay', csvh: 'median_annual_pay_usd', num: true, v: function (r) { return Math.round(r.median); }, f: function (r) { return money(r.median); } },
+      { h: 'Salaried postings', num: true, v: function (r) { return r.n; } },
+      { h: 'Range', csvh: 'pay_range', num: true, sm: true, v: function (r) { return Math.round(r.min) + '-' + Math.round(r.max); }, sort: function (r) { return r.max; }, f: function (r) { return r.n > 1 && r.min !== r.max ? money(r.min) + '–' + money(r.max) : '—'; } },
+      { h: 'Job titles', minor: true, sm: true, v: function (r) { return r.titles.join('; '); }, f: function (r) { return r.titles.slice(0, 3).join('; ') + (r.titles.length > 3 ? ' +' + (r.titles.length - 3) + ' more' : ''); } },
+      { h: 'Counties', minor: true, sm: true, v: function (r) { return r.counties.join('; '); } }
+    ], emps, { name: 'employers' });
+    if (!showing('employers')) return;
+    if (!emps.length) return noData('employers-chart');
+    var t = emps.slice(0, 15).reverse();
+    var x = t.map(function (r) { return empSort === 'n' ? r.n : r.median; });
+    plot('employers-chart', [{ type: 'bar', orientation: 'h', x: x, y: t.map(function (r) { return trunc(r.employer, narrow() ? 24 : 40); }), marker: { color: '#0D7377' },
+      text: t.map(function (r) { return empSort === 'n' ? String(r.n) : moneyK(r.median); }), textposition: 'outside', cliponaxis: false,
+      customdata: t.map(function (r) { return [r.employer, r.n, money(r.median)]; }),
+      hovertemplate: '<b>%{customdata[0]}</b><br>Median %{customdata[2]}<br>%{customdata[1]} salaried posting(s)<extra></extra>' }],
+      { margin: { l: narrow() ? 150 : 250, r: 50, t: 6, b: 34 }, xaxis: { tickformat: empSort === 'n' ? ',d' : '$.3~s', gridcolor: '#EDF2F7', zeroline: false, rangemode: 'tozero' }, yaxis: { automargin: true } });
+  }
+
+  /* ── Postings ── */
+  var POST_COLS = [
+    { h: 'Job title', v: function (r) { return r.p.title; }, html: function (r) { return r.p.job_url ? '<a href="' + escHtml(r.p.job_url) + '" target="_blank" rel="noopener">' + escHtml(r.p.title) + '</a>' : escHtml(r.p.title); } },
+    { h: 'Title group', csvh: 'job_title_group', minor: true, sm: true, v: function (r) { return r.label; } },
+    { h: 'Employer', v: function (r) { return r.p.company; } },
+    { h: 'County', v: function (r) { return r.county; } },
+    { h: 'Location', minor: true, sm: true, v: function (r) { return r.p.location; } },
+    { h: 'Salary as posted', csvh: 'salary_as_posted', minor: true, v: function (r) { return r.p.salary; } },
+    { h: 'Annual pay', csvh: 'annual_pay_usd', num: true, v: function (r) { return Math.round(r.annual); }, f: function (r) { return money(r.annual); } },
+    { h: 'Field', sm: true, v: function (r) { return FIELD_LABEL[r.field]; } },
+    { h: 'Source', sm: true, v: function (r) { return r.p.source; } },
+    { h: 'Last seen', sm: true, v: function (r) { return r.p.last_seen || ''; } },
+    { h: 'Job link', csvh: 'job_url', sm: true, v: function (r) { return r.p.job_url || ''; }, html: function () { return ''; } }
+  ];
+  function renderPostings() {
+    var q = postQuery.toLowerCase().trim();
+    var rows = R.rows.filter(function (r) { return !q || (r.p.title + ' ' + r.p.company).toLowerCase().indexOf(q) !== -1; })
+      .sort(function (a, b) { return b.annual - a.annual; });
+    table('postings-table', POST_COLS.filter(function (c) { return c.h !== 'Job link'; }), rows, { name: 'salaried-postings' });
+    tableData['postings-table'].cols = POST_COLS;   /* the CSV keeps the job link column */
+  }
+
+  /* ── Filters, tabs, URL ── */
+  function initFilters() {
+    el('f-counties').innerHTML = COUNTIES.map(function (c) { return '<label class="chip"><input type="checkbox" value="' + c + '" checked> ' + c + '</label>'; }).join('');
+    el('f-counties').addEventListener('change', function () {
+      S.counties = Array.prototype.filter.call(el('f-counties').querySelectorAll('input'), function (i) { return i.checked; }).map(function (i) { return i.value; });
+      renderAll();
+    });
+    [['f-window', 'win'], ['f-source', 'source'], ['f-field', 'field'], ['f-minpay', 'minpay', true], ['f-min', 'min', true]].forEach(function (x) {
+      el(x[0]).addEventListener('change', function () { S[x[1]] = x[2] ? +el(x[0]).value : el(x[0]).value; renderAll(); });
+    });
+    el('f-reset').addEventListener('click', function () { var tab = S.tab; S = JSON.parse(JSON.stringify(DEFAULTS)); S.tab = tab; if (wide) S.source = 'PHL'; syncControls(); renderAll(); });
+    el('f-copy').addEventListener('click', function () {
+      var done = function () { el('f-copy').textContent = 'Link copied'; setTimeout(function () { el('f-copy').textContent = 'Copy link to this view'; }, 1800); };
+      if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(done, done); else done();
+    });
+    el('top-n').addEventListener('change', function () { topN = el('top-n').value; renderTop(); });
+    el('emp-sort').addEventListener('change', function () { empSort = el('emp-sort').value; renderEmployers(); });
+    document.querySelectorAll('[data-by]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        compareBy = b.dataset.by;
+        document.querySelectorAll('[data-by]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        renderCompare();
+      });
+    });
+    var t; el('post-search').addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { postQuery = el('post-search').value; renderPostings(); }, 150); });
+    el('post-dl').addEventListener('click', function () { csv('postings-table'); });
+  }
+  function syncControls() {
+    el('f-counties').querySelectorAll('input').forEach(function (i) { i.checked = S.counties.indexOf(i.value) !== -1; });
+    el('f-window').value = S.win; el('f-source').value = S.source; el('f-field').value = S.field;
+    el('f-minpay').value = String(S.minpay); el('f-min').value = String(S.min);
+  }
+  var TABS = ['overview', 'top', 'flows', 'breakdown', 'compare', 'employers', 'postings'];
+  function initTabs() {
+    var tabs = document.querySelectorAll('[role="tab"]');
+    tabs.forEach(function (b, i) {
+      b.addEventListener('click', function () { selectTab(b.dataset.tab, true); });
+      b.addEventListener('keydown', function (e) {
+        var j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : null;
+        if (j == null) return; e.preventDefault(); j = (j + tabs.length) % tabs.length; tabs[j].focus(); selectTab(tabs[j].dataset.tab, true);
+      });
+    });
+  }
+  function selectTab(tab, render) {
+    if (TABS.indexOf(tab) === -1) tab = 'overview';
+    S.tab = tab;
+    document.querySelectorAll('[role="tab"]').forEach(function (b) {
+      var on = b.dataset.tab === tab; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1;
+    });
+    TABS.forEach(function (t) { el('p-' + t).hidden = t !== tab; });
+    if (render) { writeHash(); renderView(tab); }
+  }
+  var lastHash = '';
+  function writeHash() {
+    var q = ['tab=' + S.tab];
+    if (S.counties.length !== COUNTIES.length) q.push('counties=' + encodeURIComponent(S.counties.join(',')));
+    ['win', 'source', 'field', 'minpay', 'min'].forEach(function (k) { if (S[k] !== DEFAULTS[k] && !(k === 'source' && wide && S.source === 'PHL')) q.push(k + '=' + encodeURIComponent(S[k])); });
+    lastHash = '#' + q.join('&');
+    if (location.hash !== lastHash) history.replaceState(null, '', location.pathname + location.search + lastHash);
+  }
+  function readHash() {
+    var h = location.hash.replace(/^#/, ''); if (!h) return;
+    h.split('&').forEach(function (kv) {
+      var p = kv.split('='), k = p[0], v = decodeURIComponent(p[1] || '');
+      if (k === 'tab') S.tab = v;
+      else if (k === 'counties') S.counties = v ? v.split(',').filter(function (c) { return COUNTIES.indexOf(c) !== -1; }) : [];
+      else if (k === 'win' && ['14', '21', 'all'].indexOf(v) !== -1) S.win = v;
+      else if (k === 'source' && ['PHL', 'Jooble', 'USAJobs', 'ALL'].indexOf(v) !== -1) S.source = v;
+      else if (k === 'field' && ['ALL'].concat(FIELDS).indexOf(v) !== -1) S.field = v;
+      else if (k === 'minpay') S.minpay = [0, 100000, 150000, 200000].indexOf(+v) !== -1 ? +v : 0;
+      else if (k === 'min') S.min = [1, 2, 3].indexOf(+v) !== -1 ? +v : 1;
+    });
+  }
+  window.addEventListener('hashchange', function () { if (location.hash === lastHash) return; S = JSON.parse(JSON.stringify(DEFAULTS)); readHash(); syncControls(); selectTab(S.tab, false); renderAll(); });
+  var rT; window.addEventListener('resize', function () { clearTimeout(rT); rT = setTimeout(function () { if (R) renderView(S.tab); }, 250); });
+
+  /* ── Load ── */
+  function getJSON(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u + ': HTTP ' + r.status); return r.json(); }); }
+  function getWithProgress(u) {
+    return fetch(u).then(function (res) {
+      if (!res.ok) throw new Error(u + ': HTTP ' + res.status);
+      var total = +(res.headers.get('content-length') || 0), got = 0, chunks = [], reader = res.body.getReader();
+      function pump() {
+        return reader.read().then(function (x) {
+          if (x.done) return new Blob(chunks).text().then(JSON.parse);
+          chunks.push(x.value); got += x.value.length;
+          if (total) el('progress-fill').style.width = Math.min(100, 100 * got / total) + '%';
+          el('loader-bytes').textContent = (got / 1048576).toFixed(1) + ' MB';
+          return pump();
+        });
+      }
+      return pump();
+    });
+  }
+  function prep(p) {
+    p._county = countyOf(p);
+    if (p._county) { p._annual = String(p.salary || '').trim() ? annualPay(p.salary) : null; p._tkey = titleKey(p.title); p._tlabel = titleLabel(p.title); }
+  }
+  Promise.all([
+    getJSON('dashboard/geo/greater_philly.json').catch(function () { return getJSON('geo/greater_philly.json'); }),
+    getWithProgress('data/all.json').catch(function () { return getWithProgress('../data/all.json'); })
+  ]).then(function (res) {
+    places = res[0].places || {};
+    el('loader-label').textContent = 'Preparing…';
+    weekly = normalizePostings(res[1].postings || []);
+    weekly.forEach(function (p) { prep(p); if (p.last_seen && p.last_seen > latest.weekly) latest.weekly = p.last_seen; });
+    readHash(); initFilters(); initTabs(); initViewTools(); syncControls(); selectTab(S.tab, false);
+    el('loader').hidden = true; el('app').hidden = false;
+    renderAll();
+    /* Optional: the Philadelphia-wide (all occupations) collection, when it has been published */
+    return getJSON('data/philly_all.json').then(function (d) {
+      var list = (d && d.postings) || []; if (!list.length) return;
+      list.forEach(function (p) { prep(p); if (p.last_seen > latest.wide) latest.wide = p.last_seen; if (!first.wide || p.first_seen < first.wide) first.wide = p.first_seen; });
+      wide = list;
+      var o = el('src-phl'); o.hidden = false; o.disabled = false; o.textContent = 'Philadelphia-wide collection, all jobs (from ' + niceDate(first.wide) + ')';
+      if (!/(^|[#&])source=/.test(location.hash)) { S.source = 'PHL'; syncControls(); renderAll(); }
+    }).catch(function () {});
+  }).catch(function (e) {
+    el('loader-label').textContent = 'The data could not be loaded.';
+    el('loader').insertAdjacentHTML('beforeend', '<div class="err">' + escHtml(e.message) + '</div>');
+  });
+})();
+</script>
+</body>
+</html>
