@@ -47,4 +47,4 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: .
           keep_files: true
-          exclude_assets: '.github,*.ipynb,*.py,*.sh,*.json.example,gha-creds-*.json'
+          exclude_assets: '.github,analysis,*.ipynb,*.py,*.sh,*.json.example,gha-creds-*.json'
