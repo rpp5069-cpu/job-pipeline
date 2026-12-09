@@ -176,6 +176,10 @@ details.method li { margin: 4px 0 4px 18px; }
       </select>
     </div>
     <div class="f">
+      <label class="f-label" for="f-skill">Skill</label>
+      <select id="f-skill"><option value="" selected>Any skill</option></select>
+    </div>
+    <div class="f">
       <label class="f-label" for="f-minpay">Annual pay</label>
       <select id="f-minpay">
         <option value="0" selected>Any</option>
@@ -202,6 +206,7 @@ details.method li { margin: 4px 0 4px 18px; }
   <nav class="tabs" role="tablist" aria-label="Views">
     <button class="tab" role="tab" id="tab-overview" aria-controls="p-overview" data-tab="overview">Overview</button>
     <button class="tab" role="tab" id="tab-top" aria-controls="p-top" data-tab="top">Top jobs</button>
+    <button class="tab" role="tab" id="tab-skills" aria-controls="p-skills" data-tab="skills">Skills</button>
     <button class="tab" role="tab" id="tab-spread" aria-controls="p-spread" data-tab="spread">Pay spread</button>
     <button class="tab" role="tab" id="tab-flows" aria-controls="p-flows" data-tab="flows">Pay flows (Sankey)</button>
     <button class="tab" role="tab" id="tab-breakdown" aria-controls="p-breakdown" data-tab="breakdown">Breakdown</button>
@@ -244,6 +249,27 @@ details.method li { margin: 4px 0 4px 18px; }
         <p class="card-sub">Each dot is a title's median annual pay; the line spans the lowest to highest salary posted for it. Titles are grouped after removing level numbers (I, II, 3) and text after “ - ”.</p>
         <div class="chart" id="top-chart" style="min-height:460px"></div><div id="top-table" hidden></div>
       </div>
+    </section>
+
+    <!-- Skills -->
+    <section class="panel" id="p-skills" role="tabpanel" aria-labelledby="tab-skills" hidden>
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Skills employers ask for, and what those jobs pay</h2>
+          <div class="tools">
+            <div class="seg" role="group" aria-label="Kind of skill"><button type="button" data-skind="A" aria-pressed="true">All skills</button><button type="button" data-skind="T" aria-pressed="false">Technical</button><button type="button" data-skind="O" aria-pressed="false">O*NET skills</button></div>
+            <span data-view="skills"></span>
+          </div>
+        </div>
+        <p class="card-sub">Bar length is the number of salaried postings that list the skill; colour is the median pay of those postings (darker = higher). <span id="skills-cover"></span></p>
+        <div class="chart" id="skills-chart" style="min-height:520px"></div><div id="skills-table" hidden></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2 class="card-title">Skills behind the top 10 jobs</h2><div class="tools" data-view="tskills"></div></div>
+        <p class="card-sub">Rows are the 10 highest-paying job titles; columns are the skills most often listed in them. The number in each square is how many of that title's postings list the skill.</p>
+        <div class="chart" id="tskills-chart" style="min-height:420px"></div><div id="tskills-table" hidden></div>
+      </div>
+      <p class="map-note">Technical skills (tools and methods such as SQL or Python) are picked out of each posting's text; O*NET skills are the U.S. Department of Labor's general skill categories (such as Critical Thinking or Programming) matched to the posting. Short postings often list none, so skill figures cover only the postings that list them.</p>
     </section>
 
     <!-- Pay spread (box plots) -->
@@ -382,6 +408,20 @@ details.method li { margin: 4px 0 4px 18px; }
   var BAND_COLOR = ['#BFD7F5', '#93C5FD', '#4B9AE8', '#2A78D6', '#1F3864'];
   var PCONF = { responsive: true, displayModeBar: false };
   var FONT = { family: "'DM Sans', system-ui, sans-serif", size: 12, color: '#1A2332' };
+  /* Skills: 'T:<name>' = technical skill from the posting text (required_skills); 'O:<name>' = O*NET skill (onet_skills) */
+  function skillsOf(p, kind) {
+    var t = kind === 'O' ? [] : (p.required_skills || []).map(function (x) { return 'T:' + x; });
+    var o = kind === 'T' ? [] : (p.onet_skills || []).map(function (x) { return 'O:' + x; });
+    return t.concat(o);
+  }
+  function hasSkill(p, sk) { return skillsOf(p, 'A').indexOf(sk) !== -1; }
+  function skName(sk) { return sk.slice(2); }
+  function skType(sk) { return sk[0] === 'T' ? 'Technical' : 'O*NET'; }
+  function skillCounts(rows, kind) {
+    var c = {}; rows.forEach(function (r) { skillsOf(r.p, kind).forEach(function (k) { c[k] = (c[k] || 0) + 1; }); });
+    return Object.keys(c).map(function (k) { return [k, c[k]]; }).sort(function (a, b) { return b[1] - a[1] || a[0].localeCompare(b[0]); });
+  }
+  function skillList(rows, kind, n) { return skillCounts(rows, kind).slice(0, n || 99).map(function (x) { return skName(x[0]) + ' (' + x[1] + ')'; }).join('; '); }
   function fieldOf(p) { return FIELDS.indexOf(p.domain) !== -1 ? p.domain : 'OTHER'; }
   function bandOf(a) { for (var i = 0; i < BANDS.length; i++) if (a >= BANDS[i][0] && a < BANDS[i][1]) return i; return BANDS.length - 1; }
 
@@ -460,11 +500,11 @@ details.method li { margin: 4px 0 4px 18px; }
 
   /* ── State ── */
   var weekly = [], wide = null, latest = { weekly: '', wide: '' }, first = { wide: '' };
-  var DEFAULTS = { counties: COUNTIES.slice(), win: 'all', source: 'Jooble', field: 'ALL', minpay: 0, min: 1, tab: 'overview' };
+  var DEFAULTS = { counties: COUNTIES.slice(), win: 'all', source: 'Jooble', field: 'ALL', skill: '', minpay: 0, min: 1, tab: 'overview' };
   var S = JSON.parse(JSON.stringify(DEFAULTS));
   var views = {};       /* per view: 'chart' | 'table' */
   var R = null;         /* current filtered result */
-  var compareBy = 'county', topN = '10', empSort = 'median', postQuery = '', spreadBy = 'county', btype = 'sunburst';
+  var compareBy = 'county', topN = '10', empSort = 'median', postQuery = '', spreadBy = 'county', btype = 'sunburst', skind = 'A';
   var sortState = {};
 
   /* ── Filtering: one pass feeds every tab ── */
@@ -479,6 +519,7 @@ details.method li { margin: 4px 0 4px 18px; }
       if (cutoff && !(p.last_seen && p.last_seen >= cutoff)) return;
       var c = p._county; if (!c || S.counties.indexOf(c) === -1) return;
       var f = fieldOf(p); if (S.field !== 'ALL' && f !== S.field) return;
+      if (S.skill && !hasSkill(p, S.skill)) return;
       area++;
       if (!String(p.salary || '').trim()) return;
       var a = p._annual;
@@ -501,7 +542,7 @@ details.method li { margin: 4px 0 4px 18px; }
     var pay = g.map(function (r) { return r.annual; });
     var emp = {}, cty = {}, fld = {};
     g.forEach(function (r) { if (r.p.company) emp[r.p.company] = 1; cty[r.county] = 1; fld[r.field] = 1; });
-    return { n: g.length, median: median(pay), p75: quantile(pay, .75), min: Math.min.apply(null, pay), max: Math.max.apply(null, pay),
+    return { rows: g, n: g.length, median: median(pay), p75: quantile(pay, .75), min: Math.min.apply(null, pay), max: Math.max.apply(null, pay),
              employers: Object.keys(emp).sort(), counties: COUNTIES.filter(function (c) { return cty[c]; }),
              fields: FIELDS.concat(['OTHER']).filter(function (f) { return fld[f]; }), hi: g.filter(function (r) { return r.annual >= 150000; }).length };
   }
@@ -527,7 +568,7 @@ details.method li { margin: 4px 0 4px 18px; }
       (R.unreadable ? ' · ' + fmtFull(R.unreadable) + ' unreadable salar' + (R.unreadable === 1 ? 'y' : 'ies') + ' left out' : '');
   }
   function renderView(tab) {
-    ({ overview: renderOverview, top: renderTop, spread: renderSpread, flows: renderFlows, breakdown: renderBreakdown, heatmap: renderHeatmap,
+    ({ overview: renderOverview, top: renderTop, skills: renderSkills, spread: renderSpread, flows: renderFlows, breakdown: renderBreakdown, heatmap: renderHeatmap,
        compare: renderCompare, map: renderMap, employers: renderEmployers, postings: renderPostings })[tab]();
     refreshGuides();
   }
@@ -542,8 +583,9 @@ details.method li { margin: 4px 0 4px 18px; }
   function trunc(s, n) { return s.length > n ? s.slice(0, n - 1) + '…' : s; }
 
   /* Tables: data → sortable HTML; the same rows feed the CSV download */
-  function table(id, cols, rows, opts) {
+  function table(id, allCols, rows, opts) {
     opts = opts || {};
+    var cols = allCols.filter(function (c) { return !c.csvOnly; });   /* csvOnly columns go in the download only */
     var st = sortState[id];
     if (st) {
       var c = cols[st.col];
@@ -569,12 +611,12 @@ details.method li { margin: 4px 0 4px 18px; }
       function go() {
         var i = +th.dataset.col, cur = sortState[id];
         sortState[id] = { col: i, dir: cur && cur.col === i && cur.dir === 'desc' ? 'asc' : 'desc' };
-        table(id, cols, opts.raw || rows, opts);
+        table(id, allCols, opts.raw || rows, opts);
       }
       th.addEventListener('click', go);
       th.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
     });
-    tableData[id] = { cols: cols, rows: rows, name: opts.name };
+    tableData[id] = { cols: allCols, rows: rows, name: opts.name };
   }
   var tableData = {};
   function csv(id) {
@@ -671,6 +713,9 @@ details.method li { margin: 4px 0 4px 18px; }
       { h: 'Highest', csvh: 'max_annual_pay_usd', num: true, sm: true, v: function (r) { return Math.round(r.max); }, f: function (r) { return money(r.max); } },
       { h: 'Salaried postings', num: true, v: function (r) { return r.n; } },
       { h: 'Employers', minor: true, sm: true, v: function (r) { return r.employers.join('; '); }, f: function (r) { return r.employers.slice(0, 3).join('; ') + (r.employers.length > 3 ? ' +' + (r.employers.length - 3) + ' more' : ''); } },
+      { h: 'Key skills', csvh: 'technical_skills', minor: true, sm: true, v: function (r) { return skillList(r.rows, 'T'); },
+        f: function (r) { var t = skillCounts(r.rows, 'T').slice(0, 3), o = skillCounts(r.rows, 'O').slice(0, 3); return t.concat(o).map(function (x) { return skName(x[0]); }).join(', ') || '—'; } },
+      { h: 'O*NET skills', csvh: 'onet_skills', csvOnly: true, v: function (r) { return skillList(r.rows, 'O'); } },
       { h: 'Counties', minor: true, sm: true, v: function (r) { return r.counties.join('; '); } },
       { h: 'Fields', minor: true, sm: true, v: function (r) { return r.fields.map(function (f) { return FIELD_LABEL[f]; }).join('; '); } }
     ]);
@@ -690,9 +735,10 @@ details.method li { margin: 4px 0 4px 18px; }
         line: { color: '#93C5FD', width: 4 }, hoverinfo: 'skip' },
       { type: 'scatter', mode: 'markers', x: t.map(function (r) { return r.median; }), y: labels,
         marker: { color: t.map(function (r) { return FIELD_COLOR[r.fields[0]]; }), size: t.map(function (r) { return Math.min(18, 8 + 2 * r.n); }), line: { color: '#fff', width: 1 } },
-        customdata: t.map(function (r) { return [r.title, r.n, money(r.min), money(r.max), r.fields.map(function (f) { return FIELD_LABEL[f]; }).join(', ')]; }),
+        customdata: t.map(function (r) { var sk = skillCounts(r.rows, 'A').slice(0, 4).map(function (x) { return skName(x[0]); }).join(', ');
+          return [r.title, r.n, money(r.min), money(r.max), r.fields.map(function (f) { return FIELD_LABEL[f]; }).join(', '), sk ? '<br>Skills listed: ' + escHtml(sk) : '<br>No skills listed in these postings']; }),
         hovertemplate: '<b>%{customdata[0]}</b><br>Dot = typical (median) pay: %{x:$,.0f}<br>Line = lowest to highest posted: %{customdata[2]} to %{customdata[3]}' +
-          '<br>%{customdata[1]} salaried posting(s) · %{customdata[4]}<br><i>Bigger dot = more postings behind the figure</i><extra></extra>' }
+          '<br>%{customdata[1]} salaried posting(s) · %{customdata[4]}%{customdata[5]}<br><i>Bigger dot = more postings behind the figure</i><extra></extra>' }
     ], { margin: { l: narrow() ? 160 : 320, r: 20, t: 6, b: 36 }, xaxis: { tickformat: '$.3~s', gridcolor: '#EDF2F7', zeroline: false, title: { text: 'Annual pay (dot = median, size = postings, colour = field)', font: { size: 11 } } },
          yaxis: { automargin: true }, showlegend: false });
   }
@@ -795,6 +841,76 @@ details.method li { margin: 4px 0 4px 18px; }
       tiling: btype === 'icicle' ? { orientation: 'h' } : undefined, pathbar: btype === 'treemap' ? { visible: true } : undefined }], { margin: { l: 0, r: 0, t: btype === 'treemap' ? 26 : 6, b: 6 } });
   }
 
+
+
+  /* ── Skills: most-requested skills, and skills behind the top 10 titles ── */
+  function renderSkills() {
+    var withSk = R.rows.filter(function (r) { return skillsOf(r.p, skind).length; });
+    var kindWord = skind === 'T' ? 'technical skills' : skind === 'O' ? 'O*NET skills' : 'skills';
+    el('skills-cover').textContent = fmtFull(withSk.length) + ' of the ' + fmtFull(R.rows.length) + ' salaried postings list ' + kindWord + '.';
+    var all = median(R.rows.length ? R.rows.map(function (r) { return r.annual; }) : [0]);
+    var list = skillCounts(R.rows, skind).map(function (x) {
+      var g = R.rows.filter(function (r) { return hasSkill(r.p, x[0]); }), tc = {};
+      g.forEach(function (r) { var t = R.ranked.filter(function (k) { return k.key === r.key; })[0]; var nm = t ? t.title : r.label; tc[nm] = (tc[nm] || 0) + 1; });
+      return { sk: x[0], n: x[1], share: withSk.length ? 100 * x[1] / withSk.length : 0, median: median(g.map(function (r) { return r.annual; })),
+               titles: Object.keys(tc).sort(function (a, b) { return tc[b] - tc[a] || a.localeCompare(b); }) };
+    });
+    table('skills-table', [{ h: 'Skill', v: function (r) { return skName(r.sk); } }, { h: 'Kind', v: function (r) { return skType(r.sk); } },
+      { h: 'Salaried postings', num: true, v: function (r) { return r.n; } },
+      { h: 'Share of postings listing ' + kindWord, csvh: 'share_pct', num: true, v: function (r) { return Math.round(r.share * 10) / 10; }, f: function (r) { return Math.round(r.share) + '%'; } },
+      { h: 'Median annual pay', csvh: 'median_annual_pay_usd', num: true, v: function (r) { return Math.round(r.median); }, f: function (r) { return money(r.median); } },
+      { h: 'Job titles', minor: true, sm: true, v: function (r) { return r.titles.join('; '); }, f: function (r) { return r.titles.slice(0, 3).join('; ') + (r.titles.length > 3 ? ' +' + (r.titles.length - 3) + ' more' : ''); } }
+    ], list, { name: 'skills-' + ({ A: 'all', T: 'technical', O: 'onet' })[skind] });
+    if (showing('skills')) {
+      if (!list.length) noData('skills-chart', 'None of the salaried postings in this selection list ' + kindWord + '.');
+      else {
+        var t = list.slice(0, 20).reverse();
+        plot('skills-chart', [{ type: 'bar', orientation: 'h', x: t.map(function (r) { return r.n; }),
+          y: t.map(function (r) { return trunc(skName(r.sk), narrow() ? 20 : 30) + (skind === 'A' ? ' <span style="color:#94A3B8;font-size:10px">' + (r.sk[0] === 'T' ? 'tech' : 'O*NET') + '</span>' : ''); }),
+          marker: { color: t.map(function (r) { return r.median; }), colorscale: [[0, '#BFD7F5'], [0.5, '#2A78D6'], [1, '#1F3864']], showscale: !narrow(),
+            colorbar: { title: { text: 'Median pay', side: 'right', font: { size: 11 } }, tickformat: '$.3~s', thickness: 12, orientation: narrow() ? 'h' : 'v', y: narrow() ? -0.12 : undefined, len: narrow() ? 0.9 : undefined } },
+          text: t.map(function (r) { return String(r.n); }), textposition: 'outside', cliponaxis: false,
+          customdata: t.map(function (r) {
+            var d = r.median - all;
+            return [skName(r.sk), skType(r.sk), Math.round(r.share), withSk.length, money(r.median), Math.abs(d) < 500 ? 'about the same as' : money(Math.abs(d)) + (d > 0 ? ' above' : ' below'), money(all),
+                    escHtml(r.titles.slice(0, 3).join('; ')), r.n < 3 ? '<br><i>Few postings: treat the pay figure with care</i>' : ''];
+          }),
+          hovertemplate: '<b>%{customdata[0]}</b> (%{customdata[1]} skill)<br>Listed in %{x} salaried posting(s), %{customdata[2]}% of the %{customdata[3]} that list ' + kindWord +
+            '<br>Those jobs pay a typical %{customdata[4]}, %{customdata[5]} the %{customdata[6]} median for everything shown<br>Seen in: %{customdata[7]}%{customdata[8]}' +
+            '<br><i>Longer bar = asked for more often; darker = better paid</i><extra></extra>' }],
+          { margin: { l: narrow() ? 150 : 10, r: 40, t: 6, b: 40 }, height: Math.max(320, 24 * t.length + 80), xaxis: { title: { text: 'Salaried postings listing the skill', font: { size: 11 } }, gridcolor: '#EDF2F7', zeroline: false, rangemode: 'tozero' },
+            yaxis: { automargin: !narrow(), tickfont: { size: narrow() ? 10.5 : 12 } } });
+      }
+    }
+    /* top-10 titles × their most common skills */
+    var top = R.ranked.slice(0, 10), cells = [];
+    top.forEach(function (t, i) { skillCounts(t.rows, skind).forEach(function (x) { cells.push({ rank: i + 1, title: t.title, n: t.n, sk: x[0], c: x[1] }); }); });
+    table('tskills-table', [{ h: 'Rank', num: true, v: function (r) { return r.rank; } }, { h: 'Job title', v: function (r) { return r.title; } },
+      { h: 'Skill', v: function (r) { return skName(r.sk); } }, { h: 'Kind', v: function (r) { return skType(r.sk); } },
+      { h: 'Postings listing it', num: true, v: function (r) { return r.c; } }, { h: 'Postings for the title', num: true, v: function (r) { return r.n; } }
+    ], cells, { name: 'top-10-title-skills' });
+    if (!showing('tskills')) return;
+    if (!cells.length) return noData('tskills-chart', 'None of the top 10 job titles list ' + kindWord + ' in these postings.');
+    var tot = {}; cells.forEach(function (c) { tot[c.sk] = (tot[c.sk] || 0) + c.c; });
+    var cols = Object.keys(tot).sort(function (a, b) { return tot[b] - tot[a] || a.localeCompare(b); }).slice(0, narrow() ? 6 : 12);
+    var rowsT = top.map(function (t, i) { return (i + 1) + '. ' + trunc(t.title, narrow() ? 16 : 34); });
+    var z = [], txt = [], cd = [];
+    top.forEach(function (t, i) {
+      var zr = [], tr = [], cr = [];
+      cols.forEach(function (sk) {
+        var c = cells.filter(function (x) { return x.rank === i + 1 && x.sk === sk; })[0];
+        zr.push(c ? c.c / t.n : null); tr.push(c ? String(c.c) : '');
+        cr.push([t.title, skName(sk), skType(sk), c ? c.c : 0, t.n, money(t.median)]);
+      });
+      z.push(zr); txt.push(tr); cd.push(cr);
+    });
+    plot('tskills-chart', [{ type: 'heatmap', z: z, x: cols.map(function (k) { return trunc(skName(k), narrow() ? 16 : 40); }), y: rowsT, text: txt, texttemplate: '%{text}', hoverongaps: false, zmin: 0, zmax: 1,
+      colorscale: [[0, '#EAF2FC'], [0.5, '#4B9AE8'], [1, '#1F3864']], xgap: 2, ygap: 2, customdata: cd, showscale: false,
+      hovertemplate: '<b>%{customdata[0]}</b> (median pay %{customdata[5]})<br>%{customdata[3]} of its %{customdata[4]} posting(s) list %{customdata[1]} (%{customdata[2]} skill)' +
+        '<br><i>Darker = a larger share of the title\'s postings list this skill</i><extra></extra>' }],
+      { margin: narrow() ? { l: 125, r: 8, t: 8, b: 120 } : { l: 10, r: 10, t: 10, b: 10 }, height: Math.max(320, 34 * top.length + 140),
+        yaxis: { automargin: !narrow(), autorange: 'reversed', tickfont: { size: narrow() ? 10 : 12 } }, xaxis: { automargin: !narrow(), tickangle: narrow() ? -60 : -35, tickfont: { size: narrow() ? 10 : 12 } } });
+  }
 
   /* ── Pay spread: box plots per county or field ── */
   function renderSpread() {
@@ -1008,6 +1124,9 @@ details.method li { margin: 4px 0 4px 18px; }
     { h: 'Salary as posted', csvh: 'salary_as_posted', minor: true, v: function (r) { return r.p.salary; } },
     { h: 'Annual pay', csvh: 'annual_pay_usd', num: true, v: function (r) { return Math.round(r.annual); }, f: function (r) { return money(r.annual); } },
     { h: 'Field', sm: true, v: function (r) { return FIELD_LABEL[r.field]; } },
+    { h: 'Skills', csvh: 'technical_skills', minor: true, sm: true, v: function (r) { return (r.p.required_skills || []).join('; '); },
+      f: function (r) { return skillsOf(r.p, 'A').map(skName).join(', ') || '—'; } },
+    { h: 'O*NET skills', csvh: 'onet_skills', csvOnly: true, v: function (r) { return (r.p.onet_skills || []).join('; '); } },
     { h: 'Source', sm: true, v: function (r) { return r.p.source; } },
     { h: 'Last seen', sm: true, v: function (r) { return r.p.last_seen || ''; } },
     { h: 'Job link', csvh: 'job_url', sm: true, v: function (r) { return r.p.job_url || ''; }, html: function () { return ''; } }
@@ -1050,6 +1169,22 @@ details.method li { margin: 4px 0 4px 18px; }
         return ['First place goes to ' + t.title + ' at ' + money(t.median) + '.',
           most && most.n > 1 ? 'The title with the most postings is ' + most.title + ', with ' + most.n + ', at a median of ' + money(most.median) + '.' : '',
           wide ? 'Pay varies most for ' + wide.title + ': from ' + money(wide.min) + ' to ' + money(wide.max) + '.' : ''];
+      } },
+    skills: { title: 'Skills', read: [
+      'The top chart lists the skills that salaried postings ask for. A longer bar means more postings list the skill, and a darker bar means those jobs pay more.',
+      'Technical skills are tools and methods, such as SQL or Python, found in the posting text. O*NET skills are the Department of Labor\'s general skill categories, such as Critical Thinking. Use the buttons to show one kind or both.',
+      'The lower chart takes the 10 highest-paying job titles and shows which skills their postings list. The number in each square is how many postings list that skill.',
+      'Use the Skill filter at the top to see only jobs that ask for one skill; every tab then follows it.'],
+      insights: function () {
+        var sc = skillCounts(R.rows, skind); if (!sc.length) return [];
+        var withSk = R.rows.filter(function (r) { return skillsOf(r.p, skind).length; }).length;
+        var pays = sc.filter(function (x) { return x[1] >= 3; }).map(function (x) { return [x[0], median(R.rows.filter(function (r) { return hasSkill(r.p, x[0]); }).map(function (r) { return r.annual; }))]; });
+        var best = pays.length ? topBy(pays, function (x) { return x[1]; }) : null;
+        var t = R.ranked[0], ts = t ? skillCounts(t.rows, 'A').slice(0, 3).map(function (x) { return skName(x[0]); }) : [];
+        return [withSk + ' of the ' + R.rows.length + ' salaried postings list skills of this kind.',
+          'The most requested is ' + skName(sc[0][0]) + ', in ' + plural(sc[0][1], 'posting') + '.',
+          best ? 'Among skills listed at least three times, ' + skName(best[0]) + ' goes with the highest typical pay, ' + money(best[1]) + '.' : '',
+          t && ts.length ? 'The top-paying title, ' + t.title + ', lists ' + ts.join(', ') + '.' : ''];
       } },
     spread: { title: 'Pay spread', read: [
       'Each row is a county, or a field if you switch to Fields. Each dot is one posting at its annual pay.',
@@ -1138,8 +1273,8 @@ details.method li { margin: 4px 0 4px 18px; }
       insights: function () { return R.rows.length ? ['The list holds ' + plural(R.rows.length, 'posting') + '.'] : []; } }
   };
   var TOUR = 'This page shows salaried jobs in Greater Philadelphia: Philadelphia, Delaware, Montgomery, Chester and Bucks counties. ' +
-    'Use the filter bar at the top to choose counties, the collection window, the data source, the field and a minimum salary. Every tab updates together. ' +
-    'Each tab shows the data a different way: Overview, Top jobs, Pay spread, Pay flows, Breakdown, Heatmap, Compare, Map, Employers and Postings. ' +
+    'Use the filter bar at the top to choose counties, the collection window, the data source, the field, a skill and a minimum salary. Every tab updates together. ' +
+    'Each tab shows the data a different way: Overview, Top jobs, Skills, Pay spread, Pay flows, Breakdown, Heatmap, Compare, Map, Employers and Postings. ' +
     'On any chart you can hover for an explanation, switch to a table, and download the numbers as a spreadsheet file. ' +
     'Press How to read this chart, or Listen, on any tab for a guide to it. Copy link saves the exact view you are looking at.';
   var canSpeak = !!window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function';
@@ -1199,6 +1334,14 @@ details.method li { margin: 4px 0 4px 18px; }
     var g = el('guide-' + S.tab); if (g && !g.hidden) fillGuide(S.tab);
   }
 
+  function fillSkillOptions(list) {
+    var c = {}; list.forEach(function (p) { if (p._county) skillsOf(p, 'A').forEach(function (k) { c[k] = (c[k] || 0) + 1; }); });
+    var keys = Object.keys(c).sort(function (a, b) { return c[b] - c[a] || a.localeCompare(b); });
+    el('f-skill').innerHTML = '<option value="">Any skill</option>' + [['T', 'Technical skills'], ['O', 'O*NET skills']].map(function (g) {
+      return '<optgroup label="' + g[1] + '">' + keys.filter(function (k) { return k[0] === g[0]; }).map(function (k) {
+        return '<option value="' + escHtml(k) + '">' + escHtml(skName(k)) + '</option>'; }).join('') + '</optgroup>';
+    }).join('');
+  }
   /* ── Filters, tabs, URL ── */
   function initFilters() {
     el('f-counties').innerHTML = COUNTIES.map(function (c) { return '<label class="chip"><input type="checkbox" value="' + c + '" checked> ' + c + '</label>'; }).join('');
@@ -1206,7 +1349,7 @@ details.method li { margin: 4px 0 4px 18px; }
       S.counties = Array.prototype.filter.call(el('f-counties').querySelectorAll('input'), function (i) { return i.checked; }).map(function (i) { return i.value; });
       renderAll();
     });
-    [['f-window', 'win'], ['f-source', 'source'], ['f-field', 'field'], ['f-minpay', 'minpay', true], ['f-min', 'min', true]].forEach(function (x) {
+    [['f-window', 'win'], ['f-source', 'source'], ['f-field', 'field'], ['f-skill', 'skill'], ['f-minpay', 'minpay', true], ['f-min', 'min', true]].forEach(function (x) {
       el(x[0]).addEventListener('change', function () { S[x[1]] = x[2] ? +el(x[0]).value : el(x[0]).value; renderAll(); });
     });
     el('f-reset').addEventListener('click', function () { var tab = S.tab; S = JSON.parse(JSON.stringify(DEFAULTS)); S.tab = tab; if (wide) S.source = 'PHL'; syncControls(); renderAll(); });
@@ -1223,7 +1366,7 @@ details.method li { margin: 4px 0 4px 18px; }
         renderCompare();
       });
     });
-    [['data-spread', function (v) { spreadBy = v; renderSpread(); }], ['data-btype', function (v) { btype = v; renderBreakdown(); }]].forEach(function (x) {
+    [['data-skind', function (v) { skind = v; renderSkills(); refreshGuides(); }], ['data-spread', function (v) { spreadBy = v; renderSpread(); }], ['data-btype', function (v) { btype = v; renderBreakdown(); }]].forEach(function (x) {
       document.querySelectorAll('[' + x[0] + ']').forEach(function (b) {
         b.addEventListener('click', function () {
           document.querySelectorAll('[' + x[0] + ']').forEach(function (y) { y.setAttribute('aria-pressed', y === b ? 'true' : 'false'); });
@@ -1237,9 +1380,11 @@ details.method li { margin: 4px 0 4px 18px; }
   function syncControls() {
     el('f-counties').querySelectorAll('input').forEach(function (i) { i.checked = S.counties.indexOf(i.value) !== -1; });
     el('f-window').value = S.win; el('f-source').value = S.source; el('f-field').value = S.field;
+    if (S.skill && !el('f-skill').querySelector('option[value="' + S.skill.replace(/"/g, '\\"') + '"]')) S.skill = '';
+    el('f-skill').value = S.skill;
     el('f-minpay').value = String(S.minpay); el('f-min').value = String(S.min);
   }
-  var TABS = ['overview', 'top', 'spread', 'flows', 'breakdown', 'heatmap', 'compare', 'map', 'employers', 'postings'];
+  var TABS = ['overview', 'top', 'skills', 'spread', 'flows', 'breakdown', 'heatmap', 'compare', 'map', 'employers', 'postings'];
   function initTabs() {
     var tabs = document.querySelectorAll('[role="tab"]');
     tabs.forEach(function (b, i) {
@@ -1263,7 +1408,7 @@ details.method li { margin: 4px 0 4px 18px; }
   function writeHash() {
     var q = ['tab=' + S.tab];
     if (S.counties.length !== COUNTIES.length) q.push('counties=' + encodeURIComponent(S.counties.join(',')));
-    ['win', 'source', 'field', 'minpay', 'min'].forEach(function (k) { if (S[k] !== DEFAULTS[k] && !(k === 'source' && wide && S.source === 'PHL')) q.push(k + '=' + encodeURIComponent(S[k])); });
+    ['win', 'source', 'field', 'skill', 'minpay', 'min'].forEach(function (k) { if (S[k] !== DEFAULTS[k] && !(k === 'source' && wide && S.source === 'PHL')) q.push(k + '=' + encodeURIComponent(S[k])); });
     lastHash = '#' + q.join('&');
     if (location.hash !== lastHash) history.replaceState(null, '', location.pathname + location.search + lastHash);
   }
@@ -1276,6 +1421,7 @@ details.method li { margin: 4px 0 4px 18px; }
       else if (k === 'win' && ['14', '21', 'all'].indexOf(v) !== -1) S.win = v;
       else if (k === 'source' && ['PHL', 'Jooble', 'USAJobs', 'ALL'].indexOf(v) !== -1) S.source = v;
       else if (k === 'field' && ['ALL'].concat(FIELDS).indexOf(v) !== -1) S.field = v;
+      else if (k === 'skill') S.skill = /^[TO]:/.test(v) ? v : '';
       else if (k === 'minpay') S.minpay = [0, 100000, 150000, 200000].indexOf(+v) !== -1 ? +v : 0;
       else if (k === 'min') S.min = [1, 2, 3].indexOf(+v) !== -1 ? +v : 1;
     });
@@ -1313,6 +1459,7 @@ details.method li { margin: 4px 0 4px 18px; }
     el('loader-label').textContent = 'Preparing…';
     weekly = normalizePostings(res[1].postings || []);
     weekly.forEach(function (p) { prep(p); if (p.last_seen && p.last_seen > latest.weekly) latest.weekly = p.last_seen; });
+    fillSkillOptions(weekly);
     readHash(); initFilters(); initTabs(); initViewTools(); initGuides(); syncControls(); selectTab(S.tab, false);
     el('loader').hidden = true; el('app').hidden = false;
     renderAll();
