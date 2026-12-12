@@ -1,0 +1,146 @@
+{
+ "description": "Occupation families inferred from job titles (core_v10_parts.FAMILIES, used by codit2027_v10b_run.py). Rules are applied in order to the lower-cased title; the first regex that matches assigns the family, and titles that match none are left unassigned. Families with at least 30 mapped postings in a source enter the complexity analysis (22 in USAJOBS, 27 in Jooble).",
+ "source": "analysis/v10b/core_v10_parts.py",
+ "rules": [
+  {
+   "order": 1,
+   "family": "ML/AI Engineer",
+   "regex": "machine learning|\\bml\\b|mlops|\\bai\\b.*engineer|generative ai|genai|llm|deep learning|nlp|computer vision|artificial intelligence"
+  },
+  {
+   "order": 2,
+   "family": "Applied/Research Scientist",
+   "regex": "applied scientist|research scientist|ai researcher|scientist"
+  },
+  {
+   "order": 3,
+   "family": "Data Scientist",
+   "regex": "data scien"
+  },
+  {
+   "order": 4,
+   "family": "Data Engineer",
+   "regex": "data engineer|analytics engineer|etl|data architect|big data"
+  },
+  {
+   "order": 5,
+   "family": "BI Analyst/Developer",
+   "regex": "business intelligence|\\bbi\\b|power bi|tableau|reporting analyst"
+  },
+  {
+   "order": 6,
+   "family": "Data Analyst",
+   "regex": "data analyst|analytics analyst|business data|statistician"
+  },
+  {
+   "order": 7,
+   "family": "Quantitative Analyst",
+   "regex": "quant|operations research|risk analyst|actuar"
+  },
+  {
+   "order": 8,
+   "family": "Financial/Budget Analyst",
+   "regex": "financ|budget|accountant|accounting|auditor|treasury|investment"
+  },
+  {
+   "order": 9,
+   "family": "Cybersecurity",
+   "regex": "cyber|security|infosec|soc analyst|penetration|vulnerab"
+  },
+  {
+   "order": 10,
+   "family": "DevOps/Cloud/Platform",
+   "regex": "devops|cloud|platform engineer|site reliability|\\bsre\\b|aws|azure|kubernetes|infrastructure"
+  },
+  {
+   "order": 11,
+   "family": "Network/Systems Admin",
+   "regex": "network|systems administrator|sysadmin|telecommunications"
+  },
+  {
+   "order": 12,
+   "family": "Solutions/Systems Architect",
+   "regex": "architect"
+  },
+  {
+   "order": 13,
+   "family": "Software Engineer/Developer",
+   "regex": "software|developer|full stack|fullstack|backend|back end|frontend|front end|programmer|java|python|\\.net|web"
+  },
+  {
+   "order": 14,
+   "family": "Hardware/Electrical Engineer",
+   "regex": "hardware|electrical|electronics|embedded|firmware"
+  },
+  {
+   "order": 15,
+   "family": "Other Engineer",
+   "regex": "engineer"
+  },
+  {
+   "order": 16,
+   "family": "IT Specialist",
+   "regex": "\\bit\\b|information technology|help desk|technical support"
+  },
+  {
+   "order": 17,
+   "family": "Product Manager",
+   "regex": "product"
+  },
+  {
+   "order": 18,
+   "family": "Program/Project Manager",
+   "regex": "program manager|project manager|programme|pmo|scrum|agile"
+  },
+  {
+   "order": 19,
+   "family": "Business/Systems Analyst",
+   "regex": "business analyst|business systems|systems analyst|requirements"
+  },
+  {
+   "order": 20,
+   "family": "Management/Program Analyst",
+   "regex": "program analyst|management analyst|management and program|policy analyst"
+  },
+  {
+   "order": 21,
+   "family": "Consultant/Strategy",
+   "regex": "consult|strategy|strategist|advisor"
+  },
+  {
+   "order": 22,
+   "family": "Operations Manager",
+   "regex": "operations|supply chain|logistics"
+  },
+  {
+   "order": 23,
+   "family": "Marketing/Sales",
+   "regex": "marketing|sales|account executive|growth|brand"
+  },
+  {
+   "order": 24,
+   "family": "HR/Administrative",
+   "regex": "human resources|\\bhr\\b|recruit|administrative|assistant"
+  },
+  {
+   "order": 25,
+   "family": "Executive/Director",
+   "regex": "director|chief|vice president|\\bvp\\b|head of|executive"
+  },
+  {
+   "order": 26,
+   "family": "General Manager",
+   "regex": "manager|supervis"
+  },
+  {
+   "order": 27,
+   "family": "General Analyst",
+   "regex": "analyst"
+  },
+  {
+   "order": 28,
+   "family": "Healthcare/Lab",
+   "regex": "clinical|nurse|medical|health|laboratory"
+  }
+ ]
+}
