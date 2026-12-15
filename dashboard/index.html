@@ -2931,6 +2931,12 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
   var placeCoords = null;      /* {ST: {normcity: [lat, lon]}} once loaded */
   var cityMapReady = false;
   var cityMapScale = 1;        /* tracks the user's current zoom scale */
+  var cityView = null;         /* the user's zoom/pan for the current state selection: { scale, lon, lat } */
+  var CITY_MAX_SCALE = 40;
+  var cityResetN = 0;          /* bumped by Reset so Plotly drops the user's zoom (see uirevision) */
+  /* Plotly maps only zoom with the wheel while dragging pans the map, so panning stays on for
+     mouse users. On phones it waits until the map is zoomed in, so a finger can still scroll the page. */
+  function cityDragMode() { return !narrow() || cityMapScale > 1 ? 'pan' : false; }
   var cityMapPrevStateKey = ''; /* detects state-filter changes so zoom resets */
 
   function loadPlaces() {
@@ -3010,27 +3016,45 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
       });
     }
 
-    /* Reset tracked scale when the state selection changes; uirevision resets Plotly's view too */
+    /* Reset the user's zoom/pan when the state selection changes */
     var stateKey = filterState.states.slice().sort().join(',');
     if (stateKey !== cityMapPrevStateKey) {
       cityMapPrevStateKey = stateKey;
-      cityMapScale = 1;
+      cityMapScale = 1; cityView = null;
     }
     var geo = {
-      scope: 'usa',
-      /* Explicitly pass scale so zoom survives non-state filter re-renders.
-         When states are selected, fitbounds overrides scale, so omit it. */
-      projection: zoomed ? { type: 'albers usa' } : { type: 'albers usa', scale: cityMapScale },
       showland: true, landcolor: '#F4F7FB', showlakes: false,
       subunitcolor: '#CBD5E1', subunitwidth: 0.6, countrycolor: '#CBD5E1',
       bgcolor: 'rgba(0,0,0,0)'
     };
-    if (zoomed) geo.fitbounds = 'locations';
-    var dragmode = cityMapScale > 1 && !zoomed ? 'pan' : false;
+    if (zoomed) {
+      /* State view: a Mercator map fitted to the selected states' cities. Unlike the Albers USA
+         projection with fitbounds, it zooms and pans around the state instead of jumping back
+         to the centre of the country. */
+      var la = [], lo = [];
+      keys.forEach(function (k) { la.push(cities[k].ll[0]); lo.push(cities[k].ll[1]); });
+      if (!la.length) { la = [24, 50]; lo = [-125, -66]; }
+      var la0 = Math.min.apply(null, la), la1 = Math.max.apply(null, la), lo0 = Math.min.apply(null, lo), lo1 = Math.max.apply(null, lo);
+      var pla = Math.max(0.6, (la1 - la0) * 0.12), plo = Math.max(0.9, (lo1 - lo0) * 0.12);
+      geo.scope = 'north america';
+      geo.projection = { type: 'mercator' };
+      geo.lataxis = { range: [la0 - pla, la1 + pla] };
+      geo.lonaxis = { range: [lo0 - plo, lo1 + plo] };
+      geo.showsubunits = true; geo.showcountries = true; geo.resolution = 50;
+    } else {
+      geo.scope = 'usa';
+      geo.projection = { type: 'albers usa' };
+    }
+    /* Keep the user's zoom and pan when other filters redraw the map */
+    if (cityView) {
+      geo.projection.scale = cityView.scale;
+      if (cityView.lon != null) geo.center = { lon: cityView.lon, lat: cityView.lat };
+    }
+    var dragmode = cityDragMode();
     Plotly.react('city-map', traces,
       layout({ height: narrow() ? 250 : 330, margin: { l: 0, r: 0, t: 0, b: 0 },
-               geo: geo, dragmode: dragmode, uirevision: 'city-' + stateKey }),
-      Object.assign({}, PLOTLY_CONFIG, { scrollZoom: true }));
+               geo: geo, dragmode: dragmode, uirevision: 'city-' + stateKey + '-' + cityResetN }),
+      Object.assign({}, PLOTLY_CONFIG, { scrollZoom: !narrow() || cityMapScale > 1 }));
 
     if (!cityMapReady) {
       cityMapReady = true;
@@ -3051,34 +3075,38 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
         return '<span><span class="sw" style="background:' + DOMAIN_COLORS[d] + '"></span>' + dLabel(d) + '</span>';
       }).join('');
 
-      /* Track user scroll-zoom to keep cityMapScale in sync and update dragmode */
+      /* Remember every zoom or pan the user makes (wheel, buttons, dragging) */
       el('city-map').on('plotly_relayout', function (ev) {
-        var s = ev && ev['geo.projection.scale'];
-        if (typeof s !== 'number') return;
-        var clamped = Math.max(1, Math.min(40, s));
-        if (clamped === cityMapScale) return;
-        cityMapScale = clamped;
-        var drag = cityMapScale > 1 && !filterState.states.length ? 'pan' : false;
-        Plotly.relayout('city-map', { dragmode: drag });
+        if (!ev || !Object.keys(ev).some(function (k) { return k.indexOf('geo.') === 0; })) return;
+        var g = el('city-map')._fullLayout.geo;
+        var sc = g.projection && g.projection.scale;
+        if (typeof sc !== 'number') return;
+        if (sc < 1 || sc > CITY_MAX_SCALE) {   /* keep the zoom between the default view and 40× */
+          var c = Math.max(1, Math.min(CITY_MAX_SCALE, sc));
+          return Plotly.relayout('city-map', { 'geo.projection.scale': c });
+        }
+        var prevScale = cityMapScale;
+        cityMapScale = sc;
+        cityView = { scale: sc, lon: g.center ? g.center.lon : null, lat: g.center ? g.center.lat : null };
+        if ((prevScale > 1) !== (sc > 1) && narrow()) renderCityMap();   /* phones: allow panning only once zoomed in */
       });
 
       /* Zoom buttons: +, −, ↺ */
       (function () {
-        var FACTOR = 1.5, MIN = 1, MAX = 40;
+        var FACTOR = 1.5;
         function getScale() {
-          var d = el('city-map');
-          var s = d._fullLayout && d._fullLayout.geo && d._fullLayout.geo.projection && d._fullLayout.geo.projection.scale;
-          return (typeof s === 'number' ? s : cityMapScale) || 1;
+          var g = el('city-map')._fullLayout.geo, s = g && g.projection && g.projection.scale;
+          return typeof s === 'number' ? s : cityMapScale || 1;
         }
         function applyScale(s) {
-          s = Math.max(MIN, Math.min(MAX, s));
-          cityMapScale = s;
-          var drag = s > 1 && !filterState.states.length ? 'pan' : false;
-          Plotly.relayout('city-map', { 'geo.projection.scale': s, dragmode: drag });
+          s = Math.max(1, Math.min(CITY_MAX_SCALE, s));
+          var upd = { 'geo.projection.scale': s };
+          if (s === 1) { upd['geo.center.lon'] = null; upd['geo.center.lat'] = null; }   /* fully zoomed out = default view */
+          Plotly.relayout('city-map', upd);
         }
         el('city-zoom-in').addEventListener('click',    function () { applyScale(getScale() * FACTOR); });
         el('city-zoom-out').addEventListener('click',   function () { applyScale(getScale() / FACTOR); });
-        el('city-zoom-reset').addEventListener('click', function () { cityMapScale = 1; renderCityMap(); });
+        el('city-zoom-reset').addEventListener('click', function () { cityMapScale = 1; cityView = null; cityResetN++; renderCityMap(); });
       }());
     }
 
