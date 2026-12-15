@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI in the Workforce — Job Postings Research</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Inter:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --navy:      #06192E;
+  --navy-mid:  #0D2D4A;
+  --teal:      #0ABFBC;
+  --teal-pale: rgba(10,191,188,0.12);
+  --bg:        #EDF1F5;
+  --white:     #FFFFFF;
+  --ink:       #1A2C3D;
+  --ink-mid:   #3D5468;
+  --ink-muted: #7A8FA0;
+  --border:    #C8D6E0;
+  --gutter:    max(28px, calc(50vw - 580px));
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* ── Hero ──────────────────────────────────────── */
+.hero {
+  background: var(--navy);
+  color: #fff;
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+
+.hero-top {
+  padding-top: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.site-id {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  letter-spacing: 0.03em;
+}
+
+.hero-link {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.5);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+.hero-link:hover { color: var(--teal); }
+
+.hero-body {
+  padding: 56px 0 44px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 28px;
+}
+
+.pipeline-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  row-gap: 4px;
+  gap: 0;
+}
+
+.p-stage {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+  white-space: nowrap;
+}
+
+.p-sep {
+  color: var(--navy-mid);
+  margin: 0 7px;
+  font-size: 11px;
+}
+
+.hero-hl {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(72px, 12vw, 128px);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.hero-sub {
+  max-width: 56ch;
+  font-size: 17px;
+  line-height: 1.65;
+  color: rgba(255,255,255,0.65);
+}
+
+.cta-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cta-primary {
+  display: inline-block;
+  background: var(--teal);
+  color: var(--navy);
+  font-family: 'Inter', sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 12px 22px;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+.cta-primary:hover { background: #0DD8D5; }
+.cta-primary:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+
+.cta-secondary {
+  display: inline-block;
+  background: transparent;
+  color: rgba(255,255,255,0.65);
+  font-family: 'Inter', sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  padding: 12px 22px;
+  text-decoration: none;
+  border: 1px solid rgba(255,255,255,0.18);
+  transition: border-color 0.15s, color 0.15s;
+}
+.cta-secondary:hover { border-color: rgba(255,255,255,0.45); color: #fff; }
+.cta-secondary:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+
+.hero-foot {
+  padding-bottom: 36px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.byline {
+  font-size: 12.5px;
+  color: rgba(255,255,255,0.35);
+  line-height: 1.6;
+}
+
+.byline strong {
+  color: rgba(255,255,255,0.6);
+  font-weight: 500;
+}
+
+/* ── Stats strip ──────────────────────────────── */
+.stats {
+  background: var(--navy-mid);
+  padding: 40px var(--gutter);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 36px 28px;
+}
+
+.stat-n {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 52px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.stat-n sup {
+  font-size: 26px;
+  vertical-align: 0.35em;
+  color: var(--teal);
+  font-weight: 700;
+}
+
+.stat-l {
+  font-size: 12px;
+  color: rgba(255,255,255,0.45);
+  margin-top: 7px;
+  line-height: 1.4;
+  max-width: 22ch;
+}
+
+/* ── About ────────────────────────────────────── */
+.about {
+  padding: 76px var(--gutter);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  align-items: start;
+}
+
+@media (max-width: 700px) {
+  .about { grid-template-columns: 1fr; gap: 32px; }
+}
+
+.about-hl {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(32px, 5vw, 50px);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.08;
+  color: var(--ink);
+}
+
+.about-body {
+  font-size: 15.5px;
+  line-height: 1.72;
+  color: var(--ink-mid);
+}
+
+.about-body p + p { margin-top: 14px; }
+
+/* ── Streams ──────────────────────────────────── */
+.streams {
+  padding: 0 var(--gutter) 76px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 2px;
+}
+
+.stream {
+  background: var(--white);
+  padding: 32px 28px 28px;
+  border-top: 3px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stream.live { border-top-color: var(--teal); }
+
+.stream-platform {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+}
+
+.stream-name {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+
+.stream-desc {
+  font-size: 14px;
+  color: var(--ink-mid);
+  line-height: 1.65;
+  flex: 1;
+}
+
+.stream-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.tag {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 8px;
+  background: var(--bg);
+  color: var(--ink-mid);
+}
+
+.stream-cta {
+  margin-top: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--teal);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  border-bottom: 1px solid transparent;
+  padding-bottom: 1px;
+  transition: border-color 0.15s;
+}
+.stream-cta:hover { border-bottom-color: var(--teal); }
+.stream-cta:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.stream-cta.off { color: var(--ink-muted); pointer-events: none; }
+
+/* ── Pipeline flow ────────────────────────────── */
+.pipeline {
+  background: var(--navy);
+  padding: 68px var(--gutter);
+  color: #fff;
+}
+
+.pipeline-hl {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin-bottom: 44px;
+  color: rgba(255,255,255,0.88);
+}
+
+.flow {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 2px;
+}
+
+@media (max-width: 800px) {
+  .flow { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 480px) {
+  .flow { grid-template-columns: repeat(2, 1fr); }
+}
+
+.flow-step {
+  background: var(--navy-mid);
+  padding: 22px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.flow-n {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--teal);
+  letter-spacing: 0.04em;
+}
+
+.flow-name {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.88);
+  line-height: 1.2;
+}
+
+.flow-detail {
+  font-size: 12px;
+  color: rgba(255,255,255,0.4);
+  line-height: 1.45;
+}
+
+/* ── O*NET methods ────────────────────────────── */
+.methods {
+  padding: 76px var(--gutter);
+  display: grid;
+  grid-template-columns: 5fr 4fr;
+  gap: 72px;
+  align-items: start;
+}
+
+@media (max-width: 720px) {
+  .methods { grid-template-columns: 1fr; gap: 44px; }
+}
+
+.methods-hl {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  margin-bottom: 20px;
+}
+
+.methods-body {
+  font-size: 15px;
+  line-height: 1.72;
+  color: var(--ink-mid);
+}
+
+.methods-body p + p { margin-top: 14px; }
+
+.onet-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+}
+
+.onet-cell {
+  background: var(--white);
+  padding: 16px 16px;
+  border-left: 3px solid var(--teal);
+}
+
+.onet-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+
+.onet-desc {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  line-height: 1.4;
+}
+
+/* ── Footer ───────────────────────────────────── */
+footer {
+  background: var(--navy);
+  color: rgba(255,255,255,0.35);
+  padding: 36px var(--gutter);
+  font-size: 12.5px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.footer-id {
+  color: rgba(255,255,255,0.55);
+  font-weight: 500;
+}
+
+.footer-links {
+  display: flex;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+
+.footer-links a {
+  color: rgba(255,255,255,0.35);
+  text-decoration: none;
+  font-size: 12px;
+  transition: color 0.15s;
+}
+.footer-links a:hover { color: var(--teal); }
+.footer-links a:focus-visible { outline: 1px solid var(--teal); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── Hero ──────────────────────────────────── -->
+<header class="hero">
+  <div class="hero-top">
+    <div class="site-id">Penn State Great Valley &thinsp; Research Project</div>
+    <a class="hero-link" href="https://rpp5069-cpu.github.io/job-pipeline/" target="_blank">Open dashboard</a>
+  </div>
+
+  <div class="hero-body">
+    <div class="pipeline-row" aria-hidden="true">
+      <span class="p-stage">Collect</span><span class="p-sep">→</span>
+      <span class="p-stage">Enrich</span><span class="p-sep">→</span>
+      <span class="p-stage">Score</span><span class="p-sep">→</span>
+      <span class="p-stage">Store</span><span class="p-sep">→</span>
+      <span class="p-stage">Train</span><span class="p-sep">→</span>
+      <span class="p-stage">Explore</span>
+    </div>
+
+    <h1 class="hero-hl">AI in the<br>Workforce</h1>
+
+    <p class="hero-sub">
+      A longitudinal study of how demand for CS, MBA, and AI roles is changing — built on a continuously running data pipeline collecting federal and commercial job postings, enriching them against O*NET, and scoring them for relevance.
+    </p>
+
+    <div class="cta-row">
+      <a class="cta-primary" href="https://rpp5069-cpu.github.io/job-pipeline/" target="_blank">National dashboard</a>
+      <a class="cta-secondary" href="https://rpp5069-cpu.github.io/job-pipeline/philly.html" target="_blank">Philadelphia study</a>
+    </div>
+  </div>
+
+  <div class="hero-foot">
+    <div class="byline">
+      <strong>Rickey Patel</strong><br>
+      Advisor: Dr. Satish M. Srinivasan, Penn State Great Valley
+    </div>
+    <div class="byline">Research project · In production</div>
+  </div>
+</header>
+
+<!-- ── Stats ─────────────────────────────────── -->
+<section class="stats" aria-label="Research at a glance">
+  <div>
+    <div class="stat-n">80<sup>K+</sup></div>
+    <div class="stat-l">job postings collected and enriched</div>
+  </div>
+  <div>
+    <div class="stat-n">2</div>
+    <div class="stat-l">live sources — USAJobs and Jooble</div>
+  </div>
+  <div>
+    <div class="stat-n">4</div>
+    <div class="stat-l">domains — CS, MBA, AI, Data Analytics</div>
+  </div>
+  <div>
+    <div class="stat-n">3</div>
+    <div class="stat-l">independent research pipelines</div>
+  </div>
+</section>
+
+<!-- ── About ──────────────────────────────────── -->
+<section class="about" aria-labelledby="about-hl">
+  <h2 class="about-hl" id="about-hl">How is AI reshaping demand for knowledge workers?</h2>
+  <div class="about-body">
+    <p>This research project tracks the evolution of job requirements across computer science, business, and artificial intelligence roles by continuously harvesting and analyzing federal and commercial job postings.</p>
+    <p>Each posting is enriched against O*NET 24.2 and scored for domain relevance. Every weekly run is published as a GitHub release, and the dashboard is rebuilt from every release since June 2026 — producing a longitudinal dataset of labor-market demand across four domains and two time epochs.</p>
+    <p>Three sub-projects share the same conceptual pipeline: the weekly national collection, a Greater Philadelphia study, and the Religious Job Listings Dataset (RJLD). All three now run on scheduled GitHub Actions workflows. The national pipeline started on Google Cloud Platform, where it stored postings in BigQuery and trained a Vertex AI classifier.</p>
+  </div>
+</section>
+
+<!-- ── Research streams ───────────────────────── -->
+<div class="streams" aria-label="Research streams">
+  <article class="stream live">
+    <div class="stream-platform">GitHub Actions · started on Google Cloud</div>
+    <h3 class="stream-name">National<br>Job Pipeline</h3>
+    <p class="stream-desc">A weekly run every Monday collects USAJobs and Jooble postings, enriches and scores them, publishes the results as a GitHub release, and rebuilds the dashboard from every release since June 2026 — covering all 50 states and four domains: CS, MBA, Data Analytics and AI. The first version ran on Google Cloud with Cloud Run, Dataflow, BigQuery and Vertex AI.</p>
+    <div class="stream-tags">
+      <span class="tag">GitHub Actions</span>
+      <span class="tag">Jupyter</span>
+      <span class="tag">GitHub Releases</span>
+      <span class="tag">GitHub Pages</span>
+      <span class="tag">Plotly</span>
+    </div>
+    <a class="stream-cta" href="https://rpp5069-cpu.github.io/job-pipeline/" target="_blank">Open dashboard</a>
+  </article>
+
+  <article class="stream live">
+    <div class="stream-platform">GitHub Actions</div>
+    <h3 class="stream-name">Greater Philadelphia<br>Study</h3>
+    <p class="stream-desc">A daily Jooble collection of postings in every occupation across the five Philadelphia-area Pennsylvania counties, running Tuesday through Sunday from December 9 to 30, 2026. It feeds the dashboard's ranking of the region's highest-paying jobs.</p>
+    <div class="stream-tags">
+      <span class="tag">GitHub Actions</span>
+      <span class="tag">Jooble API</span>
+      <span class="tag">Python</span>
+      <span class="tag">GitHub Pages</span>
+    </div>
+    <a class="stream-cta" href="https://rpp5069-cpu.github.io/job-pipeline/philly.html" target="_blank">Open dashboard</a>
+  </article>
+
+  <article class="stream live">
+    <div class="stream-platform">GitHub Actions</div>
+    <h3 class="stream-name">Religious Job<br>Listings Dataset</h3>
+    <p class="stream-desc">A weekly run every Wednesday collects U.S. faith-sector job postings from USAJobs, Jooble and SerpAPI, with Census ACS and IRS data refreshed monthly for state-level context. A fine-tuned RoBERTa model assigns four thematic labels, with an inter-annotator agreement gate (Cohen's κ ≥ 0.6) before training.</p>
+    <div class="stream-tags">
+      <span class="tag">GitHub Actions</span>
+      <span class="tag">RoBERTa</span>
+      <span class="tag">Census ACS</span>
+      <span class="tag">IAA gate</span>
+    </div>
+    <a class="stream-cta" href="https://rpp5069-cpu.github.io/rjld-gcp/" target="_blank">Open dashboard</a>
+  </article>
+</div>
+
+<!-- ── Pipeline breakdown ─────────────────────── -->
+<section class="pipeline" aria-labelledby="pipeline-hl">
+  <h2 class="pipeline-hl" id="pipeline-hl">How the pipeline works</h2>
+  <ol class="flow" aria-label="Pipeline steps">
+    <li class="flow-step">
+      <span class="flow-n">01</span>
+      <span class="flow-name">Collect</span>
+      <span class="flow-detail">USAJobs REST API, Jooble API (plus SerpAPI for RJLD) — rate-limited, paginated, deduplicated by MD5 hash of title + org + location</span>
+    </li>
+    <li class="flow-step">
+      <span class="flow-n">02</span>
+      <span class="flow-name">Enrich</span>
+      <span class="flow-detail">O*NET 24.2 keyword match across six skill families, producing a per-posting skill profile</span>
+    </li>
+    <li class="flow-step">
+      <span class="flow-n">03</span>
+      <span class="flow-name">Score</span>
+      <span class="flow-detail">0–12 point relevance score, bucketed into four tiers: Exclude, Low, Medium, High</span>
+    </li>
+    <li class="flow-step">
+      <span class="flow-n">04</span>
+      <span class="flow-name">Store</span>
+      <span class="flow-detail">Each weekly run saved as a GitHub release and published to GitHub Pages — epoch boundary at Jan 1, 2026 separates historical from current</span>
+    </li>
+    <li class="flow-step">
+      <span class="flow-n">05</span>
+      <span class="flow-name">Train</span>
+      <span class="flow-detail">Vertex AI AutoML (national pipeline's Google Cloud version) and fine-tuned RoBERTa (RJLD)</span>
+    </li>
+    <li class="flow-step">
+      <span class="flow-n">06</span>
+      <span class="flow-name">Explore</span>
+      <span class="flow-detail">Interactive Plotly dashboards — city maps, wage heatmaps, sankey flows, sunburst breakdowns</span>
+    </li>
+  </ol>
+</section>
+
+<!-- ── Methods ────────────────────────────────── -->
+<section class="methods" aria-labelledby="methods-hl">
+  <div>
+    <h2 class="methods-hl" id="methods-hl">Enrichment and scoring against O*NET 24.2</h2>
+    <div class="methods-body">
+      <p>Each job posting is matched against six O*NET skill families using keyword detection, producing a relevance score between 0 and 12. Postings below 2 are excluded from analysis; those scoring 8 or higher are classified as High relevance.</p>
+      <p>Deduplication uses an MD5 hash of the normalized title, organization, and location — the join key across all tables in all three pipelines. This ensures consistent counting across collection runs regardless of platform.</p>
+      <p>O*NET version 24.2 is pinned and hardcoded across all codebases so that scores remain comparable across collection dates and research streams.</p>
+    </div>
+  </div>
+
+  <div>
+    <div class="onet-grid" aria-label="O*NET skill families">
+      <div class="onet-cell">
+        <div class="onet-name">Basic skills</div>
+        <div class="onet-desc">reading, writing, mathematics, listening</div>
+      </div>
+      <div class="onet-cell">
+        <div class="onet-name">Social skills</div>
+        <div class="onet-desc">coordination, negotiation, persuasion</div>
+      </div>
+      <div class="onet-cell">
+        <div class="onet-name">Technical skills</div>
+        <div class="onet-desc">programming, systems, equipment</div>
+      </div>
+      <div class="onet-cell">
+        <div class="onet-name">Systems skills</div>
+        <div class="onet-desc">evaluation, judgement, monitoring</div>
+      </div>
+      <div class="onet-cell">
+        <div class="onet-name">Resource management</div>
+        <div class="onet-desc">time, financial, personnel</div>
+      </div>
+      <div class="onet-cell">
+        <div class="onet-name">Complex problem solving</div>
+        <div class="onet-desc">critical thinking, root cause</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div>
+    <span class="footer-id">Rickey Patel</span> — D.Eng. Candidate, Penn State Great Valley
+  </div>
+  <div class="footer-links">
+    <a href="https://rpp5069-cpu.github.io/job-pipeline/" target="_blank">National dashboard</a>
+    <a href="https://rpp5069-cpu.github.io/job-pipeline/philly.html" target="_blank">Philadelphia study</a>
+    <a href="https://github.com/rpp5069-cpu/job-pipeline" target="_blank">Source code</a>
+  </div>
+</footer>
+
+</body>
+</html>
