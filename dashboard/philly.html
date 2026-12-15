@@ -128,8 +128,24 @@ details.method li { margin: 4px 0 4px 18px; }
   .search { width: 100%; }
 }
 </style>
+<style id="site-nav-style">
+nav.site-nav{background:#06192E;color:#fff;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding:10px max(20px,calc(50vw - 600px));display:flex;align-items:center;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;border-bottom:1px solid #0D2D4A}
+nav.site-nav .site-nav-brand{color:#fff;font-weight:700;font-size:15px;text-decoration:none;letter-spacing:.01em;white-space:nowrap}
+nav.site-nav .site-nav-links{display:flex;flex-wrap:wrap;gap:6px}
+nav.site-nav .site-nav-links a{color:rgba(255,255,255,.78);text-decoration:none;font-size:13.5px;font-weight:500;padding:7px 12px;border:1px solid rgba(255,255,255,.18);border-radius:6px;line-height:1.2;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+nav.site-nav .site-nav-links a:hover{background:rgba(10,191,188,.15);border-color:#0ABFBC;color:#fff}
+nav.site-nav .site-nav-links a:focus-visible{outline:2px solid #0ABFBC;outline-offset:2px}
+nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-color:#0ABFBC;color:#06192E;font-weight:600}
+@media (max-width:600px){nav.site-nav .site-nav-links a{font-size:13px;padding:7px 10px}}
+@media print{nav.site-nav{display:none}}
+</style>
 </head>
 <body>
+<nav class="site-nav" aria-label="Site navigation">
+  <a class="site-nav-brand" href="index.html">AI in the Workforce</a>
+  <div class="site-nav-links"><a href="index.html">About</a><a href="dashboard.html">National dashboard</a><a href="philly.html" aria-current="page">Greater Philadelphia</a><a href="https://rpp5069-cpu.github.io/rjld-gcp/" target="_blank" rel="noopener">RJLD dashboard ↗</a><a href="https://github.com/rpp5069-cpu/job-pipeline" target="_blank" rel="noopener">Source code ↗</a></div>
+</nav>
+
 <header class="site-header">
   <div>
     <h1>Greater Philadelphia: highest-paying jobs</h1>
@@ -143,7 +159,7 @@ details.method li { margin: 4px 0 4px 18px; }
         <option value="0.85">Slower</option><option value="1" selected>Normal speed</option><option value="1.15">Faster</option>
       </select>
     </span>
-    <a class="back" href="./">← Job Pipeline Dashboard</a>
+    <a class="back" href="dashboard.html">← National dashboard</a>
   </div>
 </header>
 

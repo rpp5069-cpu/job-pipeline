@@ -38,7 +38,10 @@ jobs:
           papermill "CS_MBA_AI_USAJobs_Jooble_Master_Combiner_v3_Dashboard.ipynb" ./executed_notebook.ipynb --log-output --no-progress-bar -p DRIVE_BASE job_outputs
       - name: Copy dashboard and data to publish root
         run: |
-          cp dashboard/index.html index.html
+          cp dashboard/index.html dashboard.html
+          cp dashboard/about.html index.html
+          cp dashboard/philly.html philly.html
+          cp dashboard/about.html about.html
           mkdir -p data
           latest=$(ls job_outputs/outputs/MASTER_*.json 2>/dev/null | sort -r | head -1)
           if [ -n "$latest" ]; then
