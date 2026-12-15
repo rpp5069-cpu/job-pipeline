@@ -10,6 +10,11 @@ permissions:
   id-token: write
   pages: write
 
+# Same lock as the other workflows that publish to gh-pages, so they never overwrite each other
+concurrency:
+  group: gh-pages-publish
+  cancel-in-progress: false
+
 jobs:
   run-notebook:
     runs-on: ubuntu-latest
@@ -64,6 +69,8 @@ jobs:
         run: |
           git fetch --depth=1 origin gh-pages
           git show FETCH_HEAD:data/all.json > /tmp/prev_all.json 2>/dev/null || rm -f /tmp/prev_all.json
+          # force_orphan below rebuilds gh-pages from scratch, so carry the Greater Philadelphia collection forward
+          git show FETCH_HEAD:data/philly_all.json > data/philly_all.json 2>/dev/null || rm -f data/philly_all.json
           python scripts/build_cumulative.py data/all.json --previous /tmp/prev_all.json
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
