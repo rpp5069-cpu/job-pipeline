@@ -43,7 +43,8 @@ jobs:
 
       - name: Build publish root
         run: |
-          cp dashboard/index.html index.html
+          cp dashboard/index.html dashboard.html
+          cp dashboard/about.html index.html
           cp dashboard/philly.html philly.html
           cp dashboard/about.html about.html
 
