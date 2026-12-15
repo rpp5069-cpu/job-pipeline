@@ -102,6 +102,11 @@ tr:last-child td { border-bottom: none; }
 .site-header .listen-page:hover, .site-header .listen-page[aria-pressed="true"] { background: rgba(255,255,255,.14); }
 .panel-help { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 0 0 8px; }
 .guide li.speaking, .guide p.speaking { background: #FFF4D6; border-radius: 3px; }
+.site-header .voice-set { display: inline-flex; gap: 6px; }
+.site-header .voice-set[hidden] { display: none; }
+.site-header .voice-set select { background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.35); border-radius: 4px; padding: 4px 6px; font-size: 12px; max-width: 230px; }
+.site-header .voice-set select option, .site-header .voice-set select optgroup { color: #1A2332; background: #fff; }
+@media (max-width: 640px) { .site-header .voice-set select { max-width: 150px; } }
 .map-note { font-size: 11.5px; color: var(--text-muted); margin-top: 6px; }
 details.method { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 12px 18px; font-size: 12.5px; color: var(--text-muted); }
 details.method summary { cursor: pointer; color: var(--navy); font-weight: 600; }
@@ -132,6 +137,12 @@ details.method li { margin: 4px 0 4px 18px; }
   </div>
   <div class="head-actions">
     <button class="listen-page" id="listen-page" type="button" aria-pressed="false" hidden>▶ Listen: how to use this page</button>
+    <span class="voice-set" id="voice-set" hidden>
+      <select id="voice-pick" aria-label="Narration voice" title="Narration voice"></select>
+      <select id="voice-rate" aria-label="Narration speed" title="Narration speed">
+        <option value="0.85">Slower</option><option value="1" selected>Normal speed</option><option value="1.15">Faster</option>
+      </select>
+    </span>
     <a class="back" href="./">← Job Pipeline Dashboard</a>
   </div>
 </header>
@@ -1288,12 +1299,46 @@ details.method li { margin: 4px 0 4px 18px; }
     if (speakingBtn) { speakingBtn.setAttribute('aria-pressed', 'false'); speakingBtn.textContent = speakingBtn.dataset.label; speakingBtn = null; }
     document.querySelectorAll('.speaking').forEach(function (x) { x.classList.remove('speaking'); });
   }
+  /* ── Voices: use the best voice the browser offers ──
+     Edge offers Microsoft's neural "Online (Natural)" voices (the ones its Read aloud uses), Chrome offers
+     Google's online voices, Safari its Enhanced/Premium voices. Older built-in voices (e.g. Microsoft David
+     Desktop) sound robotic, so they rank last. The viewer can pick another voice; the choice is remembered. */
+  function voiceScore(v) {
+    var n = v.name || '', sc = 0;
+    if (/natural|neural/i.test(n)) sc += 100;
+    else if (/online/i.test(n)) sc += 80;
+    else if (/^google/i.test(n)) sc += 70;
+    else if (/premium|enhanced|siri/i.test(n)) sc += 60;
+    if (v.localService === false) sc += 10;
+    if (/^en[-_]US/i.test(v.lang)) sc += 6; else if (/^en[-_](GB|CA|AU|IE)/i.test(v.lang)) sc += 4;
+    if (/aria|jenny|ava|andrew|emma|brian|guy|samantha/i.test(n)) sc += 2;
+    if (/desktop|espeak|compact/i.test(n)) sc -= 30;
+    return sc;
+  }
+  function englishVoices() {
+    return (window.speechSynthesis.getVoices() || []).filter(function (v) { return v && v.name && /^en([-_]|$)/i.test(v.lang || ''); })
+      .sort(function (a, b) { return voiceScore(b) - voiceScore(a) || a.name.localeCompare(b.name); });
+  }
+  function savedVoice() { try { return localStorage.getItem('phl-voice') || ''; } catch (e) { return ''; } }
+  function currentVoice() {
+    var vs = englishVoices(), pick = el('voice-pick').value || savedVoice();
+    return vs.filter(function (v) { return v.name === pick; })[0] || vs[0] || null;
+  }
+  function fillVoices() {
+    var vs = englishVoices(), sel = el('voice-pick');
+    if (!vs.length) return;
+    var want = sel.value || savedVoice();
+    if (!vs.some(function (v) { return v.name === want; })) want = vs[0].name;
+    var label = function (v) { return v.name.replace(/^Microsoft\s+/, '').replace(/\s*-\s*English.*$/, '').replace(/\s+Online \(Natural\)/, ' (natural)') + (voiceScore(v) >= 60 ? '' : ' · basic'); };
+    sel.innerHTML = vs.map(function (v) { return '<option value="' + escHtml(v.name) + '"' + (v.name === want ? ' selected' : '') + '>' + escHtml(label(v)) + '</option>'; }).join('');
+    el('voice-set').hidden = false;
+  }
   function speak(list, btn, marks) {
     stopSpeech(); if (!canSpeak || !list.length) return;
     speakingBtn = btn; btn.setAttribute('aria-pressed', 'true'); btn.textContent = '■ Stop';
-    var voice = (window.speechSynthesis.getVoices() || []).filter(function (v) { return /^en(-|_)US/i.test(v.lang); })[0];
+    var voice = currentVoice(), rate = +el('voice-rate').value || 1;
     list.forEach(function (text, i) {   /* one utterance per sentence: long utterances get cut off in some browsers */
-      var u = new SpeechSynthesisUtterance(text); u.rate = 1; if (voice) u.voice = voice;
+      var u = new SpeechSynthesisUtterance(text); u.rate = rate; u.lang = voice ? voice.lang : 'en-US'; if (voice) u.voice = voice;
       u.onstart = function () { document.querySelectorAll('.speaking').forEach(function (x) { x.classList.remove('speaking'); }); if (marks && marks[i]) marks[i].classList.add('speaking'); };
       if (i === list.length - 1) u.onend = u.onerror = function () { if (speakingBtn === btn) stopSpeech(); };
       window.speechSynthesis.speak(u);
@@ -1318,6 +1363,10 @@ details.method li { margin: 4px 0 4px 18px; }
     });
     var hp = el('listen-page');
     if (canSpeak) {
+      fillVoices();
+      if (typeof window.speechSynthesis.addEventListener === 'function') window.speechSynthesis.addEventListener('voiceschanged', fillVoices);
+      else window.speechSynthesis.onvoiceschanged = fillVoices;
+      el('voice-pick').addEventListener('change', function () { try { localStorage.setItem('phl-voice', this.value); } catch (e) {} });
       hp.hidden = false; hp.dataset.label = hp.textContent;
       hp.addEventListener('click', function () { if (speakingBtn === hp) return stopSpeech(); speak(TOUR.match(/[^.]+\./g).map(function (x) { return x.trim(); }), hp); });
     }
