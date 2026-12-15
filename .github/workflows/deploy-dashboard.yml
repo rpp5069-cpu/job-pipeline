@@ -45,6 +45,7 @@ jobs:
         run: |
           cp dashboard/index.html index.html
           cp dashboard/philly.html philly.html
+          cp dashboard/about.html about.html
 
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
