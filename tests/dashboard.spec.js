@@ -168,6 +168,92 @@ test.describe('City map zoom controls', () => {
 });
 
 /* ══════════════════════════════════════════════════════════════
+   index.html — City map zoom with states selected, and the scroll wheel
+   (states selected use a Mercator map fitted to their cities; panning,
+   which Plotly needs for wheel zoom, is on for mouse users)
+   ══════════════════════════════════════════════════════════════ */
+
+function getGeoView(page) {
+  return page.evaluate(() => {
+    const d = document.getElementById('city-map');
+    const g = d._fullLayout.geo, pr = g._subplot && g._subplot.projection;
+    return { scale: g.projection.scale, k: pr ? pr.scale() : null,
+             lon: g.center ? g.center.lon : null, lat: g.center ? g.center.lat : null, drag: d._fullLayout.dragmode };
+  });
+}
+async function wheelOverMap(page, dy) {
+  const box = await page.locator('#city-map .main-svg').first().boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.wheel(0, dy);
+  await page.waitForTimeout(500);
+}
+async function selectStates(page, states) {
+  for (const st of states) {
+    await page.locator(`g[data-state="${st}"]`).click();
+    await page.waitForTimeout(400);
+  }
+  await page.locator('#city-map').scrollIntoViewIfNeeded();
+}
+
+test.describe('City map zoom with states selected, and the scroll wheel', () => {
+  test.beforeEach(({}, testInfo) => { test.skip(testInfo.project.name === 'phone', 'mouse wheel and hex-map clicks are desktop checks'); });
+
+  test('wheel zooms the nationwide map in and out', async ({ page }) => {
+    await loadIndex(page);
+    await page.locator('#city-map').scrollIntoViewIfNeeded();
+    const v0 = await getGeoView(page);
+    expect(v0.drag).toBe('pan');
+    await wheelOverMap(page, -300);
+    const v1 = await getGeoView(page);
+    expect(v1.k).toBeGreaterThan(v0.k * 1.2);
+    await wheelOverMap(page, 300);
+    expect(Math.abs((await getGeoView(page)).k - v0.k)).toBeLessThan(1);
+  });
+
+  for (const states of [['PA'], ['NY', 'TX']]) {
+    test(`with ${states.join('+')} selected: wheel and buttons zoom around the state(s)`, async ({ page }) => {
+      await loadIndex(page);
+      await selectStates(page, states);
+      const v0 = await getGeoView(page);
+      await wheelOverMap(page, -300);
+      expect((await getGeoView(page)).k).toBeGreaterThan(v0.k * 1.2);
+      await wheelOverMap(page, 300);
+      await page.locator('#city-zoom-in').click();
+      await page.waitForTimeout(300);
+      const v1 = await getGeoView(page);
+      expect(v1.k / v0.k).toBeCloseTo(1.5, 1);
+      expect(v1.lon).toBeCloseTo(v0.lon, 0);   /* stays centred on the state, no jump to mid-US */
+      expect(v1.lat).toBeCloseTo(v0.lat, 0);
+      await page.locator('#city-zoom-out').click();
+      await page.locator('#city-zoom-out').click();
+      await page.waitForTimeout(300);
+      expect(Math.abs((await getGeoView(page)).k - v0.k)).toBeLessThan(1);   /* not past the fitted view */
+      await page.locator('#city-zoom-in').click();
+      await page.locator('#city-zoom-reset').click();
+      await page.waitForTimeout(300);
+      expect(Math.abs((await getGeoView(page)).k - v0.k)).toBeLessThan(1);
+    });
+  }
+
+  test('a bubble click still filters by city after zooming', async ({ page }) => {
+    await loadIndex(page);
+    await selectStates(page, ['PA']);
+    await page.locator('#city-zoom-in').click();
+    await page.waitForTimeout(300);
+    const pt = await page.evaluate(() => {
+      const sv = document.querySelector('#city-map .main-svg').getBoundingClientRect();
+      const r = [...document.querySelectorAll('#city-map .scattergeo .point')].map(p => p.getBoundingClientRect())
+        .filter(r => r.width > 6 && r.x > sv.x + 60 && r.right < sv.right - 60 && r.y > sv.y + 20 && r.bottom < sv.bottom - 20)
+        .sort((a, b) => b.width - a.width)[0];
+      return [r.x + r.width / 2, r.y + r.height / 2];
+    });
+    await page.mouse.move(pt[0], pt[1]);
+    await page.mouse.click(pt[0], pt[1]);
+    await expect(page.locator('#af-chips')).toContainText('City');
+  });
+});
+
+/* ══════════════════════════════════════════════════════════════
    index.html — Job Listings search at top
    ══════════════════════════════════════════════════════════════ */
 
