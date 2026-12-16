@@ -102,6 +102,11 @@ tr:last-child td { border-bottom: none; }
 .site-header .listen-page:hover, .site-header .listen-page[aria-pressed="true"] { background: rgba(255,255,255,.14); }
 .panel-help { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 0 0 8px; }
 .guide li.speaking, .guide p.speaking { background: #FFF4D6; border-radius: 3px; }
+.site-header .voice-set { display: inline-flex; gap: 6px; }
+.site-header .voice-set[hidden] { display: none; }
+.site-header .voice-set select { background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.35); border-radius: 4px; padding: 4px 6px; font-size: 12px; max-width: 230px; }
+.site-header .voice-set select option, .site-header .voice-set select optgroup { color: #1A2332; background: #fff; }
+@media (max-width: 640px) { .site-header .voice-set select { max-width: 150px; } }
 .map-note { font-size: 11.5px; color: var(--text-muted); margin-top: 6px; }
 details.method { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 12px 18px; font-size: 12.5px; color: var(--text-muted); }
 details.method summary { cursor: pointer; color: var(--navy); font-weight: 600; }
@@ -123,16 +128,38 @@ details.method li { margin: 4px 0 4px 18px; }
   .search { width: 100%; }
 }
 </style>
+<style id="site-nav-style">
+nav.site-nav{background:#06192E;color:#fff;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding:10px max(20px,calc(50vw - 600px));display:flex;align-items:center;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;border-bottom:1px solid #0D2D4A}
+nav.site-nav .site-nav-brand{color:#fff;font-weight:700;font-size:15px;text-decoration:none;letter-spacing:.01em;white-space:nowrap}
+nav.site-nav .site-nav-links{display:flex;flex-wrap:wrap;gap:6px}
+nav.site-nav .site-nav-links a{color:rgba(255,255,255,.78);text-decoration:none;font-size:13.5px;font-weight:500;padding:7px 12px;border:1px solid rgba(255,255,255,.18);border-radius:6px;line-height:1.2;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+nav.site-nav .site-nav-links a:hover{background:rgba(10,191,188,.15);border-color:#0ABFBC;color:#fff}
+nav.site-nav .site-nav-links a:focus-visible{outline:2px solid #0ABFBC;outline-offset:2px}
+nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-color:#0ABFBC;color:#06192E;font-weight:600}
+@media (max-width:600px){nav.site-nav .site-nav-links a{font-size:13px;padding:7px 10px}}
+@media print{nav.site-nav{display:none}}
+</style>
 </head>
 <body>
+<nav class="site-nav" aria-label="Site navigation">
+  <a class="site-nav-brand" href="index.html">AI in the Workforce</a>
+  <div class="site-nav-links"><a href="index.html">About</a><a href="dashboard.html">National dashboard</a><a href="philly.html" aria-current="page">Greater Philadelphia</a><a href="https://rpp5069-cpu.github.io/rjld-gcp/" target="_blank" rel="noopener">RJLD dashboard ↗</a><a href="https://github.com/rpp5069-cpu/job-pipeline" target="_blank" rel="noopener">Source code ↗</a></div>
+</nav>
+
 <header class="site-header">
   <div>
     <h1>Greater Philadelphia: highest-paying jobs</h1>
-    <p>Job titles in Philadelphia, Delaware, Montgomery, Chester and Bucks counties (PA), ranked by the annual salary posted in their listings. The filters below apply to every tab, so charts and tables always show the same postings.</p>
+    <p>CS, MBA, Data Analytics and AI job titles in Philadelphia, Delaware, Montgomery, Chester and Bucks counties (PA), ranked by the annual salary posted in their listings. The filters below apply to every tab, so charts and tables always show the same postings.</p>
   </div>
   <div class="head-actions">
     <button class="listen-page" id="listen-page" type="button" aria-pressed="false" hidden>▶ Listen: how to use this page</button>
-    <a class="back" href="./">← Job Pipeline Dashboard</a>
+    <span class="voice-set" id="voice-set" hidden>
+      <select id="voice-pick" aria-label="Narration voice" title="Narration voice"></select>
+      <select id="voice-rate" aria-label="Narration speed" title="Narration speed">
+        <option value="0.85">Slower</option><option value="1" selected>Normal speed</option><option value="1.15">Faster</option>
+      </select>
+    </span>
+    <a class="back" href="dashboard.html">← National dashboard</a>
   </div>
 </header>
 
@@ -159,7 +186,7 @@ details.method li { margin: 4px 0 4px 18px; }
     <div class="f">
       <label class="f-label" for="f-source">Source</label>
       <select id="f-source">
-        <option value="PHL" id="src-phl" hidden disabled>Philadelphia-wide collection (all jobs)</option>
+        <option value="PHL" id="src-phl" hidden disabled>Philadelphia-area collection (four domains)</option>
         <option value="Jooble" selected>Jooble (weekly collection)</option>
         <option value="USAJobs">USAJobs (weekly collection)</option>
         <option value="ALL">Weekly collection, all sources</option>
@@ -377,10 +404,10 @@ details.method li { margin: 4px 0 4px 18px; }
       <ul>
         <li><strong>Area:</strong> a posting counts when its city is in one of the five counties (lookup built from GeoNames and ZIP-code data, border towns checked by hand) or its location names one of those counties.</li>
         <li><strong>Collected in:</strong> postings seen in the collections of the last 2 or 3 weeks, counted back from the latest collection, or everything collected.</li>
-        <li><strong>Pay:</strong> the salary in the listing as an annual figure. Ranges use their midpoint; hourly pay × 2,080, monthly × 12, weekly × 52, daily × 260. Figures under $25,000 or over $1,000,000 a year are left out as unreadable.</li>
+        <li><strong>Pay:</strong> the salary in the listing as an annual figure. Ranges use their midpoint; hourly pay × 2,080, monthly × 12, weekly × 52, daily × 260. Figures under $25,000 or over $1,000,000 a year are left out as unreadable. Postings converted from an hourly, daily, weekly, or monthly rate that exceed $300,000 a year are excluded from rankings and medians but kept in the Postings table marked “Pay not verified” — the weekly/daily rate may be a periodic fee rather than a salary.</li>
         <li><strong>Job titles:</strong> grouped after removing level numbers (I, II, 3), bracketed text and anything after " - ", and spelling out Sr./Jr.</li>
         <li><strong>Data cleaning:</strong> the same as the main dashboard: employer spellings merged and exact duplicates removed.</li>
-        <li><strong>Sources:</strong> the weekly collection searches computer science, business (MBA), AI and data analytics jobs nationwide, so it ranks those fields, not every job in the area. The Philadelphia-wide collection, when available, searches all occupations in the five counties. Many titles rest on one or two postings; “Titles ranked with 2+ / 3+” gives steadier medians.</li>
+        <li><strong>Sources:</strong> all collections on this page search the four domains only — computer science, business (MBA), AI and data analytics. Only postings in one of these four domains are shown, even if the data file contains others. Many titles rest on one or two postings; “Titles ranked with 2+ / 3+” gives steadier medians.</li>
       </ul>
     </details>
   </main>
@@ -401,8 +428,8 @@ details.method li { margin: 4px 0 4px 18px; }
 
   var COUNTIES = ['Philadelphia', 'Delaware', 'Montgomery', 'Chester', 'Bucks'];
   var FIELDS = ['CS', 'MBA', 'DATA_ANALYTICS', 'AI'];
-  var FIELD_LABEL = { CS: 'Computer science', MBA: 'Business (MBA)', DATA_ANALYTICS: 'Data analytics', AI: 'AI', OTHER: 'All occupations' };
-  var FIELD_COLOR = { CS: '#1F3864', MBA: '#6B4EAC', DATA_ANALYTICS: '#0D7377', AI: '#E07B39', OTHER: '#64748B' };
+  var FIELD_LABEL = { CS: 'Computer science', MBA: 'Business (MBA)', DATA_ANALYTICS: 'Data analytics', AI: 'AI' };
+  var FIELD_COLOR = { CS: '#1F3864', MBA: '#6B4EAC', DATA_ANALYTICS: '#0D7377', AI: '#E07B39' };
   var COUNTY_COLOR = { Philadelphia: '#1F3864', Delaware: '#2A78D6', Montgomery: '#0D7377', Chester: '#6B4EAC', Bucks: '#E07B39' };
   var BANDS = [[0, 75000, 'Under $75k'], [75000, 100000, '$75k–100k'], [100000, 150000, '$100k–150k'], [150000, 200000, '$150k–200k'], [200000, Infinity, '$200k and up']];
   var BAND_COLOR = ['#BFD7F5', '#93C5FD', '#4B9AE8', '#2A78D6', '#1F3864'];
@@ -422,7 +449,7 @@ details.method li { margin: 4px 0 4px 18px; }
     return Object.keys(c).map(function (k) { return [k, c[k]]; }).sort(function (a, b) { return b[1] - a[1] || a[0].localeCompare(b[0]); });
   }
   function skillList(rows, kind, n) { return skillCounts(rows, kind).slice(0, n || 99).map(function (x) { return skName(x[0]) + ' (' + x[1] + ')'; }).join('; '); }
-  function fieldOf(p) { return FIELDS.indexOf(p.domain) !== -1 ? p.domain : 'OTHER'; }
+  function fieldOf(p) { return FIELDS.indexOf(p.domain) !== -1 ? p.domain : null; }
   function bandOf(a) { for (var i = 0; i < BANDS.length; i++) if (a >= BANDS[i][0] && a < BANDS[i][1]) return i; return BANDS.length - 1; }
 
   /* ── Data cleaning: same rules as the main dashboard (dashboard/index.html normalizePostings) ── */
@@ -485,6 +512,10 @@ details.method li { margin: 4px 0 4px 18px; }
     else if (/\bday\b|daily/.test(s)) a *= 260;
     return a;
   }
+  function wasConverted(s) {
+    s = String(s || '').toLowerCase();
+    return /hour/.test(s) || /month/.test(s) || /week/.test(s) || /\bday\b|daily/.test(s);
+  }
   function titleParts(t) { return String(t || '').replace(/\(.*?\)|\[.*?\]/g, ' ').split(/ - | – |, | \| /)[0]; }
   function titleKey(t) {
     t = titleParts(t).toLowerCase();
@@ -513,19 +544,23 @@ details.method li { margin: 4px 0 4px 18px; }
     var list = useWide ? wide : weekly;
     var last = useWide ? latest.wide : latest.weekly;
     var cutoff = S.win === 'all' ? '' : isoMinusDays(last, +S.win);
-    var area = 0, unreadable = 0, rows = [];
+    var area = 0, unreadable = 0, rows = [], allRows = [];
     list.forEach(function (p) {
       if (!useWide && S.source !== 'ALL' && p.source !== S.source) return;
       if (cutoff && !(p.last_seen && p.last_seen >= cutoff)) return;
       var c = p._county; if (!c || S.counties.indexOf(c) === -1) return;
-      var f = fieldOf(p); if (S.field !== 'ALL' && f !== S.field) return;
+      var f = fieldOf(p); if (f === null) return;
+      if (S.field !== 'ALL' && f !== S.field) return;
       if (S.skill && !hasSkill(p, S.skill)) return;
       area++;
       if (!String(p.salary || '').trim()) return;
       var a = p._annual;
       if (a == null || a < 25000 || a > 1e6) { unreadable++; return; }
+      var row = { p: p, county: c, field: f, annual: a, band: bandOf(a), key: p._tkey, label: p._tlabel };
+      if (p._unverified) { row._unverified = true; allRows.push(row); return; }
       if (a < S.minpay) return;
-      rows.push({ p: p, county: c, field: f, annual: a, band: bandOf(a), key: p._tkey, label: p._tlabel });
+      rows.push(row);
+      allRows.push(row);
     });
     var titles = groupBy(rows, function (r) { return r.key; }, function (g) {
       var labels = {}; g.forEach(function (r) { labels[r.label] = (labels[r.label] || 0) + 1; });
@@ -535,7 +570,7 @@ details.method li { margin: 4px 0 4px 18px; }
     var ranked = titles.filter(function (t) { return t.n >= S.min; })
       .sort(function (a, b) { return b.median - a.median || b.n - a.n || a.title.localeCompare(b.title); });
     var rankedKeys = {}; ranked.forEach(function (t) { rankedKeys[t.key] = 1; });
-    R = { rows: rows, area: area, unreadable: unreadable, titles: titles, ranked: ranked, rankedKeys: rankedKeys,
+    R = { rows: rows, allRows: allRows, area: area, unreadable: unreadable, titles: titles, ranked: ranked, rankedKeys: rankedKeys,
           cutoff: cutoff, last: last, useWide: useWide, firstDate: useWide ? first.wide : '' };
   }
   function stats(g) {
@@ -544,7 +579,7 @@ details.method li { margin: 4px 0 4px 18px; }
     g.forEach(function (r) { if (r.p.company) emp[r.p.company] = 1; cty[r.county] = 1; fld[r.field] = 1; });
     return { rows: g, n: g.length, median: median(pay), p75: quantile(pay, .75), min: Math.min.apply(null, pay), max: Math.max.apply(null, pay),
              employers: Object.keys(emp).sort(), counties: COUNTIES.filter(function (c) { return cty[c]; }),
-             fields: FIELDS.concat(['OTHER']).filter(function (f) { return fld[f]; }), hi: g.filter(function (r) { return r.annual >= 150000; }).length };
+             fields: FIELDS.filter(function (f) { return fld[f]; }), hi: g.filter(function (r) { return r.annual >= 150000; }).length };
   }
   function groupBy(rows, keyFn, mapFn) {
     var g = {}; rows.forEach(function (r) { var k = keyFn(r); (g[k] || (g[k] = [])).push(r); });
@@ -561,11 +596,12 @@ details.method li { margin: 4px 0 4px 18px; }
   function renderSummary() {
     var span = R.cutoff ? 'collected ' + niceDate(R.cutoff) + ' to ' + niceDate(R.last)
                         : (R.useWide ? 'collected ' + niceDate(R.firstDate) + ' to ' + niceDate(R.last) : 'everything collected to ' + niceDate(R.last));
-    var src = R.useWide ? 'Philadelphia-wide collection' : S.source === 'ALL' ? 'weekly collection, all sources' : S.source;
+    var src = R.useWide ? 'Philadelphia-area collection' : S.source === 'ALL' ? 'weekly collection, all sources' : S.source;
     el('summary').innerHTML = '<strong>' + fmtFull(R.area) + '</strong> postings in the selected counties · <strong>' + fmtFull(R.rows.length) +
       '</strong> with a usable salary' + (S.minpay ? ' of ' + money(S.minpay) + ' or more' : '') + ' · <strong>' + fmtFull(R.titles.length) + '</strong> job titles' +
       (S.min > 1 ? ' (' + fmtFull(R.ranked.length) + ' with ' + S.min + '+ postings)' : '') + ' · ' + escHtml(src) + ', ' + span +
-      (R.unreadable ? ' · ' + fmtFull(R.unreadable) + ' unreadable salar' + (R.unreadable === 1 ? 'y' : 'ies') + ' left out' : '');
+      (R.unreadable ? ' · ' + fmtFull(R.unreadable) + ' unreadable salar' + (R.unreadable === 1 ? 'y' : 'ies') + ' left out' : '') +
+      (R.allRows.length - R.rows.length > 0 ? ' · ' + fmtFull(R.allRows.length - R.rows.length) + ' pay not verified (shown in Postings table)' : '');
   }
   function renderView(tab) {
     ({ overview: renderOverview, top: renderTop, skills: renderSkills, spread: renderSpread, flows: renderFlows, breakdown: renderBreakdown, heatmap: renderHeatmap,
@@ -686,11 +722,11 @@ details.method li { margin: 4px 0 4px 18px; }
     }
     var bandRows = BANDS.map(function (b, i) {
       var o = { band: b[2], i: i, total: 0 };
-      FIELDS.concat(['OTHER']).forEach(function (f) { o[f] = 0; });
+      FIELDS.forEach(function (f) { o[f] = 0; });
       rows.forEach(function (r) { if (r.band === i) { o[r.field]++; o.total++; } });
       return o;
     });
-    var fieldsPresent = FIELDS.concat(['OTHER']).filter(function (f) { return bandRows.some(function (b) { return b[f]; }); });
+    var fieldsPresent = FIELDS.filter(function (f) { return bandRows.some(function (b) { return b[f]; }); });
     table('ov-bands-table', [{ h: 'Annual pay band', v: function (r) { return r.band; }, sort: function (r) { return r.i; } }]
       .concat(fieldsPresent.map(function (f) { return { h: FIELD_LABEL[f], num: true, v: function (r) { return r[f]; } }; }))
       .concat([{ h: 'Total', num: true, v: function (r) { return r.total; } }]), bandRows, { name: 'pay-bands' });
@@ -758,7 +794,7 @@ details.method li { margin: 4px 0 4px 18px; }
     if (!showing('flows')) return;
     if (!links.length) return noData('flows-chart');
     var cs = COUNTIES.filter(function (c) { return links.some(function (l) { return l.county === c; }); });
-    var fs = FIELDS.concat(['OTHER']).filter(function (f) { return links.some(function (l) { return l.field === f; }); });
+    var fs = FIELDS.filter(function (f) { return links.some(function (l) { return l.field === f; }); });
     var bs = BANDS.map(function (b, i) { return i; }).filter(function (i) { return links.some(function (l) { return l.band === i; }); });
     var labels = cs.concat(fs.map(function (f) { return FIELD_LABEL[f]; }), bs.map(function (i) { return BANDS[i][2]; }));
     var colors = cs.map(function (c) { return COUNTY_COLOR[c]; }).concat(fs.map(function (f) { return FIELD_COLOR[f]; }), bs.map(function (i) { return BAND_COLOR[i]; }));
@@ -915,7 +951,7 @@ details.method li { margin: 4px 0 4px 18px; }
   /* ── Pay spread: box plots per county or field ── */
   function renderSpread() {
     var keyFn = spreadBy === 'county' ? function (r) { return r.county; } : function (r) { return r.field; };
-    var order = spreadBy === 'county' ? COUNTIES : FIELDS.concat(['OTHER']);
+    var order = spreadBy === 'county' ? COUNTIES : FIELDS;
     var name = function (k) { return spreadBy === 'county' ? k : FIELD_LABEL[k]; };
     var groups = groupBy(R.rows, keyFn, function (g) {
       var pay = g.map(function (r) { return r.annual; });
@@ -952,7 +988,7 @@ details.method li { margin: 4px 0 4px 18px; }
   function renderHeatmap() {
     var cells = groupBy(R.rows, function (r) { return r.county + '|' + r.field; }, function (g) {
       return { county: g[0].county, field: g[0].field, n: g.length, median: median(g.map(function (r) { return r.annual; })) };
-    }).sort(function (a, b) { return COUNTIES.indexOf(a.county) - COUNTIES.indexOf(b.county) || FIELDS.concat(['OTHER']).indexOf(a.field) - FIELDS.concat(['OTHER']).indexOf(b.field); });
+    }).sort(function (a, b) { return COUNTIES.indexOf(a.county) - COUNTIES.indexOf(b.county) || FIELDS.indexOf(a.field) - FIELDS.indexOf(b.field); });
     table('heatmap-table', [{ h: 'County', v: function (r) { return r.county; } }, { h: 'Field', v: function (r) { return FIELD_LABEL[r.field]; } },
       { h: 'Salaried postings', num: true, v: function (r) { return r.n; } },
       { h: 'Median annual pay', csvh: 'median_annual_pay_usd', num: true, v: function (r) { return Math.round(r.median); }, f: function (r) { return money(r.median); } }
@@ -960,7 +996,7 @@ details.method li { margin: 4px 0 4px 18px; }
     if (!showing('heatmap')) return;
     if (!cells.length) return noData('heatmap-chart');
     var cs = COUNTIES.filter(function (c) { return cells.some(function (x) { return x.county === c; }); });
-    var fs = FIELDS.concat(['OTHER']).filter(function (f) { return cells.some(function (x) { return x.field === f; }); });
+    var fs = FIELDS.filter(function (f) { return cells.some(function (x) { return x.field === f; }); });
     var all = median(R.rows.map(function (r) { return r.annual; }));
     var z = [], txt = [], cd = [];
     cs.forEach(function (c) {
@@ -1061,7 +1097,7 @@ details.method li { margin: 4px 0 4px 18px; }
     ['n', 'Salaried postings', fmtFull], ['emp', 'Employers', fmtFull], ['titles', 'Job titles', fmtFull]];
   function renderCompare() {
     var keyFn = compareBy === 'county' ? function (r) { return r.county; } : function (r) { return r.field; };
-    var order = compareBy === 'county' ? COUNTIES : FIELDS.concat(['OTHER']);
+    var order = compareBy === 'county' ? COUNTIES : FIELDS;
     var groups = groupBy(R.rows, keyFn, function (g) {
       var s = stats(g), tk = {}; g.forEach(function (r) { tk[r.key] = 1; });
       return { median: s.median, p75: s.p75, hiShare: 100 * s.hi / s.n, n: s.n, emp: s.employers.length, titles: Object.keys(tk).length };
@@ -1122,7 +1158,10 @@ details.method li { margin: 4px 0 4px 18px; }
     { h: 'County', v: function (r) { return r.county; } },
     { h: 'Location', minor: true, sm: true, v: function (r) { return r.p.location; } },
     { h: 'Salary as posted', csvh: 'salary_as_posted', minor: true, v: function (r) { return r.p.salary; } },
-    { h: 'Annual pay', csvh: 'annual_pay_usd', num: true, v: function (r) { return Math.round(r.annual); }, f: function (r) { return money(r.annual); } },
+    { h: 'Annual pay', csvh: 'annual_pay_usd', num: true,
+      v: function (r) { return r._unverified ? '' : Math.round(r.annual); },
+      html: function (r) { return r._unverified ? '<em class="minor">Pay not verified</em>' : escHtml(money(r.annual)); },
+      csv: function (r) { return r._unverified ? 'Pay not verified' : String(Math.round(r.annual)); } },
     { h: 'Field', sm: true, v: function (r) { return FIELD_LABEL[r.field]; } },
     { h: 'Skills', csvh: 'technical_skills', minor: true, sm: true, v: function (r) { return (r.p.required_skills || []).join('; '); },
       f: function (r) { return skillsOf(r.p, 'A').map(skName).join(', ') || '—'; } },
@@ -1133,8 +1172,8 @@ details.method li { margin: 4px 0 4px 18px; }
   ];
   function renderPostings() {
     var q = postQuery.toLowerCase().trim();
-    var rows = R.rows.filter(function (r) { return !q || (r.p.title + ' ' + r.p.company).toLowerCase().indexOf(q) !== -1; })
-      .sort(function (a, b) { return b.annual - a.annual; });
+    var rows = R.allRows.filter(function (r) { return !q || (r.p.title + ' ' + r.p.company).toLowerCase().indexOf(q) !== -1; })
+      .sort(function (a, b) { return (b._unverified ? 0 : b.annual) - (a._unverified ? 0 : a.annual) || (a._unverified ? 1 : 0) - (b._unverified ? 1 : 0); });
     table('postings-table', POST_COLS.filter(function (c) { return c.h !== 'Job link'; }), rows, { name: 'salaried-postings' });
     tableData['postings-table'].cols = POST_COLS;   /* the CSV keeps the job link column */
   }
@@ -1288,12 +1327,46 @@ details.method li { margin: 4px 0 4px 18px; }
     if (speakingBtn) { speakingBtn.setAttribute('aria-pressed', 'false'); speakingBtn.textContent = speakingBtn.dataset.label; speakingBtn = null; }
     document.querySelectorAll('.speaking').forEach(function (x) { x.classList.remove('speaking'); });
   }
+  /* ── Voices: use the best voice the browser offers ──
+     Edge offers Microsoft's neural "Online (Natural)" voices (the ones its Read aloud uses), Chrome offers
+     Google's online voices, Safari its Enhanced/Premium voices. Older built-in voices (e.g. Microsoft David
+     Desktop) sound robotic, so they rank last. The viewer can pick another voice; the choice is remembered. */
+  function voiceScore(v) {
+    var n = v.name || '', sc = 0;
+    if (/natural|neural/i.test(n)) sc += 100;
+    else if (/online/i.test(n)) sc += 80;
+    else if (/^google/i.test(n)) sc += 70;
+    else if (/premium|enhanced|siri/i.test(n)) sc += 60;
+    if (v.localService === false) sc += 10;
+    if (/^en[-_]US/i.test(v.lang)) sc += 6; else if (/^en[-_](GB|CA|AU|IE)/i.test(v.lang)) sc += 4;
+    if (/aria|jenny|ava|andrew|emma|brian|guy|samantha/i.test(n)) sc += 2;
+    if (/desktop|espeak|compact/i.test(n)) sc -= 30;
+    return sc;
+  }
+  function englishVoices() {
+    return (window.speechSynthesis.getVoices() || []).filter(function (v) { return v && v.name && /^en([-_]|$)/i.test(v.lang || ''); })
+      .sort(function (a, b) { return voiceScore(b) - voiceScore(a) || a.name.localeCompare(b.name); });
+  }
+  function savedVoice() { try { return localStorage.getItem('phl-voice') || ''; } catch (e) { return ''; } }
+  function currentVoice() {
+    var vs = englishVoices(), pick = el('voice-pick').value || savedVoice();
+    return vs.filter(function (v) { return v.name === pick; })[0] || vs[0] || null;
+  }
+  function fillVoices() {
+    var vs = englishVoices(), sel = el('voice-pick');
+    if (!vs.length) return;
+    var want = sel.value || savedVoice();
+    if (!vs.some(function (v) { return v.name === want; })) want = vs[0].name;
+    var label = function (v) { return v.name.replace(/^Microsoft\s+/, '').replace(/\s*-\s*English.*$/, '').replace(/\s+Online \(Natural\)/, ' (natural)') + (voiceScore(v) >= 60 ? '' : ' · basic'); };
+    sel.innerHTML = vs.map(function (v) { return '<option value="' + escHtml(v.name) + '"' + (v.name === want ? ' selected' : '') + '>' + escHtml(label(v)) + '</option>'; }).join('');
+    el('voice-set').hidden = false;
+  }
   function speak(list, btn, marks) {
     stopSpeech(); if (!canSpeak || !list.length) return;
     speakingBtn = btn; btn.setAttribute('aria-pressed', 'true'); btn.textContent = '■ Stop';
-    var voice = (window.speechSynthesis.getVoices() || []).filter(function (v) { return /^en(-|_)US/i.test(v.lang); })[0];
+    var voice = currentVoice(), rate = +el('voice-rate').value || 1;
     list.forEach(function (text, i) {   /* one utterance per sentence: long utterances get cut off in some browsers */
-      var u = new SpeechSynthesisUtterance(text); u.rate = 1; if (voice) u.voice = voice;
+      var u = new SpeechSynthesisUtterance(text); u.rate = rate; u.lang = voice ? voice.lang : 'en-US'; if (voice) u.voice = voice;
       u.onstart = function () { document.querySelectorAll('.speaking').forEach(function (x) { x.classList.remove('speaking'); }); if (marks && marks[i]) marks[i].classList.add('speaking'); };
       if (i === list.length - 1) u.onend = u.onerror = function () { if (speakingBtn === btn) stopSpeech(); };
       window.speechSynthesis.speak(u);
@@ -1318,6 +1391,10 @@ details.method li { margin: 4px 0 4px 18px; }
     });
     var hp = el('listen-page');
     if (canSpeak) {
+      fillVoices();
+      if (typeof window.speechSynthesis.addEventListener === 'function') window.speechSynthesis.addEventListener('voiceschanged', fillVoices);
+      else window.speechSynthesis.onvoiceschanged = fillVoices;
+      el('voice-pick').addEventListener('change', function () { try { localStorage.setItem('phl-voice', this.value); } catch (e) {} });
       hp.hidden = false; hp.dataset.label = hp.textContent;
       hp.addEventListener('click', function () { if (speakingBtn === hp) return stopSpeech(); speak(TOUR.match(/[^.]+\./g).map(function (x) { return x.trim(); }), hp); });
     }
@@ -1449,7 +1526,12 @@ details.method li { margin: 4px 0 4px 18px; }
   }
   function prep(p) {
     p._county = countyOf(p);
-    if (p._county) { p._annual = String(p.salary || '').trim() ? annualPay(p.salary) : null; p._tkey = titleKey(p.title); p._tlabel = titleLabel(p.title); }
+    if (p._county) {
+      p._annual = String(p.salary || '').trim() ? annualPay(p.salary) : null;
+      p._tkey = titleKey(p.title); p._tlabel = titleLabel(p.title);
+      p._unverified = p._annual != null && p._annual > 300000 && p._annual < 1e6
+        && wasConverted(p.salary);
+    }
   }
   Promise.all([
     getJSON('dashboard/geo/greater_philly.json').catch(function () { return getJSON('geo/greater_philly.json'); }),
@@ -1469,7 +1551,7 @@ details.method li { margin: 4px 0 4px 18px; }
       if (!list.filter(function (p) { return FIELDS.indexOf(p.domain) !== -1; }).length) return;
       list.forEach(function (p) { prep(p); if (p.last_seen > latest.wide) latest.wide = p.last_seen; if (!first.wide || p.first_seen < first.wide) first.wide = p.first_seen; });
       wide = list;
-      var o = el('src-phl'); o.hidden = false; o.disabled = false; o.textContent = 'Philadelphia-wide collection, all jobs (from ' + niceDate(first.wide) + ')';
+      var o = el('src-phl'); o.hidden = false; o.disabled = false; o.textContent = 'Philadelphia-area collection, four domains (from ' + niceDate(first.wide) + ')';
       if (!/(^|[#&])source=/.test(location.hash)) { S.source = 'PHL'; syncControls(); renderAll(); }
     }).catch(function () {});
   }).catch(function (e) {

@@ -16,6 +16,8 @@
 import argparse, glob, json, os, re, sys, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from domain_filter import is_outside  # noqa: E402
 REPO = os.environ.get('GITHUB_REPOSITORY', 'rpp5069-cpu/job-pipeline')
 ns = {}
 exec(open(os.path.join(HERE, '..', 'analysis', 'onet_map_v4.py')).read(), ns)
@@ -95,6 +97,18 @@ def main():
             recs[h] = r; added += 1
         releases.append(name)
         print(f'{name}: +{added:,} new postings ({len(recs):,} total)')
+
+    # Drop titles that belong to other occupations (clinical, legal, trades, retail).
+    # Applied to the final output so records from previous files are covered too.
+    removed_outside_titles = [p['title'] for p in recs.values() if is_outside(p.get('title', ''))]
+    recs = {h: p for h, p in recs.items() if not is_outside(p.get('title', ''))}
+    if removed_outside_titles:
+        import random
+        sample_titles = random.sample(removed_outside_titles, min(30, len(removed_outside_titles)))
+        print(f'is_outside filter: removed {len(removed_outside_titles)} postings')
+        print('Sample removed titles:', sample_titles)
+    else:
+        print('is_outside filter: no postings removed')
 
     first = min((p['first_seen'] for p in recs.values()), default='')
     out = dict(metadata=dict(kind='cumulative', generated_at=releases[-1] if releases else '', releases=releases,

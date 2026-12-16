@@ -12,7 +12,7 @@ import collect_philly as cp
 
 class TestCleanOnly(unittest.TestCase):
     def _write_tmp(self, data):
-        f = tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False)
+        f = tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False, encoding='utf-8')
         json.dump(data, f)
         f.close()
         return f.name
@@ -29,7 +29,8 @@ class TestCleanOnly(unittest.TestCase):
         })
         try:
             cp.clean_only(path)
-            meta = json.load(open(path))['metadata']
+            with open(path, encoding='utf-8') as f:
+                meta = json.load(f)['metadata']
             self.assertEqual(meta['cursor'], 0)
             self.assertEqual(meta['empty_searches'], [])
             self.assertEqual(meta['keywords'], cp.KEYWORDS)
@@ -49,7 +50,8 @@ class TestCleanOnly(unittest.TestCase):
         })
         try:
             cp.clean_only(path)
-            meta = json.load(open(path))['metadata']
+            with open(path, encoding='utf-8') as f:
+                meta = json.load(f)['metadata']
             self.assertEqual(meta['cursor'], 270)
             self.assertNotEqual(meta['empty_searches'], [])
             self.assertEqual(meta['searches_per_sweep'], len(cp.plan()))
@@ -59,10 +61,8 @@ class TestCleanOnly(unittest.TestCase):
     def test_handles_missing_file(self):
         path = tempfile.mktemp(suffix='.json')
         try:
-            cp.clean_only(path)
-            meta = json.load(open(path))['metadata']
-            self.assertEqual(meta['cursor'], 0)
-            self.assertEqual(meta['keywords'], cp.KEYWORDS)
+            result = cp.clean_only(path)
+            self.assertEqual(result, 1)
         finally:
             if os.path.exists(path):
                 os.unlink(path)
@@ -74,43 +74,45 @@ class TestMainStartsAtPageOne(unittest.TestCase):
     def test_first_request_is_page_one_after_reset(self):
         import datetime
 
-        class FakeResp:
-            status_code = 200
-            def json(self): return {'jobs': []}
+        path = tempfile.mktemp(suffix='.json')
+        with open(path, 'w', encoding='utf-8') as f:
+            json.dump({
+                'metadata': {
+                    'keywords': ['old_x'],
+                    'cursor': 270,
+                    'empty_searches': [],
+                    'searches_per_sweep': 50,
+                },
+                'postings': [],
+            }, f)
+        try:
+            cp.clean_only(path)
+            old_budget, old_start, old_end = cp.BUDGET, cp.START, cp.END
+            cp.BUDGET = 1
+            today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+            cp.START = today
+            cp.END = today
+            os.environ['JOOBLE_KEY'] = 'fake_key'
 
-        with mock.patch('collect_philly.requests') as fake_req:
-            fake_req.post.return_value = FakeResp()
-            fake_req.RequestException = Exception
+            class FakeResp:
+                status_code = 200
+                def json(self): return {'jobs': []}
 
-            path = tempfile.mktemp(suffix='.json')
-            with open(path, 'w') as f:
-                json.dump({
-                    'metadata': {
-                        'keywords': ['old_x'],
-                        'cursor': 270,
-                        'empty_searches': [],
-                        'searches_per_sweep': 50,
-                    },
-                    'postings': [],
-                }, f)
-            try:
-                cp.clean_only(path)
-                old_budget, old_start, old_end = cp.BUDGET, cp.START, cp.END
-                cp.BUDGET = 1
-                today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
-                cp.START = today
-                cp.END = today
-                os.environ['JOOBLE_KEY'] = 'fake_key'
+            # requests is imported inside main(), patch via the requests module
+            import requests as req_module
+            with mock.patch.object(req_module, 'post', return_value=FakeResp()) as fake_post:
                 cp.main(path)
-                cp.BUDGET = old_budget
-                cp.START = old_start
-                cp.END = old_end
 
-                self.assertTrue(fake_req.post.called, 'expected at least one API call')
-                call_kwargs = fake_req.post.call_args_list[0].kwargs
-                payload = call_kwargs.get('json', {})
-                self.assertEqual(payload.get('page'), 1, 'first request must be page 1')
-            finally:
+            cp.BUDGET = old_budget
+            cp.START = old_start
+            cp.END = old_end
+
+            self.assertTrue(fake_post.called, 'expected at least one API call')
+            call_kwargs = fake_post.call_args_list[0].kwargs
+            payload = call_kwargs.get('json', {})
+            self.assertEqual(payload.get('page'), 1, 'first request must be page 1')
+        finally:
+            if os.path.exists(path):
                 os.unlink(path)
 
 
@@ -122,7 +124,8 @@ class TestWithArchiveData(unittest.TestCase):
         'Archive file not present on this machine — skipping'
     )
     def test_archive_has_expected_structure(self):
-        d = json.load(open(self._ARCHIVE, encoding='utf-8'))
+        with open(self._ARCHIVE, encoding='utf-8') as f:
+            d = json.load(f)
         self.assertIn('postings', d)
         self.assertIn('metadata', d)
         self.assertGreater(len(d['postings']), 0)

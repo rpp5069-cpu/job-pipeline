@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Job Pipeline Dashboard — Penn State D.Eng.</title>
+<title>Job Pipeline Dashboard — Penn State Great Valley</title>
 <script>/* Old links to the Greater Philadelphia section (#phl-pay) now open its own page */
 if (location.hash === '#phl-pay') location.replace('philly.html');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -843,13 +843,60 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
 .data-notes { font-size: 11px; color: var(--text-muted); padding: 0 32px 16px; }
 .data-notes summary { cursor: pointer; color: var(--blue); }
 .data-notes ul { margin: 6px 0 0 18px; }
+
+/* ── City map zoom controls ── */
+.city-map-wrap { position: relative; }
+.city-zoom-btns {
+  position: absolute; top: 8px; right: 8px; z-index: 10;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.city-zoom-btn {
+  width: 28px; height: 28px; padding: 0;
+  border: 1px solid rgba(255,255,255,0.25); border-radius: 3px;
+  background: var(--navy); color: #fff;
+  font-family: inherit; font-size: 16px; font-weight: 600;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  line-height: 1;
+}
+.city-zoom-btn:hover { background: var(--blue); }
+.city-zoom-btn:focus-visible { outline: 2px solid var(--blue-light); outline-offset: 1px; }
+.city-zoom-hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+@media (max-width: 640px) {
+  .city-zoom-btn { width: 36px; height: 36px; font-size: 18px; }
+}
+
+/* ── Listing search panel (top of page) ── */
+#lf-search-panel {
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 32px 14px;
+}
+@media (max-width: 540px) {
+  #lf-search-panel { padding: 10px 16px 12px; }
+}
+</style>
+<style id="site-nav-style">
+nav.site-nav{background:#06192E;color:#fff;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding:10px max(20px,calc(50vw - 600px));display:flex;align-items:center;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;border-bottom:1px solid #0D2D4A}
+nav.site-nav .site-nav-brand{color:#fff;font-weight:700;font-size:15px;text-decoration:none;letter-spacing:.01em;white-space:nowrap}
+nav.site-nav .site-nav-links{display:flex;flex-wrap:wrap;gap:6px}
+nav.site-nav .site-nav-links a{color:rgba(255,255,255,.78);text-decoration:none;font-size:13.5px;font-weight:500;padding:7px 12px;border:1px solid rgba(255,255,255,.18);border-radius:6px;line-height:1.2;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+nav.site-nav .site-nav-links a:hover{background:rgba(10,191,188,.15);border-color:#0ABFBC;color:#fff}
+nav.site-nav .site-nav-links a:focus-visible{outline:2px solid #0ABFBC;outline-offset:2px}
+nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-color:#0ABFBC;color:#06192E;font-weight:600}
+@media (max-width:600px){nav.site-nav .site-nav-links a{font-size:13px;padding:7px 10px}}
+@media print{nav.site-nav{display:none}}
 </style>
 </head>
 <body>
+<nav class="site-nav" aria-label="Site navigation">
+  <a class="site-nav-brand" href="index.html">AI in the Workforce</a>
+  <div class="site-nav-links"><a href="index.html">About</a><a href="dashboard.html" aria-current="page">National dashboard</a><a href="philly.html">Greater Philadelphia</a><a href="https://rpp5069-cpu.github.io/rjld-gcp/" target="_blank" rel="noopener">RJLD dashboard ↗</a><a href="https://github.com/rpp5069-cpu/job-pipeline" target="_blank" rel="noopener">Source code ↗</a></div>
+</nav>
+
 
 <header class="site-header">
   <h1>CS / MBA / Data Analytics / AI — Job Pipeline Dashboard</h1>
-  <p>Penn State Great Valley · D.Eng. Research · AI in the Workforce</p>
+  <p>Penn State Great Valley · Research Project · AI in the Workforce</p>
 </header>
 
 <div class="tour-bar" id="tour-bar" style="display:none">
@@ -952,6 +999,46 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
   </div>
   </div>
 
+  <div id="lf-search-panel" style="display:none">
+    <form class="lf-form" id="lf-form" autocomplete="off" novalidate>
+      <p class="lf-intro">Search by company, location or skill (any one or more) and press <strong>Show jobs</strong> — results follow the dashboard filters.</p>
+      <div class="lf-row">
+        <div class="combo" id="combo-company" data-key="company" data-noun="companies">
+          <label class="filter-label" for="lf-company">Company</label>
+          <div class="combo-box">
+            <input type="text" id="lf-company" class="combo-input" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="lf-company-list" placeholder="Any company — type to search">
+            <button type="button" class="combo-btn combo-clear" aria-label="Clear company" hidden>×</button>
+            <button type="button" class="combo-btn combo-arrow" aria-label="Show companies" tabindex="-1">▾</button>
+          </div>
+          <ul class="combo-list" id="lf-company-list" role="listbox" hidden></ul>
+        </div>
+        <div class="combo" id="combo-location" data-key="location" data-noun="locations">
+          <label class="filter-label" for="lf-location">Location</label>
+          <div class="combo-box">
+            <input type="text" id="lf-location" class="combo-input" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="lf-location-list" placeholder="Any state or city — type to search">
+            <button type="button" class="combo-btn combo-clear" aria-label="Clear location" hidden>×</button>
+            <button type="button" class="combo-btn combo-arrow" aria-label="Show locations" tabindex="-1">▾</button>
+          </div>
+          <ul class="combo-list" id="lf-location-list" role="listbox" hidden></ul>
+        </div>
+        <div class="combo" id="combo-skill" data-key="skill" data-noun="skills">
+          <label class="filter-label" for="lf-skill">Skill</label>
+          <div class="combo-box">
+            <input type="text" id="lf-skill" class="combo-input" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="lf-skill-list" placeholder="Any skill — type to search">
+            <button type="button" class="combo-btn combo-clear" aria-label="Clear skill" hidden>×</button>
+            <button type="button" class="combo-btn combo-arrow" aria-label="Show skills" tabindex="-1">▾</button>
+          </div>
+          <ul class="combo-list" id="lf-skill-list" role="listbox" hidden></ul>
+        </div>
+        <div class="lf-actions">
+          <button type="submit" class="lf-submit" id="lf-submit">Show jobs</button>
+          <button type="button" class="lf-reset" id="lf-reset">Clear</button>
+        </div>
+      </div>
+      <div class="lf-msg" id="lf-msg" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+
   <div class="geo-filter-panel" id="geo-filter-panel" style="display:none">
     <div class="geo-filter-header">
       <span class="filter-label">Geography</span>
@@ -974,7 +1061,15 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
           </div>
           <div class="city-legend" id="city-legend" aria-label="Bubble colour shows the domain with the most postings in that city"></div>
         </div>
-        <div class="city-map-plot" id="city-map"></div>
+        <div class="city-map-wrap">
+          <div class="city-map-plot" id="city-map"></div>
+          <div class="city-zoom-btns" role="group" aria-label="Map zoom controls">
+            <button type="button" class="city-zoom-btn" id="city-zoom-in"    aria-label="Zoom in"           title="Zoom in">+</button>
+            <button type="button" class="city-zoom-btn" id="city-zoom-out"   aria-label="Zoom out"          title="Zoom out">−</button>
+            <button type="button" class="city-zoom-btn" id="city-zoom-reset" aria-label="Reset zoom"        title="Reset to default view" style="font-size:11px;line-height:1.1">↺</button>
+          </div>
+        </div>
+        <p class="city-zoom-hint">Scroll or use + / − to zoom; drag to move when zoomed in.</p>
         <div class="city-top" id="city-top"></div>
         <div class="city-map-note" id="city-map-note"></div>
       </div>
@@ -1072,7 +1167,7 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
 <div class="listings-panel" id="listings-panel" style="display:none">
   <div class="listings-header">
     <div>
-      <span class="listings-title">Job Listings</span>
+      <span class="listings-title" id="listings-title">Job Listings</span>
     </div>
     <div class="listings-controls" id="listings-controls" hidden>
       <span class="filter-label">Sort</span>
@@ -1086,43 +1181,6 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
       </select>
     </div>
   </div>
-  <form class="lf-form" id="lf-form" autocomplete="off" novalidate>
-    <p class="lf-intro">Pick a company, location or skill (any one or more), then press <strong>Show jobs</strong>. Results also follow the dashboard filters above.</p>
-    <div class="lf-row">
-      <div class="combo" id="combo-company" data-key="company" data-noun="companies">
-        <label class="filter-label" for="lf-company">Company</label>
-        <div class="combo-box">
-          <input type="text" id="lf-company" class="combo-input" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="lf-company-list" placeholder="Any company — type to search">
-          <button type="button" class="combo-btn combo-clear" aria-label="Clear company" hidden>×</button>
-          <button type="button" class="combo-btn combo-arrow" aria-label="Show companies" tabindex="-1">▾</button>
-        </div>
-        <ul class="combo-list" id="lf-company-list" role="listbox" hidden></ul>
-      </div>
-      <div class="combo" id="combo-location" data-key="location" data-noun="locations">
-        <label class="filter-label" for="lf-location">Location</label>
-        <div class="combo-box">
-          <input type="text" id="lf-location" class="combo-input" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="lf-location-list" placeholder="Any state or city — type to search">
-          <button type="button" class="combo-btn combo-clear" aria-label="Clear location" hidden>×</button>
-          <button type="button" class="combo-btn combo-arrow" aria-label="Show locations" tabindex="-1">▾</button>
-        </div>
-        <ul class="combo-list" id="lf-location-list" role="listbox" hidden></ul>
-      </div>
-      <div class="combo" id="combo-skill" data-key="skill" data-noun="skills">
-        <label class="filter-label" for="lf-skill">Skill</label>
-        <div class="combo-box">
-          <input type="text" id="lf-skill" class="combo-input" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="lf-skill-list" placeholder="Any skill — type to search">
-          <button type="button" class="combo-btn combo-clear" aria-label="Clear skill" hidden>×</button>
-          <button type="button" class="combo-btn combo-arrow" aria-label="Show skills" tabindex="-1">▾</button>
-        </div>
-        <ul class="combo-list" id="lf-skill-list" role="listbox" hidden></ul>
-      </div>
-      <div class="lf-actions">
-        <button type="submit" class="lf-submit" id="lf-submit">Show jobs</button>
-        <button type="button" class="lf-reset" id="lf-reset">Clear</button>
-      </div>
-    </div>
-    <div class="lf-msg" id="lf-msg" role="status" aria-live="polite"></div>
-  </form>
   <div id="lf-results" hidden>
   <div class="listings-table-wrap">
     <table class="listings-table">
@@ -2383,6 +2441,7 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
     });
     initListingSearch();
     el('listings-panel').style.display = '';
+    el('lf-search-panel').style.display = '';
   }
 
   /* ── Job listings search: Company / Location / Skill dropdowns + Show jobs ──
@@ -2542,7 +2601,14 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
       listingQuery = q; listingsState.page = 1;
       renderListings(getFiltered());
       writeHash();
-      if (narrow()) el('lf-msg').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      /* Scroll to the Job Listings table, leaving room for the sticky filter bar */
+      var panel = el('listings-panel');
+      var sticky = document.querySelector('.filter-sticky');
+      var stickyH = sticky ? sticky.offsetHeight : 0;
+      var top = panel.getBoundingClientRect().top + window.pageYOffset - stickyH - 12;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      var title = el('listings-title');
+      if (title) { title.setAttribute('tabindex', '-1'); setTimeout(function () { title.focus({ preventScroll: true }); }, 350); }
     });
     el('lf-reset').addEventListener('click', function () {
       ['company', 'location', 'skill'].forEach(function (k) { combos[k].select(null); });
@@ -2880,6 +2946,14 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
      coloured by the domain with the most postings there. Click a bubble to filter to that city. */
   var placeCoords = null;      /* {ST: {normcity: [lat, lon]}} once loaded */
   var cityMapReady = false;
+  var cityMapScale = 1;        /* tracks the user's current zoom scale */
+  var cityView = null;         /* the user's zoom/pan for the current state selection: { scale, lon, lat } */
+  var CITY_MAX_SCALE = 40;
+  var cityResetN = 0;          /* bumped by Reset so Plotly drops the user's zoom (see uirevision) */
+  /* Plotly maps only zoom with the wheel while dragging pans the map, so panning stays on for
+     mouse users. On phones it waits until the map is zoomed in, so a finger can still scroll the page. */
+  function cityDragMode() { return !narrow() || cityMapScale > 1 ? 'pan' : false; }
+  var cityMapPrevStateKey = ''; /* detects state-filter changes so zoom resets */
 
   function loadPlaces() {
     var tryUrl = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
@@ -2958,15 +3032,45 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
       });
     }
 
+    /* Reset the user's zoom/pan when the state selection changes */
+    var stateKey = filterState.states.slice().sort().join(',');
+    if (stateKey !== cityMapPrevStateKey) {
+      cityMapPrevStateKey = stateKey;
+      cityMapScale = 1; cityView = null;
+    }
     var geo = {
-      scope: 'usa', projection: { type: 'albers usa' },
       showland: true, landcolor: '#F4F7FB', showlakes: false,
       subunitcolor: '#CBD5E1', subunitwidth: 0.6, countrycolor: '#CBD5E1',
       bgcolor: 'rgba(0,0,0,0)'
     };
-    if (zoomed) geo.fitbounds = 'locations';
-    Plotly.react('city-map', traces, layout({ height: narrow() ? 250 : 330, margin: { l: 0, r: 0, t: 0, b: 0 }, geo: geo, dragmode: false }),
-                 Object.assign({}, PLOTLY_CONFIG, { scrollZoom: false }));
+    if (zoomed) {
+      /* State view: a Mercator map fitted to the selected states' cities. Unlike the Albers USA
+         projection with fitbounds, it zooms and pans around the state instead of jumping back
+         to the centre of the country. */
+      var la = [], lo = [];
+      keys.forEach(function (k) { la.push(cities[k].ll[0]); lo.push(cities[k].ll[1]); });
+      if (!la.length) { la = [24, 50]; lo = [-125, -66]; }
+      var la0 = Math.min.apply(null, la), la1 = Math.max.apply(null, la), lo0 = Math.min.apply(null, lo), lo1 = Math.max.apply(null, lo);
+      var pla = Math.max(0.6, (la1 - la0) * 0.12), plo = Math.max(0.9, (lo1 - lo0) * 0.12);
+      geo.scope = 'north america';
+      geo.projection = { type: 'mercator' };
+      geo.lataxis = { range: [la0 - pla, la1 + pla] };
+      geo.lonaxis = { range: [lo0 - plo, lo1 + plo] };
+      geo.showsubunits = true; geo.showcountries = true; geo.resolution = 50;
+    } else {
+      geo.scope = 'usa';
+      geo.projection = { type: 'albers usa' };
+    }
+    /* Keep the user's zoom and pan when other filters redraw the map */
+    if (cityView) {
+      geo.projection.scale = cityView.scale;
+      if (cityView.lon != null) geo.center = { lon: cityView.lon, lat: cityView.lat };
+    }
+    var dragmode = cityDragMode();
+    Plotly.react('city-map', traces,
+      layout({ height: narrow() ? 250 : 330, margin: { l: 0, r: 0, t: 0, b: 0 },
+               geo: geo, dragmode: dragmode, uirevision: 'city-' + stateKey + '-' + cityResetN }),
+      Object.assign({}, PLOTLY_CONFIG, { scrollZoom: !narrow() || cityMapScale > 1 }));
 
     if (!cityMapReady) {
       cityMapReady = true;
@@ -2986,6 +3090,40 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
       el('city-legend').innerHTML = '<span>Colour = leading domain:</span>' + DOMAINS.map(function (d) {
         return '<span><span class="sw" style="background:' + DOMAIN_COLORS[d] + '"></span>' + dLabel(d) + '</span>';
       }).join('');
+
+      /* Remember every zoom or pan the user makes (wheel, buttons, dragging) */
+      el('city-map').on('plotly_relayout', function (ev) {
+        if (!ev || !Object.keys(ev).some(function (k) { return k.indexOf('geo.') === 0; })) return;
+        var g = el('city-map')._fullLayout.geo;
+        var sc = g.projection && g.projection.scale;
+        if (typeof sc !== 'number') return;
+        if (sc < 1 || sc > CITY_MAX_SCALE) {   /* keep the zoom between the default view and 40× */
+          var c = Math.max(1, Math.min(CITY_MAX_SCALE, sc));
+          return Plotly.relayout('city-map', { 'geo.projection.scale': c });
+        }
+        var prevScale = cityMapScale;
+        cityMapScale = sc;
+        cityView = { scale: sc, lon: g.center ? g.center.lon : null, lat: g.center ? g.center.lat : null };
+        if ((prevScale > 1) !== (sc > 1) && narrow()) renderCityMap();   /* phones: allow panning only once zoomed in */
+      });
+
+      /* Zoom buttons: +, −, ↺ */
+      (function () {
+        var FACTOR = 1.5;
+        function getScale() {
+          var g = el('city-map')._fullLayout.geo, s = g && g.projection && g.projection.scale;
+          return typeof s === 'number' ? s : cityMapScale || 1;
+        }
+        function applyScale(s) {
+          s = Math.max(1, Math.min(CITY_MAX_SCALE, s));
+          var upd = { 'geo.projection.scale': s };
+          if (s === 1) { upd['geo.center.lon'] = null; upd['geo.center.lat'] = null; }   /* fully zoomed out = default view */
+          Plotly.relayout('city-map', upd);
+        }
+        el('city-zoom-in').addEventListener('click',    function () { applyScale(getScale() * FACTOR); });
+        el('city-zoom-out').addEventListener('click',   function () { applyScale(getScale() / FACTOR); });
+        el('city-zoom-reset').addEventListener('click', function () { cityMapScale = 1; cityView = null; cityResetN++; renderCityMap(); });
+      }());
     }
 
     /* Header text */
