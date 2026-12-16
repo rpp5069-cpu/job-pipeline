@@ -2,6 +2,55 @@
 const { test, expect } = require('@playwright/test');
 const mockData = require('./mock-postings');
 
+/* ── Pay-filter mock data (C2 rule: non-clinical converted >$300k → Pay not verified) ── */
+function payFilterMockData() {
+  return {
+    metadata: {
+      kind: 'cumulative',
+      generated_at: '2026-12-15T00:00:00Z',
+      total_records: 4,
+      sources: ['Jooble'],
+      releases: ['v2026-12-01'],
+      first_collected: '2026-01-01',
+    },
+    postings: [
+      { id: 'pf1', title: 'Sales Associate', company: 'SOLEPLY LLC',
+        location: 'King of Prussia, PA, US', source: 'Jooble',
+        salary: '$10,000 per week', domain: 'MBA', relevance_tier: 'LOW',
+        relevance_score: 2, first_seen: '2026-11-01', posted_date: '2026-11-15',
+        last_seen: '2026-12-15', job_url: 'https://example.com/pf1',
+        required_skills: [], onet_skills: [] },
+      { id: 'pf2', title: 'CDL-A Flatbed Lease Purchase Driver', company: 'Lawrence Transportation',
+        location: 'Philadelphia, PA, US', source: 'Jooble',
+        salary: '$5,000 - $7,000 per week', domain: 'OTHER', relevance_tier: 'LOW',
+        relevance_score: 2, first_seen: '2026-11-01', posted_date: '2026-11-15',
+        last_seen: '2026-12-15', job_url: 'https://example.com/pf2',
+        required_skills: [], onet_skills: [] },
+      { id: 'pf3', title: 'CRNA / Anesthesiology / Pennsylvania', company: 'Palm Health Resources',
+        location: 'Philadelphia, PA, US', source: 'Jooble',
+        salary: '$8,000 per week', domain: 'OTHER', relevance_tier: 'LOW',
+        relevance_score: 2, first_seen: '2026-11-01', posted_date: '2026-11-15',
+        last_seen: '2026-12-15', job_url: 'https://example.com/pf3',
+        required_skills: [], onet_skills: [] },
+      { id: 'pf4', title: 'Director, Market Access and Portfolio Strategy', company: 'CSL',
+        location: 'Philadelphia, PA, US', source: 'Jooble',
+        salary: '$275,000 per week', domain: 'MBA', relevance_tier: 'HIGH',
+        relevance_score: 9, first_seen: '2026-11-01', posted_date: '2026-11-15',
+        last_seen: '2026-12-15', job_url: 'https://example.com/pf4',
+        required_skills: [], onet_skills: [] },
+    ]
+  };
+}
+
+async function loadPhillyPayFilter(page) {
+  const data = payFilterMockData();
+  await page.route('**/data/all.json',       r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(data) }));
+  await page.route('**/data/latest.json',    r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(data) }));
+  await page.route('**/data/philly_all.json', r => r.fulfill({ status: 404, body: 'not found' }));
+  await page.goto('/dashboard/philly.html');
+  await page.locator('#app').waitFor({ state: 'visible', timeout: 15000 });
+}
+
 /* ── Helpers ── */
 
 async function loadIndex(page) {
@@ -451,6 +500,53 @@ test.describe('Screenshots', () => {
     await page.locator('button[data-tab="skills"]').click();
     await page.waitForTimeout(800);
     await page.screenshot({ path: 'tests/screenshots/desktop-philly-skills.png', fullPage: false });
+  });
+
+});
+
+/* ══════════════════════════════════════════════════════════════
+   philly.html — pay filter (C2 rule)
+   Non-clinical converted-pay postings > $300k are excluded from
+   rankings and shown as "Pay not verified" in the postings table.
+   ══════════════════════════════════════════════════════════════ */
+
+test.describe('philly.html — pay filter (C2)', () => {
+
+  test('non-clinical weekly-converted >$300k posting shows "Pay not verified" in table', async ({ page }) => {
+    // Sales Associate $10,000/week → $520k annual, non-clinical → must show Pay not verified
+    await loadPhillyPayFilter(page);
+    await page.locator('button[data-tab="postings"]').click();
+    await page.waitForTimeout(500);
+    const saRow = page.locator('#p-postings table tbody tr').filter({ hasText: 'Sales Associate' });
+    await expect(saRow).toContainText('Pay not verified');
+  });
+
+  test('second non-clinical weekly-converted >$300k posting shows "Pay not verified" in table', async ({ page }) => {
+    // CDL-A $5k-$7k/week → $312k annual, non-clinical → must show Pay not verified
+    await loadPhillyPayFilter(page);
+    await page.locator('button[data-tab="postings"]').click();
+    await page.waitForTimeout(500);
+    const driverRow = page.locator('#p-postings table tbody tr').filter({ hasText: 'CDL-A' });
+    await expect(driverRow).toContainText('Pay not verified');
+  });
+
+  test('clinical weekly-converted >$300k posting does NOT show "Pay not verified"', async ({ page }) => {
+    // CRNA $8,000/week → $416k annual, but clinical → must NOT show Pay not verified
+    await loadPhillyPayFilter(page);
+    await page.locator('button[data-tab="postings"]').click();
+    await page.waitForTimeout(500);
+    const crnaRow = page.locator('#p-postings table tbody tr').filter({ hasText: 'CRNA' });
+    await expect(crnaRow).not.toContainText('Pay not verified');
+  });
+
+  test('$275k/week posting (annualPay = $275k, below $300k threshold) does NOT show "Pay not verified"', async ({ page }) => {
+    // CSL $275,000/week → annualPay returns $275,000 (not multiplied: 275k*52>1M → returns face value)
+    // $275k < $300k so the rule does not trigger → must NOT show Pay not verified
+    await loadPhillyPayFilter(page);
+    await page.locator('button[data-tab="postings"]').click();
+    await page.waitForTimeout(500);
+    const cslRow = page.locator('#p-postings table tbody tr').filter({ hasText: 'CSL' });
+    await expect(cslRow).not.toContainText('Pay not verified');
   });
 
 });
