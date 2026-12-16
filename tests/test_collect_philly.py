@@ -1,4 +1,4 @@
-"""C6.3 and C6.4: collect_philly --clean-only and collector with fake Jooble."""
+"""C3-C6: collect_philly unit tests, CLI archive tests, and fake-Jooble tests."""
 import json
 import os
 import shutil
@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from unittest.mock import patch, MagicMock
 
 HERE = os.path.dirname(__file__)
@@ -13,6 +14,128 @@ SCRIPTS = os.path.join(HERE, '..', 'scripts')
 ARCHIVE = os.path.join('C:\\', 'Projects', 'archive', 'philly_all_occupations_2026-12-16.json')
 
 sys.path.insert(0, SCRIPTS)
+import collect_philly as cp  # noqa: E402
+
+
+# ---------------------------------------------------------------------------
+# Unit tests — no archive, no network
+# ---------------------------------------------------------------------------
+
+class TestCleanOnlyUnit(unittest.TestCase):
+    """clean_only() on synthetic temp files; no archive or network required."""
+
+    def _write_tmp(self, data):
+        f = tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False, encoding='utf-8')
+        json.dump(data, f)
+        f.close()
+        return f.name
+
+    def test_resets_cursor_when_keywords_change(self):
+        path = self._write_tmp({
+            'metadata': {
+                'keywords': ['old_a', 'old_b'],
+                'cursor': 270,
+                'empty_searches': [[1, 'old_a', 'Philadelphia, PA']],
+                'searches_per_sweep': 50,
+            },
+            'postings': [],
+        })
+        try:
+            cp.clean_only(path)
+            with open(path, encoding='utf-8') as f:
+                meta = json.load(f)['metadata']
+            self.assertEqual(meta['cursor'], 0)
+            self.assertEqual(meta['empty_searches'], [])
+            self.assertEqual(meta['keywords'], cp.KEYWORDS)
+            self.assertEqual(meta['searches_per_sweep'], len(cp.plan()))
+        finally:
+            os.unlink(path)
+
+    def test_keeps_cursor_when_keywords_unchanged(self):
+        path = self._write_tmp({
+            'metadata': {
+                'keywords': cp.KEYWORDS,
+                'cursor': 270,
+                'empty_searches': [[1, 'physician', 'Philadelphia, PA']],
+                'searches_per_sweep': 50,
+            },
+            'postings': [],
+        })
+        try:
+            cp.clean_only(path)
+            with open(path, encoding='utf-8') as f:
+                meta = json.load(f)['metadata']
+            self.assertEqual(meta['cursor'], 270)
+            self.assertNotEqual(meta['empty_searches'], [])
+            self.assertEqual(meta['searches_per_sweep'], len(cp.plan()))
+        finally:
+            os.unlink(path)
+
+    def test_handles_missing_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, 'nonexistent.json')
+            result = cp.clean_only(path)
+            self.assertEqual(result, 1)
+
+
+class TestMainStartsAtPageOne(unittest.TestCase):
+    """After clean_only with changed keywords, main() first request must be page 1."""
+
+    def test_first_request_is_page_one_after_reset(self):
+        import datetime
+
+        path = tempfile.mktemp(suffix='.json')
+        with open(path, 'w', encoding='utf-8') as f:
+            json.dump({
+                'metadata': {
+                    'keywords': ['old_x'],
+                    'cursor': 270,
+                    'empty_searches': [],
+                    'searches_per_sweep': 50,
+                },
+                'postings': [],
+            }, f)
+        old_budget, old_start, old_end = cp.BUDGET, cp.START, cp.END
+        try:
+            cp.clean_only(path)
+            cp.BUDGET = 1
+            today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+            cp.START = today
+            cp.END = today
+            os.environ['JOOBLE_KEY'] = 'fake_key'
+
+            class FakeResp:
+                status_code = 200
+                def json(self): return {'jobs': []}
+
+            with mock.patch('requests.post', return_value=FakeResp()) as fake_post:
+                cp.main(path)
+
+            self.assertTrue(fake_post.called, 'expected at least one API call')
+            payload = fake_post.call_args_list[0].kwargs.get('json', {})
+            self.assertEqual(payload.get('page'), 1, 'first request must be page 1')
+        finally:
+            cp.BUDGET = old_budget
+            cp.START = old_start
+            cp.END = old_end
+            if os.path.exists(path):
+                os.unlink(path)
+
+
+# ---------------------------------------------------------------------------
+# Archive tests — skip when archive absent
+# ---------------------------------------------------------------------------
+
+@unittest.skipUnless(os.path.exists(ARCHIVE), f'archive absent: {ARCHIVE}')
+class TestWithArchiveData(unittest.TestCase):
+    """Archive structure sanity check."""
+
+    def test_archive_has_expected_structure(self):
+        with open(ARCHIVE, encoding='utf-8') as f:
+            d = json.load(f)
+        self.assertIn('postings', d)
+        self.assertIn('metadata', d)
+        self.assertGreater(len(d['postings']), 0)
 
 
 @unittest.skipUnless(os.path.exists(ARCHIVE), f'archive absent: {ARCHIVE}')
@@ -38,12 +161,11 @@ class TestCleanOnly(unittest.TestCase):
         with open(self.copy, encoding='utf-8') as f:
             out = json.load(f)
         kept = len(out['postings'])
-        # expect ~518 four-domain postings out of 7,499 all-occupation postings
         self.assertGreater(kept, 400, f'Expected ~518 kept, got {kept}')
         self.assertLess(kept, 650, f'Expected ~518 kept, got {kept}')
 
     def test_clean_only_no_network(self):
-        """--clean-only must not import or call requests."""
+        """--clean-only must not require JOOBLE_KEY."""
         result = subprocess.run(
             [sys.executable, '-I', os.path.join(SCRIPTS, 'collect_philly.py'),
              '--clean-only', self.copy],
@@ -75,6 +197,10 @@ class TestCleanOnly(unittest.TestCase):
         self.assertIn('filter_version', out['metadata'])
 
 
+# ---------------------------------------------------------------------------
+# Fake-Jooble tests — no archive, no real network
+# ---------------------------------------------------------------------------
+
 class TestCollectorWithFakeJooble(unittest.TestCase):
     """C6.4: collector filters outside jobs, saves domain, resets cursor on keyword change."""
 
@@ -87,12 +213,6 @@ class TestCollectorWithFakeJooble(unittest.TestCase):
 
     def _run_main(self, fake_jobs, env_extra=None):
         """Run collect_philly.main() with requests.post mocked to return fake_jobs."""
-        import importlib
-        # Reload to pick up fresh state
-        if 'collect_philly' in sys.modules:
-            del sys.modules['collect_philly']
-        import collect_philly as cp
-
         mock_response = MagicMock()
         mock_response.status_code = 200
         mock_response.json.return_value = {'jobs': fake_jobs}
@@ -103,7 +223,6 @@ class TestCollectorWithFakeJooble(unittest.TestCase):
             env.update(env_extra)
 
         with patch.dict(os.environ, env):
-            # Reload to pick up new env
             if 'collect_philly' in sys.modules:
                 del sys.modules['collect_philly']
             import collect_philly as cp2
@@ -139,7 +258,6 @@ class TestCollectorWithFakeJooble(unittest.TestCase):
 
     def test_cursor_resets_on_keyword_change(self):
         """If the saved keywords don't match KEYWORDS, cursor is reset to 0."""
-        # Write an existing store with old keywords and a non-zero cursor
         old_store = {
             'metadata': {'cursor': 999, 'keywords': ['old keyword'], 'empty_searches': [[1, 'old', 'loc']]},
             'postings': []
@@ -149,7 +267,6 @@ class TestCollectorWithFakeJooble(unittest.TestCase):
         self._run_main([])
         with open(self.path, encoding='utf-8') as f:
             out = json.load(f)
-        # cursor should NOT be 999 (it was reset because keywords changed)
         self.assertNotEqual(out['metadata'].get('cursor'), 999)
 
 

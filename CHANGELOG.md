@@ -4,10 +4,10 @@
 
 ### Greater Philadelphia dashboard — data snapshot
 
-**Source:** Philadelphia-area collection (`philly_all.json`), four domains (CS, MBA, DATA_ANALYTICS, AI). Read from the live dashboard at `http://localhost:8033/dashboard/philly.html` after serving the cleaned archive.  
+**Source:** Philadelphia-area collection (`philly_all.json`), four domains (CS, MBA, DATA_ANALYTICS, AI). Numbers read from a local copy of `philly.html` served at `http://localhost:8033/dashboard/philly.html` using the cleaned archive — not from the live production dashboard.  
 **PHL collection filter:** `scripts/collect_philly.py --clean-only` on `philly_all_occupations_2026-12-16.json` — domain filter `four-domain-v1`, keeps only postings whose title matches CS, MBA, DATA_ANALYTICS, or AI keywords.  
 **County check:** last part of location must be `PA`; then explicit "County" name in string, else `places[normCity(city)]` from `geo/greater_philly.json` (383 entries covering Philadelphia, Delaware, Montgomery, Chester, Bucks counties).  
-**Pay parsing:** `annualPay(salary)` from philly.html — extracts `$…k` pairs, averages them, multiplies for hourly/monthly/weekly/daily; excludes < $25,000 or > $1,000,000. Postings with annual pay > $300,000 that appear converted from an hourly or monthly rate are flagged as "Pay not verified" rather than excluded ($300,000 pay rule).  
+**Pay parsing:** `annualPay(salary)` from philly.html — extracts `$…k` pairs, averages them, multiplies for hourly/monthly/weekly/daily; excludes < $25,000 or > $1,000,000. Hourly, daily, weekly or monthly pay that converts to more than $300,000 a year is marked "Pay not verified" in the postings table and left out of rankings, medians and charts.  
 **National dedup:** `title.toLowerCase().trim() + '|' + companyKey + '|' + location.toLowerCase() + '|' + posted_date` (matches `normalizePostings()` in philly.html).
 
 | Metric | Value |
@@ -15,7 +15,7 @@
 | PHL raw archive postings (before clean-only) | 7,499 |
 | Kept after domain filter (clean-only) | 518 |
 | National postings (all.json) | 83,993 |
-| Removed from national by dedup | 570 |
+| Removed from national because the job title is outside the four domains | 570 |
 | Postings in five counties (Philadelphia-area collection) | 437 |
 | — Computer science | 174 |
 | — Data analytics | 109 |
