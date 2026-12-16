@@ -118,13 +118,20 @@ def clean_only(out_path):
     before = len(by_id)
     removed = _filter_and_tag(by_id)
     kept = len(by_id)
-    store['metadata'].update({
+    meta = store['metadata']
+    # Reset cursor and empty_searches when the keyword list changed.
+    if meta.get('keywords') != KEYWORDS:
+        meta['cursor'] = 0
+        meta['empty_searches'] = []
+    meta.update({
         'filter_version': DOMAIN_FILTER_VERSION,
         'clean_only_run': dt.datetime.now(dt.timezone.utc).date().isoformat(),
         'purpose': 'Greater Philadelphia highest-paying jobs (CS, MBA, DATA_ANALYTICS, AI)',
         'keywords': KEYWORDS,
+        'searches_per_sweep': len(plan()),
         'n': kept,
     })
+    store['metadata'] = meta
     store['postings'] = sorted(by_id.values(), key=lambda p: (p['first_seen'], p['hash_id']))
     with open(out_path, 'w', encoding='utf-8') as fh:
         json.dump(store, fh, separators=(',', ':'))

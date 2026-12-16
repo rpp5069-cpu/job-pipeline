@@ -273,7 +273,7 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
             <span data-view="top"></span>
           </div>
         </div>
-        <p class="card-sub">Each dot is a title's median annual pay; the line spans the lowest to highest salary posted for it. Titles are grouped after removing level numbers (I, II, 3) and text after “ - ”.</p>
+        <p class="card-sub">Each dot is a title's median annual pay; the line spans the lowest to highest salary posted for it. Titles are grouped after removing level numbers (I, II, 3) and text after " - ".</p>
         <div class="chart" id="top-chart" style="min-height:460px"></div><div id="top-table" hidden></div>
       </div>
     </section>
@@ -405,7 +405,7 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
         <li><strong>Area:</strong> a posting counts when its city is in one of the five counties (lookup built from GeoNames and ZIP-code data, border towns checked by hand) or its location names one of those counties.</li>
         <li><strong>Collected in:</strong> postings seen in the collections of the last 2 or 3 weeks, counted back from the latest collection, or everything collected.</li>
         <li><strong>Pay:</strong> the salary in the listing as an annual figure. Ranges use their midpoint; hourly pay × 2,080, monthly × 12, weekly × 52, daily × 260. Figures under $25,000 or over $1,000,000 a year are left out as unreadable. Postings converted from an hourly, daily, weekly, or monthly rate that exceed $300,000 a year are excluded from rankings and medians but kept in the Postings table marked “Pay not verified” — the weekly/daily rate may be a periodic fee rather than a salary.</li>
-        <li><strong>Job titles:</strong> grouped after removing level numbers (I, II, 3), bracketed text and anything after “ - “, and spelling out Sr./Jr.</li>
+        <li><strong>Job titles:</strong> grouped after removing level numbers (I, II, 3), bracketed text and anything after " - ", and spelling out Sr./Jr.</li>
         <li><strong>Data cleaning:</strong> the same as the main dashboard: employer spellings merged and exact duplicates removed.</li>
         <li><strong>Sources:</strong> all collections on this page search the four domains only — computer science, business (MBA), AI and data analytics. Only postings in one of these four domains are shown, even if the data file contains others. Many titles rest on one or two postings; “Titles ranked with 2+ / 3+” gives steadier medians.</li>
       </ul>
@@ -1545,9 +1545,10 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
     readHash(); initFilters(); initTabs(); initViewTools(); initGuides(); syncControls(); selectTab(S.tab, false);
     el('loader').hidden = true; el('app').hidden = false;
     renderAll();
-    /* Optional: the Philadelphia-wide (all occupations) collection, when it has been published */
+    /* Optional: the Philadelphia-wide collection, when it has been published */
     return getJSON('data/philly_all.json').then(function (d) {
       var list = (d && d.postings) || []; if (!list.length) return;
+      if (!list.filter(function (p) { return FIELDS.indexOf(p.domain) !== -1; }).length) return;
       list.forEach(function (p) { prep(p); if (p.last_seen > latest.wide) latest.wide = p.last_seen; if (!first.wide || p.first_seen < first.wide) first.wide = p.first_seen; });
       wide = list;
       var o = el('src-phl'); o.hidden = false; o.disabled = false; o.textContent = 'Philadelphia-area collection, four domains (from ' + niceDate(first.wide) + ')';
