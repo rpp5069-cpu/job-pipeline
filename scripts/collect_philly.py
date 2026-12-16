@@ -74,6 +74,29 @@ def plan():
     return [(p, k, loc) for p in range(1, MAX_PAGES + 1) for k in KEYWORDS for loc in LOCATIONS]
 
 
+
+def clean_only(out_path):
+    """Reload KEYWORDS and update searches_per_sweep; reset cursor if keywords changed."""
+    try:
+        store = json.load(open(out_path))
+    except (FileNotFoundError, json.JSONDecodeError):
+        store = {"metadata": {}, "postings": []}
+    meta = store.get("metadata", {})
+    old_keywords = meta.get("keywords", [])
+    new_searches = plan()
+    keywords_changed = old_keywords != KEYWORDS
+    if keywords_changed:
+        meta["cursor"] = 0
+        meta["empty_searches"] = []
+    meta["keywords"] = KEYWORDS
+    meta["searches_per_sweep"] = len(new_searches)
+    store["metadata"] = meta
+    json.dump(store, open(out_path, "w"), separators=(",", ":"))
+    action = "reset cursor and empty_searches (keywords changed)" if keywords_changed else "updated searches_per_sweep (keywords unchanged)"
+    print(f"clean-only: {action}")
+    return 0
+
+
 def main(out_path):
     today = dt.datetime.now(dt.timezone.utc).date().isoformat()
     if not (START <= today <= END):
@@ -167,5 +190,10 @@ def main(out_path):
     return 0
 
 
-if __name__ == '__main__':
-    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else 'data/philly_all.json'))
+if __name__ == "__main__":
+    path = sys.argv[-1] if len(sys.argv) > 1 and not sys.argv[-1].startswith("-") else "data/philly_all.json"
+    if "--clean-only" in sys.argv:
+        sys.exit(clean_only(path))
+    else:
+        sys.exit(main(path))
+
