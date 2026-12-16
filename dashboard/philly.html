@@ -404,7 +404,7 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
       <ul>
         <li><strong>Area:</strong> a posting counts when its city is in one of the five counties (lookup built from GeoNames and ZIP-code data, border towns checked by hand) or its location names one of those counties.</li>
         <li><strong>Collected in:</strong> postings seen in the collections of the last 2 or 3 weeks, counted back from the latest collection, or everything collected.</li>
-        <li><strong>Pay:</strong> the salary in the listing as an annual figure. Ranges use their midpoint; hourly pay × 2,080, monthly × 12, weekly × 52, daily × 260. Figures under $25,000 or over $1,000,000 a year are left out as unreadable.</li>
+        <li><strong>Pay:</strong> the salary in the listing as an annual figure. Ranges use their midpoint; hourly pay × 2,080, monthly × 12, weekly × 52, daily × 260. Figures under $25,000 or over $1,000,000 a year are left out as unreadable. Non-clinical postings converted from an hourly, daily, weekly, or monthly rate that exceed $300,000 a year are excluded from rankings and medians but kept in the Postings table marked "Pay not verified" — the weekly/daily rate may be a periodic fee rather than a salary. Clinical titles (physician, surgeon, dentist, CRNA, nurse practitioner, psychiatrist, anesthesiologist, and similar) are exempt from this rule.</li>
         <li><strong>Job titles:</strong> grouped after removing level numbers (I, II, 3), bracketed text and anything after “ - ”, and spelling out Sr./Jr.</li>
         <li><strong>Data cleaning:</strong> the same as the main dashboard: employer spellings merged and exact duplicates removed.</li>
         <li><strong>Sources:</strong> the weekly collection searches computer science, business (MBA), AI and data analytics jobs nationwide, so it ranks those fields, not every job in the area. The Philadelphia-wide collection, when available, searches all occupations in the five counties. Many titles rest on one or two postings; “Titles ranked with 2+ / 3+” gives steadier medians.</li>
@@ -512,6 +512,12 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
     else if (/\bday\b|daily/.test(s)) a *= 260;
     return a;
   }
+  var CLINICAL_RE = /\b(physician|surgeon|surgery|dentist|psychiatrist|anesthesiologist|crna|nurse\s+practitioner|physician\s+assistant|md\b|do\b|\w+ologist)\b/i;
+  function isClinical(t) { return CLINICAL_RE.test(String(t || '')); }
+  function wasConverted(s) {
+    s = String(s || '').toLowerCase();
+    return /hour/.test(s) || /month/.test(s) || /week/.test(s) || /\bday\b|daily/.test(s);
+  }
   function titleParts(t) { return String(t || '').replace(/\(.*?\)|\[.*?\]/g, ' ').split(/ - | – |, | \| /)[0]; }
   function titleKey(t) {
     t = titleParts(t).toLowerCase();
@@ -540,7 +546,7 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
     var list = useWide ? wide : weekly;
     var last = useWide ? latest.wide : latest.weekly;
     var cutoff = S.win === 'all' ? '' : isoMinusDays(last, +S.win);
-    var area = 0, unreadable = 0, rows = [];
+    var area = 0, unreadable = 0, rows = [], allRows = [];
     list.forEach(function (p) {
       if (!useWide && S.source !== 'ALL' && p.source !== S.source) return;
       if (cutoff && !(p.last_seen && p.last_seen >= cutoff)) return;
@@ -551,8 +557,11 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
       if (!String(p.salary || '').trim()) return;
       var a = p._annual;
       if (a == null || a < 25000 || a > 1e6) { unreadable++; return; }
+      var row = { p: p, county: c, field: f, annual: a, band: bandOf(a), key: p._tkey, label: p._tlabel };
+      if (p._unverified) { row._unverified = true; allRows.push(row); return; }
       if (a < S.minpay) return;
-      rows.push({ p: p, county: c, field: f, annual: a, band: bandOf(a), key: p._tkey, label: p._tlabel });
+      rows.push(row);
+      allRows.push(row);
     });
     var titles = groupBy(rows, function (r) { return r.key; }, function (g) {
       var labels = {}; g.forEach(function (r) { labels[r.label] = (labels[r.label] || 0) + 1; });
@@ -562,7 +571,7 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
     var ranked = titles.filter(function (t) { return t.n >= S.min; })
       .sort(function (a, b) { return b.median - a.median || b.n - a.n || a.title.localeCompare(b.title); });
     var rankedKeys = {}; ranked.forEach(function (t) { rankedKeys[t.key] = 1; });
-    R = { rows: rows, area: area, unreadable: unreadable, titles: titles, ranked: ranked, rankedKeys: rankedKeys,
+    R = { rows: rows, allRows: allRows, area: area, unreadable: unreadable, titles: titles, ranked: ranked, rankedKeys: rankedKeys,
           cutoff: cutoff, last: last, useWide: useWide, firstDate: useWide ? first.wide : '' };
   }
   function stats(g) {
@@ -592,7 +601,8 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
     el('summary').innerHTML = '<strong>' + fmtFull(R.area) + '</strong> postings in the selected counties · <strong>' + fmtFull(R.rows.length) +
       '</strong> with a usable salary' + (S.minpay ? ' of ' + money(S.minpay) + ' or more' : '') + ' · <strong>' + fmtFull(R.titles.length) + '</strong> job titles' +
       (S.min > 1 ? ' (' + fmtFull(R.ranked.length) + ' with ' + S.min + '+ postings)' : '') + ' · ' + escHtml(src) + ', ' + span +
-      (R.unreadable ? ' · ' + fmtFull(R.unreadable) + ' unreadable salar' + (R.unreadable === 1 ? 'y' : 'ies') + ' left out' : '');
+      (R.unreadable ? ' · ' + fmtFull(R.unreadable) + ' unreadable salar' + (R.unreadable === 1 ? 'y' : 'ies') + ' left out' : '') +
+      (R.allRows.length - R.rows.length > 0 ? ' · ' + fmtFull(R.allRows.length - R.rows.length) + ' pay not verified (shown in Postings table)' : '');
   }
   function renderView(tab) {
     ({ overview: renderOverview, top: renderTop, skills: renderSkills, spread: renderSpread, flows: renderFlows, breakdown: renderBreakdown, heatmap: renderHeatmap,
@@ -1149,7 +1159,10 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
     { h: 'County', v: function (r) { return r.county; } },
     { h: 'Location', minor: true, sm: true, v: function (r) { return r.p.location; } },
     { h: 'Salary as posted', csvh: 'salary_as_posted', minor: true, v: function (r) { return r.p.salary; } },
-    { h: 'Annual pay', csvh: 'annual_pay_usd', num: true, v: function (r) { return Math.round(r.annual); }, f: function (r) { return money(r.annual); } },
+    { h: 'Annual pay', csvh: 'annual_pay_usd', num: true,
+      v: function (r) { return r._unverified ? '' : Math.round(r.annual); },
+      html: function (r) { return r._unverified ? '<em class="minor">Pay not verified</em>' : escHtml(money(r.annual)); },
+      csv: function (r) { return r._unverified ? 'Pay not verified' : String(Math.round(r.annual)); } },
     { h: 'Field', sm: true, v: function (r) { return FIELD_LABEL[r.field]; } },
     { h: 'Skills', csvh: 'technical_skills', minor: true, sm: true, v: function (r) { return (r.p.required_skills || []).join('; '); },
       f: function (r) { return skillsOf(r.p, 'A').map(skName).join(', ') || '—'; } },
@@ -1160,8 +1173,8 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
   ];
   function renderPostings() {
     var q = postQuery.toLowerCase().trim();
-    var rows = R.rows.filter(function (r) { return !q || (r.p.title + ' ' + r.p.company).toLowerCase().indexOf(q) !== -1; })
-      .sort(function (a, b) { return b.annual - a.annual; });
+    var rows = R.allRows.filter(function (r) { return !q || (r.p.title + ' ' + r.p.company).toLowerCase().indexOf(q) !== -1; })
+      .sort(function (a, b) { return (b._unverified ? 0 : b.annual) - (a._unverified ? 0 : a.annual) || (a._unverified ? 1 : 0) - (b._unverified ? 1 : 0); });
     table('postings-table', POST_COLS.filter(function (c) { return c.h !== 'Job link'; }), rows, { name: 'salaried-postings' });
     tableData['postings-table'].cols = POST_COLS;   /* the CSV keeps the job link column */
   }
@@ -1514,7 +1527,12 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
   }
   function prep(p) {
     p._county = countyOf(p);
-    if (p._county) { p._annual = String(p.salary || '').trim() ? annualPay(p.salary) : null; p._tkey = titleKey(p.title); p._tlabel = titleLabel(p.title); }
+    if (p._county) {
+      p._annual = String(p.salary || '').trim() ? annualPay(p.salary) : null;
+      p._tkey = titleKey(p.title); p._tlabel = titleLabel(p.title);
+      p._unverified = p._annual != null && p._annual > 300000 && p._annual < 1e6
+        && wasConverted(p.salary) && !isClinical(p.title);
+    }
   }
   Promise.all([
     getJSON('dashboard/geo/greater_philly.json').catch(function () { return getJSON('geo/greater_philly.json'); }),
