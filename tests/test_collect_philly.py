@@ -15,6 +15,7 @@ ARCHIVE = os.path.join('C:\\', 'Projects', 'archive', 'philly_all_occupations_20
 sys.path.insert(0, SCRIPTS)
 
 
+@unittest.skipUnless(os.path.exists(ARCHIVE), f'archive absent: {ARCHIVE}')
 class TestCleanOnly(unittest.TestCase):
     """C6.3: --clean-only on the archived file keeps ~518 postings, makes no network requests."""
 

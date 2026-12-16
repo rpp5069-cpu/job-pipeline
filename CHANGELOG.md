@@ -4,38 +4,40 @@
 
 ### Greater Philadelphia dashboard — data snapshot
 
-**Source:** `origin/gh-pages:data/all.json` (83,993 total postings, Jooble + USAJobs).  
-**Method:** page defaults — Jooble source only, everything collected, all five counties, all four domains.  
-**Dedup key:** `title.toLowerCase().trim() + '|' + companyKey + '|' + location.toLowerCase() + '|' + posted_date` (matches `normalizePostings()` in philly.html).  
-**County check:** last part of location must be `PA`; then explicit "County" name in string, else `places[normCity(city)]` from `geo/greater_philly.json` (383 entries).  
-**Pay parsing:** `annualPay(salary)` from philly.html — extracts `$…k` pairs, averages them, multiplies for hourly/monthly/weekly/daily; excludes < $25,000 or > $1,000,000.
+**Source:** Philadelphia-area collection (`philly_all.json`), four domains (CS, MBA, DATA_ANALYTICS, AI). Read from the live dashboard at `http://localhost:8033/dashboard/philly.html` after serving the cleaned archive.  
+**PHL collection filter:** `scripts/collect_philly.py --clean-only` on `philly_all_occupations_2026-12-16.json` — domain filter `four-domain-v1`, keeps only postings whose title matches CS, MBA, DATA_ANALYTICS, or AI keywords.  
+**County check:** last part of location must be `PA`; then explicit "County" name in string, else `places[normCity(city)]` from `geo/greater_philly.json` (383 entries covering Philadelphia, Delaware, Montgomery, Chester, Bucks counties).  
+**Pay parsing:** `annualPay(salary)` from philly.html — extracts `$…k` pairs, averages them, multiplies for hourly/monthly/weekly/daily; excludes < $25,000 or > $1,000,000. Postings with annual pay > $300,000 that appear converted from an hourly or monthly rate are flagged as "Pay not verified" rather than excluded ($300,000 pay rule).  
+**National dedup:** `title.toLowerCase().trim() + '|' + companyKey + '|' + location.toLowerCase() + '|' + posted_date` (matches `normalizePostings()` in philly.html).
 
 | Metric | Value |
 |---|---|
+| PHL raw archive postings (before clean-only) | 7,499 |
+| Kept after domain filter (clean-only) | 518 |
 | National postings (all.json) | 83,993 |
-| Removed by dedup | 62 |
-| Postings in five counties (Jooble, everything collected) | 584 |
-| — CS | 163 |
-| — MBA | 168 |
-| — Data analytics | 138 |
-| — AI | 115 |
-| With usable annual pay | 158 |
-| Unique title keys (among salaried) | 107 |
+| Removed from national by dedup | 570 |
+| Postings in five counties (Philadelphia-area collection) | 437 |
+| — Computer science | 174 |
+| — Data analytics | 109 |
+| — Business (MBA) | 93 |
+| — AI | 61 |
+| With usable annual pay | 167 |
+| Unique job titles (among salaried) | 115 |
 
 #### Top 10 Greater Philadelphia job titles by median annual pay
 
 | Rank | Title | Field | n | Median pay |
 |---|---|---|---|---|
-| 1 | Automation Engineer | AI | 1 | $335,000 |
-| 2 | Systems Architect Prin | CS | 1 | $293,300 |
-| 3 | Global Director of Automation Engineering & Technology | AI | 1 | $285,000 |
-| 4 | Director | MBA | 1 | $250,000 |
-| 5 | SAP Extended Warehouse Management Business Processes Principal Consultant | MBA | 1 | $246,400 |
-| 6 | Digital Product Manager | MBA | 1 | $222,900 |
-| 7 | Strategic Systems Architect | CS | 1 | $216,400 |
-| 8 | Lead Generative AI Data Engineer | AI | 1 | $212,100 |
-| 9 | AI/ML Engineering Senior Stf | AI | 1 | $211,900 |
-| 10 | Senior DevOps Platform Engineering Manager | CS | 1 | $210,000 |
+| 1 | Senior Director | Data analytics | 1 | $335,000 |
+| 2 | AI & GenAI Data Scientist-Director | AI | 1 | $282,500 |
+| 3 | AI Portfolio Solution Architect | AI | 1 | $264,900 |
+| 4 | Software Engineering Mgr | Computer science | 1 | $238,400 |
+| 5 | Executive Director AI-Native Biologics | AI | 1 | $236,000 |
+| 6 | Supply Chain & Logistics | Business (MBA) | 1 | $235,400 |
+| 7 | Associate Director | CS / MBA / Data analytics | 6 | $225,000 |
+| 8 | Quantitative Research Analyst | Data analytics | 2 | $225,000 |
+| 9 | Director | Business (MBA) | 1 | $225,000 |
+| 10 | Quantitative Researcher | Data analytics | 1 | $225,000 |
 
 ### Code changes (inspection-fixes branch)
 
