@@ -1,7 +1,7 @@
 name: Greater Philadelphia collection
 
-# Daily Jooble collection, all occupations, in the five Philadelphia-area PA counties,
-# for the dashboard's "Greater Philadelphia: highest-paying jobs" section (Dr. Yang's request).
+# Daily Jooble collection for the Greater Philadelphia dashboard section.
+# Searches CS, MBA, DATA_ANALYTICS and AI keywords only; domain_of() filters every incoming title.
 # Runs Dec 9-30, 2026 (the script does nothing outside that window). Skips Mondays, when the
 # weekly collection spends the Jooble daily allowance.
 
@@ -14,6 +14,10 @@ on:
         description: 'Jooble requests for this run (default 90)'
         required: false
         default: '90'
+      clean_only:
+        description: 'Filter existing file without making Jooble requests (true/false)'
+        required: false
+        default: 'false'
 
 permissions:
   contents: write
@@ -45,7 +49,12 @@ jobs:
         env:
           JOOBLE_KEY: ${{ secrets.JOOBLE_KEY }}
           PHL_BUDGET: ${{ github.event.inputs.budget || '90' }}
-        run: python scripts/collect_philly.py public/data/philly_all.json
+        run: |
+          ARGS=""
+          if [ "${{ github.event.inputs.clean_only }}" = "true" ]; then
+            ARGS="--clean-only"
+          fi
+          python scripts/collect_philly.py $ARGS public/data/philly_all.json
 
       - name: Publish data/philly_all.json to GitHub Pages
         if: hashFiles('public/data/philly_all.json') != ''
