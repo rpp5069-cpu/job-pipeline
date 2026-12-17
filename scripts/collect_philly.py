@@ -1,10 +1,8 @@
-"""Daily Jooble collection for Greater Philadelphia, all occupations.
+"""Daily Jooble collection for Greater Philadelphia, four domains (CS, MBA, DATA_ANALYTICS, AI).
 
-For Dr. Luna Yang's request (Dec 8, 2026): the top 10 highest-paying jobs in Philadelphia and the
-surrounding Pennsylvania counties (Delaware, Montgomery, Chester, Bucks), from a two- to
-three-week sample of postings. The weekly collection searches only CS, MBA, AI and data
-analytics jobs nationwide, so this collects separately: broad occupation keywords, searched
-at one anchor town in each county, every day of the window.
+Replaces the all-occupations collection (Dec 9–30, 2026). Now uses only the four pipeline
+keywords and runs domain_of() on every incoming title, so physicians, attorneys and drivers
+never reach the data file.
 
 Each run spends at most PHL_BUDGET requests (Jooble allows about 100 a day and the weekly
 run uses Monday's). Searches are worked through breadth first (page 1 of every keyword and
@@ -13,13 +11,16 @@ search is covered before any is repeated.
 
 Output: data/philly_all.json, cumulative over the window:
   {"metadata": {...}, "postings": [{hash_id, title, company, location, salary, job_url,
-    posted_date, source, search_keyword, search_location, first_seen, last_seen, days_seen}, ...]}
+    posted_date, source, search_keyword, search_location, first_seen, last_seen, days_seen,
+    domain}, ...]}
 The dashboard's Greater Philadelphia section reads it; postings outside the five counties
 (Jooble's location search is fuzzy) are kept here and left out there.
 
 Usage (GitHub Actions; JOOBLE_KEY in the environment):
   python scripts/collect_philly.py data/philly_all.json
+  python scripts/collect_philly.py --clean-only data/philly_all.json
 """
+import argparse
 import datetime as dt
 import hashlib
 import json
@@ -27,7 +28,9 @@ import os
 import sys
 import time
 
-import requests
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from domain_filter import domain_of, DOMAIN_FILTER_VERSION  # noqa: E402
 
 START = os.environ.get('PHL_START', '2026-12-09')
 END = os.environ.get('PHL_END', '2026-12-30')          # last day that collects
@@ -39,19 +42,35 @@ DELAY = 0.8
 # One anchor town per county; Jooble's location search includes nearby places.
 LOCATIONS = ['Philadelphia, PA', 'King of Prussia, PA', 'West Chester, PA', 'Media, PA', 'Doylestown, PA']
 
-# Broad occupation families (SOC major groups), weighted to where high pay is posted.
-# '' asks Jooble for every job at the location.
-KEYWORDS = [
-    '', 'physician', 'surgeon', 'anesthesiologist', 'psychiatrist', 'dentist', 'pharmacist',
-    'nurse practitioner', 'physician assistant', 'registered nurse', 'physical therapist',
-    'attorney', 'lawyer', 'chief', 'vice president', 'director', 'senior manager', 'manager',
-    'engineer', 'software engineer', 'data scientist', 'architect', 'scientist', 'research',
-    'finance', 'financial analyst', 'accountant', 'actuary', 'investment', 'portfolio manager',
-    'sales', 'account executive', 'marketing', 'consultant', 'product manager', 'project manager',
-    'human resources', 'operations', 'supply chain', 'professor', 'teacher', 'administrator',
-    'technician', 'electrician', 'construction', 'maintenance', 'driver', 'warehouse',
-    'customer service', 'administrative assistant', 'cook', 'security',
-]
+# Four-domain Jooble queries from the notebook (no empty search, no other occupations).
+JOOBLE_QUERIES = {
+    'CS': [
+        'software engineer', 'DevOps engineer', 'cloud engineer',
+        'backend developer', 'full stack developer', 'cybersecurity analyst',
+        'systems architect', 'platform engineer', 'solutions architect',
+        'security engineer', 'network engineer',
+    ],
+    'MBA': [
+        'strategy consultant', 'product manager', 'business analyst',
+        'operations manager', 'management consultant', 'financial analyst',
+        'corporate strategy', 'program manager', 'management analyst',
+    ],
+    'DATA_ANALYTICS': [
+        'data analyst', 'business intelligence analyst', 'analytics engineer',
+        'data engineer', 'BI developer', 'quantitative analyst',
+        'data visualization analyst', 'reporting analyst', 'statistician',
+    ],
+    'AI': [
+        'machine learning engineer', 'AI researcher', 'NLP engineer',
+        'MLOps engineer', 'generative AI engineer', 'applied scientist',
+        'deep learning engineer', 'LLM engineer', 'computer vision engineer',
+        'reinforcement learning engineer', 'AI product manager',
+        'prompt engineer', 'data scientist',
+    ],
+}
+
+# Flat keyword list (insertion order across domains, deduped).
+KEYWORDS = list(dict.fromkeys(kw for kws in JOOBLE_QUERIES.values() for kw in kws))
 
 US_STATES = {'Pennsylvania': 'PA', 'New Jersey': 'NJ', 'Delaware': 'DE', 'Maryland': 'MD', 'New York': 'NY'}
 
@@ -74,7 +93,56 @@ def plan():
     return [(p, k, loc) for p in range(1, MAX_PAGES + 1) for k in KEYWORDS for loc in LOCATIONS]
 
 
-def main(out_path):
+def _filter_and_tag(by_id):
+    """Apply domain_of() to by_id in-place: remove outside titles, tag kept ones with domain."""
+    to_remove = []
+    for h, p in by_id.items():
+        d = domain_of(p.get('title', ''))
+        if d is None:
+            to_remove.append(h)
+        elif not p.get('domain'):
+            p['domain'] = d
+    for h in to_remove:
+        del by_id[h]
+    return len(to_remove)
+
+
+def clean_only(out_path):
+    """Filter existing file in-place; make no network requests."""
+    try:
+        store = json.load(open(out_path, encoding='utf-8'))
+    except (FileNotFoundError, json.JSONDecodeError) as e:
+        print(f'Cannot open {out_path}: {e}')
+        return 1
+    by_id = {p['hash_id']: p for p in store['postings']}
+    before = len(by_id)
+    removed = _filter_and_tag(by_id)
+    kept = len(by_id)
+    meta = store['metadata']
+    # Reset cursor and empty_searches when the keyword list changed.
+    if meta.get('keywords') != KEYWORDS:
+        meta['cursor'] = 0
+        meta['empty_searches'] = []
+    meta.update({
+        'filter_version': DOMAIN_FILTER_VERSION,
+        'clean_only_run': dt.datetime.now(dt.timezone.utc).date().isoformat(),
+        'purpose': 'Greater Philadelphia highest-paying jobs (CS, MBA, DATA_ANALYTICS, AI)',
+        'keywords': KEYWORDS,
+        'searches_per_sweep': len(plan()),
+        'n': kept,
+    })
+    store['metadata'] = meta
+    store['postings'] = sorted(by_id.values(), key=lambda p: (p['first_seen'], p['hash_id']))
+    with open(out_path, 'w', encoding='utf-8') as fh:
+        json.dump(store, fh, separators=(',', ':'))
+    print(f'clean-only: {before} in -> {kept} kept, {removed} removed (filter {DOMAIN_FILTER_VERSION})')
+    return 0
+
+
+def main(out_path, clean=False):
+    if clean:
+        return clean_only(out_path)
+
     today = dt.datetime.now(dt.timezone.utc).date().isoformat()
     if not (START <= today <= END):
         print(f'Outside the collection window {START} to {END}; nothing to do.')
@@ -83,18 +151,30 @@ def main(out_path):
     if not key:
         print('JOOBLE_KEY missing.')
         return 1
+
+    import requests
+
     try:
-        store = json.load(open(out_path))
+        store = json.load(open(out_path, encoding='utf-8'))
     except (FileNotFoundError, json.JSONDecodeError):
         store = {'metadata': {}, 'postings': []}
     meta = store['metadata']
+
+    # Apply domain filter to records loaded from the existing file; tag kept ones.
     by_id = {p['hash_id']: p for p in store['postings']}
+    _filter_and_tag(by_id)
+
+    # Reset cursor and empty_searches if the keyword list changed.
+    if meta.get('keywords') != KEYWORDS:
+        meta['cursor'] = 0
+        meta['empty_searches'] = []
+
     searches = plan()
     cursor = meta.get('cursor', 0) % len(searches)
-    empty = set(tuple(x) for x in meta.get('empty_searches', []))   # (page, kw, loc) that returned nothing
+    empty = set(tuple(x) for x in meta.get('empty_searches', []))
 
     url = f'https://jooble.org/api/{key}'
-    used = new = seen = 0
+    used = new = seen = skipped_domain = 0
     stats = {'http_429': 0, 'http_other': 0, 'errors': 0}
     stopped = ''
     i = cursor
@@ -133,15 +213,20 @@ def main(out_path):
             title = (j.get('title') or '').strip()
             company = (j.get('company') or '').strip() or 'Unknown Company'
             location = norm_location(j.get('location'))
-            h = make_hash(title, company, location)
+            d = domain_of(title)
+            if d is None:
+                skipped_domain += 1
+                continue
             seen += 1
+            h = make_hash(title, company, location)
             p = by_id.get(h)
             if p is None:
                 p = by_id[h] = {'hash_id': h, 'title': title, 'company': company, 'location': location,
-                                'salary': (j.get('salary') or '').strip(), 'job_url': j.get('link', ''),
-                                'posted_date': str(j.get('updated', ''))[:10], 'source': 'Jooble',
-                                'search_keyword': kw, 'search_location': loc,
-                                'first_seen': today, 'last_seen': today, 'days_seen': 1}
+                                 'salary': (j.get('salary') or '').strip(), 'job_url': j.get('link', ''),
+                                 'posted_date': str(j.get('updated', ''))[:10], 'source': 'Jooble',
+                                 'search_keyword': kw, 'search_location': loc,
+                                 'first_seen': today, 'last_seen': today, 'days_seen': 1,
+                                 'domain': d}
                 new += 1
             else:
                 if p['last_seen'] != today:
@@ -149,23 +234,36 @@ def main(out_path):
                 p['last_seen'] = today
                 if not p.get('salary') and j.get('salary'):
                     p['salary'] = j['salary'].strip()
+                if not p.get('domain'):
+                    p['domain'] = d
         time.sleep(DELAY)
 
     runs = meta.get('runs', []) + [{'date': today, 'requests': used, 'jobs_returned': seen, 'new_postings': new,
-                                    'cursor_from': cursor, 'cursor_to': i, 'stopped': stopped, **stats}]
-    store = {'metadata': {'kind': 'philly_collection', 'purpose': 'Greater Philadelphia highest-paying jobs (all occupations)',
-                          'window': [START, END], 'locations': LOCATIONS, 'keywords': KEYWORDS, 'max_pages': MAX_PAGES,
-                          'per_page': PER_PAGE, 'searches_per_sweep': len(searches), 'cursor': i,
-                          'empty_searches': sorted(list(x) for x in empty), 'runs': runs, 'updated': today,
-                          'n': len(by_id)},
+                                     'cursor_from': cursor, 'cursor_to': i, 'stopped': stopped,
+                                     'skipped_domain': skipped_domain, **stats}]
+    store = {'metadata': {'kind': 'philly_collection',
+                           'purpose': 'Greater Philadelphia highest-paying jobs (CS, MBA, DATA_ANALYTICS, AI)',
+                           'filter_version': DOMAIN_FILTER_VERSION,
+                           'window': [START, END], 'locations': LOCATIONS, 'keywords': KEYWORDS,
+                           'max_pages': MAX_PAGES, 'per_page': PER_PAGE,
+                           'searches_per_sweep': len(searches), 'cursor': i,
+                           'empty_searches': sorted(list(x) for x in empty), 'runs': runs,
+                           'updated': today, 'n': len(by_id)},
              'postings': sorted(by_id.values(), key=lambda p: (p['first_seen'], p['hash_id']))}
     os.makedirs(os.path.dirname(out_path) or '.', exist_ok=True)
-    json.dump(store, open(out_path, 'w'), separators=(',', ':'))
-    print(f'{today}: {used} requests, {seen} jobs returned, {new} new; {len(by_id)} postings in total. '
-          f'Cursor {cursor} -> {i} of {len(searches)}. {stopped}')
+    with open(out_path, 'w', encoding='utf-8') as fh:
+        json.dump(store, fh, separators=(',', ':'))
+    print(f'{today}: {used} requests, {seen} domain-matched, {new} new, {skipped_domain} skipped (outside domain); '
+          f'{len(by_id)} total. Cursor {cursor} -> {i} of {len(searches)}. {stopped}')
     print('::notice::Philadelphia collection', json.dumps(runs[-1]))
     return 0
 
 
 if __name__ == '__main__':
-    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else 'data/philly_all.json'))
+    ap = argparse.ArgumentParser()
+    ap.add_argument('out', nargs='?', default='data/philly_all.json',
+                    help='Path to philly_all.json')
+    ap.add_argument('--clean-only', action='store_true',
+                    help='Filter the existing file and exit without making Jooble requests')
+    args = ap.parse_args()
+    sys.exit(main(args.out, clean=args.clean_only))
