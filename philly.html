@@ -108,6 +108,16 @@ tr:last-child td { border-bottom: none; }
 .site-header .voice-set select option, .site-header .voice-set select optgroup { color: #1A2332; background: #fff; }
 @media (max-width: 640px) { .site-header .voice-set select { max-width: 150px; } }
 .map-note { font-size: 11.5px; color: var(--text-muted); margin-top: 6px; }
+/* Video tour */
+#tour-dialog { border: 0; border-radius: 8px; padding: 0; width: min(960px, 96vw); background: #0F1B2D; color: #fff; }
+#tour-dialog::backdrop { background: rgba(10,20,35,.7); }
+#tour-dialog .tour-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; font-size: 14px; }
+#tour-dialog .tour-bar button { background: none; color: #fff; border: 1px solid rgba(255,255,255,.35); border-radius: 4px; padding: 4px 10px; cursor: pointer; font-size: 12.5px; }
+#tour-dialog video { display: block; width: 100%; height: auto; background: #000; }
+#tour-dialog .tour-chapters { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px 14px; }
+#tour-dialog .tour-chapters button { background: rgba(255,255,255,.08); color: #fff; border: 1px solid rgba(255,255,255,.25); border-radius: 14px; padding: 3px 10px; font-size: 12px; cursor: pointer; }
+#tour-dialog .tour-chapters button[aria-current="true"] { background: #fff; color: #0F1B2D; }
+#tour-dialog .tour-note { padding: 0 14px 12px; font-size: 11.5px; color: #B8C4D6; }
 details.method { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 12px 18px; font-size: 12.5px; color: var(--text-muted); }
 details.method summary { cursor: pointer; color: var(--navy); font-weight: 600; }
 details.method ul { margin-top: 8px; }
@@ -152,6 +162,7 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
     <p>CS, MBA, Data Analytics and AI job titles in Philadelphia, Delaware, Montgomery, Chester and Bucks counties (PA), ranked by the annual salary posted in their listings. The filters below apply to every tab, so charts and tables always show the same postings.</p>
   </div>
   <div class="head-actions">
+    <button class="listen-page" id="watch-tour" type="button">▶ Watch the video tour</button>
     <button class="listen-page" id="listen-page" type="button" aria-pressed="false" hidden>▶ Listen: how to use this page</button>
     <span class="voice-set" id="voice-set" hidden>
       <select id="voice-pick" aria-label="Narration voice" title="Narration voice"></select>
@@ -162,6 +173,17 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
     <a class="back" href="dashboard.html">← National dashboard</a>
   </div>
 </header>
+
+<dialog id="tour-dialog" aria-labelledby="tour-title">
+  <div class="tour-bar"><strong id="tour-title">Video tour of this page</strong><button type="button" id="tour-close">Close</button></div>
+  <video id="tour-video" controls preload="none" playsinline>
+    <track kind="captions" srclang="en" label="English">
+    <track kind="chapters" srclang="en">
+    Your browser can't play this video. <a id="tour-link">Download the video tour (MP4)</a>.
+  </video>
+  <div class="tour-chapters" id="tour-chapters" role="group" aria-label="Jump to a part of the tour"></div>
+  <p class="tour-note">Recorded on December 18, 2026. The live charts update as new postings are collected, so numbers in the video may differ from the page.</p>
+</dialog>
 
 <div id="loader" role="status" aria-live="polite">
   <div id="loader-label">Loading job postings…</div>
@@ -1372,16 +1394,50 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
       window.speechSynthesis.speak(u);
     });
   }
+  var TOUR_CHAPTERS = {"intro": 0, "overview": 63.63, "top": 104.19, "skills": 136.82, "spread": 190.56, "flows": 221.12, "breakdown": 250.51, "heatmap": 277.16, "compare": 299.73, "map": 321.29, "employers": 344.55, "postings": 361.72};
+  var TOUR_NAMES = {"intro": "Welcome", "overview": "Overview", "top": "Top jobs", "skills": "Skills", "spread": "Pay spread", "flows": "Pay flows", "breakdown": "Breakdown", "heatmap": "Heatmap", "compare": "Compare", "map": "Map", "employers": "Employers", "postings": "Postings"};
+  /* the published site serves philly.html from the root; a local copy runs from dashboard/ */
+  var TOUR_BASE = /\/dashboard\/[^\/]*$/.test(location.pathname) ? 'media/' : 'dashboard/media/';
+  function openTour(tab) {
+    var d = el('tour-dialog'), v = el('tour-video');
+    stopSpeech();
+    if (!v.getAttribute('src')) {
+      v.src = TOUR_BASE + 'philly-walkthrough.mp4';
+      var tr = v.querySelectorAll('track'); tr[0].src = TOUR_BASE + 'philly-walkthrough.en.vtt'; tr[1].src = TOUR_BASE + 'philly-walkthrough.chapters.vtt';
+      el('tour-link').href = v.src;
+      var keys = Object.keys(TOUR_CHAPTERS);
+      el('tour-chapters').innerHTML = keys.map(function (k) { return '<button type="button" data-t="' + k + '">' + escHtml(TOUR_NAMES[k] || k) + '</button>'; }).join('');
+      el('tour-chapters').addEventListener('click', function (e) { var b = e.target.closest('[data-t]'); if (b) { v.currentTime = TOUR_CHAPTERS[b.dataset.t]; v.play(); } });
+      v.addEventListener('timeupdate', function () {
+        var cur = keys.filter(function (k) { return TOUR_CHAPTERS[k] <= v.currentTime + 0.05; }).pop();
+        el('tour-chapters').querySelectorAll('[data-t]').forEach(function (b) { b.setAttribute('aria-current', b.dataset.t === cur ? 'true' : 'false'); });
+      });
+    }
+    var start = TOUR_CHAPTERS[tab] || 0;
+    var go = function () { try { v.currentTime = start; } catch (e) {} var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); };
+    if (v.readyState >= 1) go(); else { v.preload = 'metadata'; v.addEventListener('loadedmetadata', go, { once: true }); v.load(); }
+    if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
+  }
+  function closeTour() { var d = el('tour-dialog'); el('tour-video').pause(); if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); }
+  function initTour() {
+    el('watch-tour').addEventListener('click', function () { openTour('intro'); });
+    el('tour-close').addEventListener('click', closeTour);
+    el('tour-dialog').addEventListener('close', function () { el('tour-video').pause(); });
+    el('tour-dialog').addEventListener('click', function (e) { if (e.target === this) closeTour(); });
+  }
   function initGuides() {
     Object.keys(GUIDES).forEach(function (tab) {
       var panel = el('p-' + tab), id = 'guide-' + tab;
       panel.insertAdjacentHTML('afterbegin', '<div class="panel-help">' +
         '<button class="btn" type="button" data-guide="' + tab + '" aria-expanded="false" aria-controls="' + id + '">ⓘ How to read this chart</button>' +
         (canSpeak ? '<button class="btn listen" type="button" data-listen="' + tab + '" aria-pressed="false" data-label="▶ Listen">▶ Listen</button>' : '') +
+        (TOUR_CHAPTERS[tab] != null ? '<button class="btn" type="button" data-watch="' + tab + '">▶ Watch video</button>' : '') +
         '</div><div class="guide" id="' + id + '" hidden></div>');
       panel.querySelector('[data-guide]').addEventListener('click', function () {
         var g = el(id), open = g.hidden; g.hidden = !open; this.setAttribute('aria-expanded', open ? 'true' : 'false'); if (open) fillGuide(tab);
       });
+      var wb = panel.querySelector('[data-watch]');
+      if (wb) wb.addEventListener('click', function () { openTour(tab); });
       var lb = panel.querySelector('[data-listen]');
       if (lb) lb.addEventListener('click', function () {
         if (speakingBtn === lb) return stopSpeech();
@@ -1542,7 +1598,7 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
     weekly = normalizePostings(res[1].postings || []);
     weekly.forEach(function (p) { prep(p); if (p.last_seen && p.last_seen > latest.weekly) latest.weekly = p.last_seen; });
     fillSkillOptions(weekly);
-    readHash(); initFilters(); initTabs(); initViewTools(); initGuides(); syncControls(); selectTab(S.tab, false);
+    readHash(); initFilters(); initTabs(); initViewTools(); initGuides(); initTour(); syncControls(); selectTab(S.tab, false);
     el('loader').hidden = true; el('app').hidden = false;
     renderAll();
     /* Optional: the Philadelphia-wide collection, when it has been published */
