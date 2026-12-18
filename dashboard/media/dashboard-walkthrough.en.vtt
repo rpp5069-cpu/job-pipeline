@@ -1,0 +1,202 @@
+WEBVTT
+
+1
+00:00:00.500 --> 00:00:04.724
+This is a short guided tour of the national job pipeline dashboard.
+
+2
+00:00:05.124 --> 00:00:15.300
+It was recorded on December 18, 2026. The numbers on the live page change as new postings come in, so what you see here may differ.
+
+3
+00:00:16.600 --> 00:00:28.333
+The dashboard tracks job postings in four fields: computer science, MBA, data analytics and AI, collected in weekly releases from Jooble and USAJobs.
+
+4
+00:00:28.733 --> 00:00:38.205
+The menu at the top links to the About page, this national dashboard, the Greater Philadelphia page, the RJLD dashboard and the source code.
+
+5
+00:00:38.605 --> 00:00:46.072
+The page runs from top to bottom: filters, a job search, a map, summary numbers, charts, and the job listings.
+
+6
+00:00:46.472 --> 00:00:52.403
+Guided Tour, just under the title, opens short written tips that point to key parts of the page.
+
+7
+00:00:53.703 --> 00:01:00.209
+The filter bar stays at the top of the screen as you scroll, so you can change the view from anywhere on the page.
+
+8
+00:01:00.609 --> 00:01:07.457
+Domain picks one field, or All. Tier keeps postings by how relevant they are: high, medium or low.
+
+9
+00:01:07.857 --> 00:01:14.364
+Source picks Jooble or USAJobs, and Era switches between current and historical postings.
+
+10
+00:01:14.764 --> 00:01:23.148
+Title search looks for words in job titles. Date range limits postings by the date they were collected, or the date they were posted.
+
+11
+00:01:23.548 --> 00:01:27.729
+On the right, the count shows how many postings match, out of the total.
+
+12
+00:01:29.029 --> 00:01:36.816
+Each filter you set shows up as a chip under the bar. Here the domain is set to AI, and every chart and number follows it.
+
+13
+00:01:37.216 --> 00:01:45.365
+Press the x on a chip to remove it, Reset all to clear everything, or Copy link to this view to save the exact view you're looking at.
+
+14
+00:01:46.665 --> 00:01:53.833
+The job search finds postings by company, location or skill. You can use any one of them, or combine them.
+
+15
+00:01:54.233 --> 00:02:00.697
+Start typing in a box and pick from the list. The number beside each choice is how many postings match it.
+
+16
+00:02:01.997 --> 00:02:05.475
+Then press Show jobs. Clear empties the three boxes.
+
+17
+00:02:06.775 --> 00:02:12.663
+The results appear in the Job Listings table further down, and they follow the dashboard filters too.
+
+18
+00:02:13.063 --> 00:02:22.556
+Each row shows the job title, company, location, field, source, era, relevance score, tier, the skills found in the posting, and the date.
+
+19
+00:02:22.956 --> 00:02:32.065
+Click a job title to open the original posting. Click the Title, Score or Date heading, or use the Sort menu, to change the order.
+
+20
+00:02:33.365 --> 00:02:42.219
+Click a skill tag in a row to filter the dashboard to that skill. A tag with a plus sign stands for more skills; hover over it to see them.
+
+21
+00:02:42.619 --> 00:02:47.376
+Results come in pages. Use Previous and Next at the bottom to move through them.
+
+22
+00:02:48.676 --> 00:02:51.364
+The Geography panel shows where the jobs are.
+
+23
+00:02:51.764 --> 00:02:59.849
+On the left, each hexagon is a state. Darker hexagons have more postings. Click states to filter the whole dashboard to them.
+
+24
+00:03:00.249 --> 00:03:08.505
+On the right, each bubble is a city. A bigger bubble means more postings, and its colour shows the field with the most postings there.
+
+25
+00:03:08.905 --> 00:03:16.991
+Scroll, or use the plus and minus buttons, to zoom, and drag to move around. The reset button returns to the full view.
+
+26
+00:03:17.391 --> 00:03:22.980
+Under the map, the top cities are listed. Click one, or click a bubble, to filter to that city.
+
+27
+00:03:23.380 --> 00:03:28.969
+The note at the bottom counts postings that list only a state, or couldn't be placed on the map.
+
+28
+00:03:30.269 --> 00:03:38.781
+Here Pennsylvania is selected. The map zooms in to the state, a chip appears under the filter bar, and the rest of the page follows.
+
+29
+00:03:39.181 --> 00:03:48.163
+Clear goes back to the whole country. Select All picks every state, which leaves out postings with no state listed, such as remote jobs.
+
+30
+00:03:49.463 --> 00:04:00.364
+The four boxes count what the filters let through: total postings, postings new in the latest weekly run, postings in the high tier, and the average relevance score.
+
+31
+00:04:00.764 --> 00:04:12.113
+The relevance score runs from 0 to 12. It shows how closely a posting matches its field's O*NET skill profile. Hover over a question mark for a short explanation.
+
+32
+00:04:13.413 --> 00:04:20.091
+Postings by Domain counts the postings in each field. Click a bar to filter the dashboard to that field.
+
+33
+00:04:20.491 --> 00:04:32.565
+Postings by Relevance Tier counts the postings in each tier. High means a score of 6 to 12, medium 4 to 5, and low 2 to 3. Click a bar to show only that tier.
+
+34
+00:04:32.965 --> 00:04:38.939
+The line in italics under each chart sums it up in one sentence, and it changes with the filters.
+
+35
+00:04:40.239 --> 00:04:49.327
+Monthly Postings by Domain stacks the fields on top of each other, so the top edge is the total for each month. Hover to see each field's count.
+
+36
+00:04:49.727 --> 00:04:57.364
+Relevance Score Distribution shows how many postings got each score. A peak means many postings share that score.
+
+37
+00:04:58.664 --> 00:05:03.421
+The Source Tracker table shows each source's postings and its share of the total.
+
+38
+00:05:03.821 --> 00:05:13.464
+O*NET-mapped is the share of postings matched to at least one O*NET skill. The last column counts postings first collected in the most recent run.
+
+39
+00:05:14.764 --> 00:05:23.425
+Top 15 Required Skills ranks the skills that postings ask for most often. A longer bar means more postings list the skill.
+
+40
+00:05:23.825 --> 00:05:25.852
+Click a skill to open its spotlight.
+
+41
+00:05:27.152 --> 00:05:33.851
+The spotlight shows how many postings list the skill, their average relevance score, and a bar for each field.
+
+42
+00:05:34.251 --> 00:05:43.189
+Below it are sample job titles that ask for the skill. Filter dashboard to this skill applies it everywhere, and Close hides the spotlight.
+
+43
+00:05:44.489 --> 00:05:54.111
+The heatmap crosses the 15 most common O*NET skills with the four fields. O*NET skills are the Department of Labor's general skill categories.
+
+44
+00:05:54.511 --> 00:06:00.676
+A darker square means more postings in that field list the skill. The scale on the right shows the counts.
+
+45
+00:06:01.076 --> 00:06:04.297
+Click a square to filter the dashboard to that field and skill.
+
+46
+00:06:05.597 --> 00:06:13.235
+Below the charts, a card links to the Greater Philadelphia page, which ranks that region's jobs by posted salary.
+
+47
+00:06:13.635 --> 00:06:21.805
+Data cleaning applied in this view lists the fixes made to the data, such as merged employer spellings and removed duplicates.
+
+48
+00:06:22.205 --> 00:06:28.883
+Download CSV, JSON or XLSX saves the postings that match your current filters.
+
+49
+00:06:29.283 --> 00:06:35.619
+The footer shows which weekly releases the page is built from, how many records it holds, and the sources.
+
+50
+00:06:36.919 --> 00:06:45.644
+That's the tour. Press Guided Tour at the top for quick tips, or press Watch video beside any section to jump back to that part of this video.
+
