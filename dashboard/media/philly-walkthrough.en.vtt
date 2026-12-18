@@ -1,0 +1,182 @@
+WEBVTT
+
+1
+00:00:00.500 --> 00:00:05.663
+This is a short guided tour of the Greater Philadelphia highest-paying jobs page.
+
+2
+00:00:06.063 --> 00:00:16.239
+It was recorded on December 18, 2026. The numbers on the live page change as new postings come in, so what you see here may differ.
+
+3
+00:00:17.539 --> 00:00:25.517
+This page shows salaried jobs in Greater Philadelphia: Philadelphia, Delaware, Montgomery, Chester and Bucks counties.
+
+4
+00:00:25.917 --> 00:00:36.328
+Use the filter bar at the top to choose counties, the collection window, the data source, the field, a skill and a minimum salary. Every tab updates together.
+
+5
+00:00:36.728 --> 00:00:47.331
+Each tab shows the data a different way: Overview, Top jobs, Skills, Pay spread, Pay flows, Breakdown, Heatmap, Compare, Map, Employers and Postings.
+
+6
+00:00:47.731 --> 00:00:54.643
+On any chart you can hover for an explanation, switch to a table, and download the numbers as a spreadsheet file.
+
+7
+00:00:55.043 --> 00:01:02.829
+Press How to read this chart, or Listen, on any tab for a guide to it. Copy link saves the exact view you are looking at.
+
+8
+00:01:04.129 --> 00:01:16.588
+The boxes at the top count what is shown: all postings, salaried postings, job titles, employers, the median annual pay, and the share paying $150,000 or more.
+
+9
+00:01:17.888 --> 00:01:25.952
+The bar chart ranks job titles by their median, or typical, annual pay. A longer bar means higher typical pay.
+
+10
+00:01:26.352 --> 00:01:36.763
+The column chart sorts every salaried posting into a pay band. Taller columns mean more jobs at that pay level, and the colours show which field they belong to.
+
+11
+00:01:37.163 --> 00:01:43.392
+Hover over any bar to read the exact figures, or switch to Table to see and download the numbers.
+
+12
+00:01:44.692 --> 00:01:49.257
+Each row is one job title, ranked from the highest typical pay at the top.
+
+13
+00:01:50.557 --> 00:02:00.776
+The dot marks the median pay. The thin line runs from the lowest to the highest salary posted for that title, so a long line means pay varies a lot.
+
+14
+00:02:01.176 --> 00:02:07.981
+Bigger dots have more postings behind them, so their figures are more reliable. Dot colour shows the field.
+
+15
+00:02:08.381 --> 00:02:16.019
+Use the Show menu to see more titles, and the Titles ranked with filter at the top to hide titles with only one posting.
+
+16
+00:02:17.319 --> 00:02:23.057
+In this recording the Source filter is set to the weekly collection, which is where skills are recorded.
+
+17
+00:02:23.457 --> 00:02:33.719
+The top chart lists the skills that salaried postings ask for. A longer bar means more postings list the skill, and a darker bar means those jobs pay more.
+
+18
+00:02:35.019 --> 00:02:51.125
+Technical skills are tools and methods, such as SQL or Python, found in the posting text. O*NET skills are the Department of Labor's general skill categories, such as Critical Thinking. Use the buttons to show one kind or both.
+
+19
+00:02:52.425 --> 00:03:02.900
+The lower chart takes the 10 highest-paying job titles and shows which skills their postings list. The number in each square is how many postings list that skill.
+
+20
+00:03:03.300 --> 00:03:09.764
+Use the Skill filter at the top to see only jobs that ask for one skill; every tab then follows it.
+
+21
+00:03:11.064 --> 00:03:17.976
+Each row is a county, or a field if you switch to Fields. Each dot is one posting at its annual pay.
+
+22
+00:03:19.276 --> 00:03:27.724
+The box holds the middle half of the salaries. The line inside the box is the median, so half the jobs pay more and half pay less.
+
+23
+00:03:28.124 --> 00:03:34.801
+A wide box means pay varies a lot in that group; a narrow box means most jobs pay about the same.
+
+24
+00:03:35.201 --> 00:03:40.321
+Hover over a dot to see the posting, or over the median line for the group's figures.
+
+25
+00:03:41.621 --> 00:03:47.275
+This Sankey chart is read from left to right: county, then field, then annual pay band.
+
+26
+00:03:48.575 --> 00:03:54.228
+Every band is a group of jobs. The wider the band, the more salaried postings it carries.
+
+27
+00:03:54.628 --> 00:04:02.479
+Follow a county's colour to the middle to see which fields its jobs are in, then follow a field to the right to see what those jobs pay.
+
+28
+00:04:02.879 --> 00:04:09.705
+Hover over a band or a block for a sentence that explains it. You can drag the blocks to untangle the chart.
+
+29
+00:04:11.005 --> 00:04:21.117
+This chart nests the jobs: county, then field, then job title. The Sunburst, Treemap and Icicle buttons show the same numbers in three shapes.
+
+30
+00:04:22.417 --> 00:04:29.948
+Size shows how many salaried postings there are. Colour shows the median pay: the darker the shade, the higher the pay.
+
+31
+00:04:30.348 --> 00:04:36.364
+Click a county or field to zoom in on it, and click the centre or the top bar to zoom back out.
+
+32
+00:04:37.664 --> 00:04:44.107
+Rows are counties and columns are fields. Each square shows the median pay for that county and field.
+
+33
+00:04:45.407 --> 00:04:54.751
+Darker squares pay more. The number in the square is how many salaried postings it is based on, so squares with only one or two are less reliable.
+
+34
+00:04:55.151 --> 00:04:58.927
+An empty square means there were no salaried postings for that pair.
+
+35
+00:05:00.227 --> 00:05:05.944
+The radar chart compares counties, or fields, on six measures at once, one per spoke.
+
+36
+00:05:07.244 --> 00:05:13.708
+On each spoke, the group with the highest value reaches the outer edge, and the others are scaled against it.
+
+37
+00:05:14.108 --> 00:05:20.487
+A bigger shape means a group is stronger overall. Hover over a corner to see the real figure behind it.
+
+38
+00:05:21.787 --> 00:05:29.531
+Each bubble is a city or town. Bigger bubbles have more salaried postings; darker bubbles have higher typical pay.
+
+39
+00:05:30.831 --> 00:05:36.911
+Hover over a bubble for its county, its median pay and the employers with the most postings there.
+
+40
+00:05:37.311 --> 00:05:43.753
+Scroll or pinch to zoom. The table lists every place, including any that could not be put on the map.
+
+41
+00:05:45.053 --> 00:05:53.139
+Each bar is an employer. Sort by median pay to see who pays the most, or by postings to see who is hiring the most.
+
+42
+00:05:54.439 --> 00:06:00.924
+An employer with one posting can top the pay list on its own, so check the number of postings in the table.
+
+43
+00:06:02.224 --> 00:06:07.024
+This table lists every salaried posting behind the charts, highest pay first.
+
+44
+00:06:08.324 --> 00:06:18.713
+Search by title or employer, click a column heading to sort, and click a title to open the original posting. Download CSV saves the list with links.
+
+45
+00:06:20.013 --> 00:06:26.179
+That's the tour. On any tab, press How to read this chart to read these notes, or Listen to hear them.
+
