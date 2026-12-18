@@ -256,6 +256,42 @@ class TestCollectorWithFakeJooble(unittest.TestCase):
         self.assertEqual(by_title['Software Engineer']['domain'], 'CS')
         self.assertEqual(by_title['Data Analyst']['domain'], 'DATA_ANALYTICS')
 
+    def test_skills_from_snippet(self):
+        """New postings get technical and O*NET skills from the title and Jooble's snippet."""
+        fake_jobs = [
+            {'title': 'Data Engineer', 'company': 'Tech Co', 'location': 'Philadelphia, PA', 'salary': '',
+             'snippet': '<b>Build</b> ETL pipelines in Python &amp; SQL on AWS. Good storage skills.'},
+        ]
+        self._run_main(fake_jobs)
+        with open(self.path, encoding='utf-8') as f:
+            out = json.load(f)
+        p = out['postings'][0]
+        self.assertEqual(p['required_skills'], ['Python', 'SQL', 'ETL', 'AWS'])
+        self.assertIn('Programming', p['onet_skills'])
+        self.assertEqual(p['skills_from'], 'snippet')
+        self.assertNotIn('snippet', p)
+        self.assertIn('skills_extractor', out['metadata'])
+        self.assertIn('onet_mapper', out['metadata'])
+
+    def test_skills_added_to_older_posting_when_seen_again(self):
+        """A posting saved before skills were recorded gets them when a search returns it again."""
+        old = {'hash_id': cp.make_hash('Data Analyst', 'Analytics Co', 'Philadelphia, PA, US'),
+               'title': 'Data Analyst', 'company': 'Analytics Co', 'location': 'Philadelphia, PA, US',
+               'salary': '', 'job_url': '', 'posted_date': '', 'source': 'Jooble', 'search_keyword': 'data analyst',
+               'search_location': 'Philadelphia, PA', 'first_seen': '2000-01-01', 'last_seen': '2000-01-01',
+               'days_seen': 1, 'domain': 'DATA_ANALYTICS'}
+        with open(self.path, 'w') as f:
+            json.dump({'metadata': {}, 'postings': [old]}, f)
+        self._run_main([{'title': 'Data Analyst', 'company': 'Analytics Co', 'location': 'Philadelphia, PA',
+                         'salary': '', 'snippet': 'Reporting in Tableau and Excel.'}])
+        with open(self.path, encoding='utf-8') as f:
+            out = json.load(f)
+        p = out['postings'][0]
+        self.assertEqual(p['required_skills'], ['Tableau', 'Excel'])
+        self.assertEqual(p['skills_from'], 'snippet')
+        self.assertEqual(p['first_seen'], '2000-01-01')
+        self.assertEqual(out['metadata']['runs'][-1]['skills_added_to_older'], 1)
+
     def test_cursor_resets_on_keyword_change(self):
         """If the saved keywords don't match KEYWORDS, cursor is reset to 0."""
         old_store = {

@@ -5,6 +5,23 @@ Substring matching counted 'R' in any word containing the letter r, 'Go' in 'goo
 """
 import re
 SKILLS_EXTRACTOR_VERSION = 'skills-v2-word-boundary'
+# Technical skill taxonomy (same list as the weekly notebook, CS_MBA_AI_USAJobs_Jooble_Master_Combiner_v3_Dashboard.ipynb)
+SKILL_TAXONOMY = [
+    'Python', 'R', 'SQL', 'Java', 'Scala', 'Go', 'JavaScript', 'TypeScript', 'C++', 'Rust', 'MATLAB',
+    'Julia',
+    'PyTorch', 'TensorFlow', 'Keras', 'Scikit-learn', 'XGBoost', 'LightGBM', 'Hugging Face', 'JAX', 'ONNX', 'LangChain',
+    'Machine Learning', 'Deep Learning', 'NLP', 'Computer Vision', 'Reinforcement Learning', 'MLOps',
+    'Feature Engineering', 'Model Deployment', 'A/B Testing', 'Large Language Models',
+    'Generative AI', 'RAG', 'Prompt Engineering', 'Fine-tuning', 'RLHF',
+    'Spark', 'Kafka', 'Airflow', 'dbt', 'Databricks', 'Snowflake', 'BigQuery', 'Redshift',
+    'ETL', 'ELT', 'Data Warehouse', 'Data Lake', 'Delta Lake', 'Flink',
+    'Tableau', 'Power BI', 'Looker', 'Qlik', 'Excel', 'Statistics', 'Pandas', 'NumPy',
+    'Matplotlib', 'Seaborn', 'Plotly',
+    'AWS', 'Azure', 'GCP', 'Docker', 'Kubernetes', 'Terraform', 'Helm', 'ArgoCD',
+    'REST API', 'GraphQL', 'CI/CD', 'Git', 'Linux', 'Microservices', 'Cybersecurity', 'gRPC',
+    'Financial Modeling', 'Six Sigma', 'Agile', 'Scrum', 'Project Management',
+    'Strategic Planning', 'Business Intelligence', 'OKRs', 'Stakeholder Management',
+]
 # terms that are also ordinary English words (or names): match the capitalised form only
 CASE_SENSITIVE = {'Rust', 'Spark', 'Excel', 'Helm', 'RAG', 'Git', 'ELT', 'ETL', 'JAX', 'Julia', 'Looker', 'Snowflake',
                   'Flink', 'Kafka', 'Airflow', 'Seaborn'}
@@ -45,3 +62,13 @@ def repair_stored(stored, title='', description=''):
     if _RISKY_EXTRACT is None: _RISKY_EXTRACT = make_extractor(RISKY)
     strict = set(_RISKY_EXTRACT(title, description))
     return [s for s in stored if s not in RISKY] + [s for s in RISKY if s in strict]
+
+
+_EXTRACT = None
+
+
+def extract_skills(title='', description=''):
+    """Technical skills from SKILL_TAXONOMY named in the title or description (word-boundary rules)."""
+    global _EXTRACT
+    if _EXTRACT is None: _EXTRACT = make_extractor(SKILL_TAXONOMY)
+    return _EXTRACT(title, description)
