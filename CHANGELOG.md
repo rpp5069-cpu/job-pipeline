@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-20
+
+### National dashboard — link preview
+
+Added a description, Open Graph and Twitter card tags to `dashboard/index.html` (published as `dashboard.html`), with a 1200×630 preview image at `dashboard/media/og-dashboard.png`, so LinkedIn and other sites show a preview card for the dashboard link.
+
 ## 2026-12-16
 
 ### Greater Philadelphia dashboard — data snapshot
