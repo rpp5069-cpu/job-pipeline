@@ -482,10 +482,12 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
 
   /* ── Data cleaning: same rules as the main dashboard (dashboard/index.html normalizePostings) ── */
   var DC_CITIES = { 'washington': 1, 'washington navy yard': 1, 'washington dc': 1, 'washington d c': 1 };
+  /* Apostrophes and spaces are dropped last so that "Children's"/"Childrens", "GSK"/"G S K",
+     "BCforward"/"BC Forward" and "ConcertAI"/"Concert AI" count as one employer. */
   function companyKey(c) {
-    return (c || '').toLowerCase().replace(/\.com\b/g, '').replace(/[.,]/g, ' ')
+    return (c || '').toLowerCase().replace(/['\u2019`]/g, '').replace(/\.com\b/g, '').replace(/[.,]/g, ' ')
       .replace(/\b(inc|incorporated|corp|corporation|co|llc|ltd|plc|lp|group|gruppe|holdings|services|the|company)\b/g, ' ')
-      .replace(/\s+/g, ' ').trim();
+      .replace(/\s+/g, '');
   }
   function normalizePostings(list) {
     list.forEach(function (p) {
@@ -1221,7 +1223,7 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
   }
   var GUIDES = {
     overview: { title: 'Overview', read: [
-      'The four boxes at the top count what is shown: salaried postings, job titles, employers, and the share paying $150,000 or more.',
+      'The six boxes at the top count what is shown: postings in the selected counties, those with a usable salary, job titles, employers, the median annual pay, and the share paying $150,000 or more.',
       'The bar chart ranks job titles by their median, or typical, annual pay. A longer bar means higher typical pay.',
       'The column chart sorts every salaried posting into a pay band. Taller columns mean more jobs at that pay level, and the colours show which field they belong to.',
       'Hover over any bar to read the exact figures, or switch to Table to see and download the numbers.'],
@@ -1234,9 +1236,9 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
       } },
     top: { title: 'Top jobs', read: [
       'Each row is one job title, ranked from the highest typical pay at the top.',
-      'The dot marks the median pay. The grey line runs from the lowest to the highest salary posted for that title, so a long line means pay varies a lot.',
+      'The dot marks the median pay. The light blue line runs from the lowest to the highest salary posted for that title, so a long line means pay varies a lot.',
       'Bigger dots have more postings behind them, so their figures are more reliable. Dot colour shows the field.',
-      'Use the Show menu to see more titles, and the Minimum postings filter to hide titles with only one posting.'],
+      'Use the Show menu to see more titles, and the Titles ranked with filter at the top to hide titles with only one salaried posting.'],
       insights: function () {
         if (!R.ranked.length) return [];
         var t = R.ranked[0], most = topBy(R.ranked, function (x) { return x.n; }), wide = topBy(R.ranked.filter(function (x) { return x.n > 1; }), function (x) { return x.max - x.min; });
