@@ -2,6 +2,12 @@
 
 ## 2026-12-20
 
+### National dashboard — Washington, DC locations
+
+The weekly notebook's `normalize_location()` looked for state names anywhere in the location text, so `Washington, District of Columbia` (USAJobs) and `Washington, DC` (Jooble) became `Washington, WA`, `Fort Washington, PA` became `Fort Washington, WA`, `Charleston, West Virginia` became VA, `Kansas City, Missouri` became KS, and Michigan was never abbreviated. It now reads the state from the part after the city as a whole name (`scripts/locations.py`, with a copy in the notebook; `tests/test_locations.py` checks both).
+
+`scripts/build_cumulative.py` repairs the stored values in `data/all.json` and keeps the originals in `location_raw`: 1,378 `Washington, WA` and 115 `Washington Navy Yard, WA` postings move to DC, 11 `Fort Washington, WA` move to PA (the dashboard had been moving these to Maryland), and 129 `…, Michigan` become MI. Washington State drops from 5,880 to 4,376 postings; DC rises from 110 to 1,603. Older West Virginia and Kansas City postings can't be told apart in the stored text and are left as they are; new collections will be right.
+
 ### National dashboard — link preview
 
 Added a description, Open Graph and Twitter card tags to `dashboard/index.html` (published as `dashboard.html`), with a 1200×630 preview image at `dashboard/media/og-dashboard.png`, so LinkedIn and other sites show a preview card for the dashboard link.

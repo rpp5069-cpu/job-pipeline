@@ -1305,7 +1305,9 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
   var cleanStats = null;   /* what normalizePostings changed, shown under "Data cleaning applied" */
 
   /* ── Data cleaning (display-side; the raw values are kept as *_raw) ──
-     1. "Washington, WA" / "Washington Navy Yard, WA" are DC postings mis-parsed as Washington State.
+     1. "Washington, WA" / "Washington Navy Yard, WA" are DC postings mis-parsed as Washington State, and
+        "Fort Washington, WA" is Fort Washington, PA. data/all.json is repaired by scripts/build_cumulative.py
+        (originals in location_raw); the same rules run here for older files such as data/latest.json.
      2. Employer name variants ("Apple" / "Apple Inc." / "Apple, Inc.") collapse to the most common spelling.
      3. Employer names that are garbled text (CJK characters on US postings) are marked as unavailable.
      4. Exact duplicates (same title, employer, location and posted date) are dropped. */
@@ -1318,18 +1320,24 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
       .replace(/\s+/g, ' ').trim();
   }
   function normalizePostings(list) {
-    var stats = { dc: 0, md: 0, employerVariants: 0, employersMerged: 0, garbled: 0, dupes: 0 };
+    var stats = { dc: 0, fw: 0, stateNames: 0, employerVariants: 0, employersMerged: 0, garbled: 0, dupes: 0 };
 
     /* Locations */
     list.forEach(function (p) {
       var loc = p.location || '';
       var parts = loc.split(',').map(function (t) { return t.trim(); });
+      if (p.location_raw) {   /* already repaired in the data file */
+        if (parts[1] === 'DC') stats.dc++;
+        else if (/^fort washington$/i.test(parts[0])) stats.fw++;
+        else stats.stateNames++;
+        return;
+      }
       if (parts.length >= 2 && parts[1] === 'WA') {
         var city = parts[0].toLowerCase().replace(/\./g, ' ').replace(/\s+/g, ' ').trim();
         if (DC_CITIES[city]) {
           p.location_raw = loc; parts[1] = 'DC'; p.location = parts.join(', '); stats.dc++;
-        } else if (city === 'fort washington') {
-          p.location_raw = loc; parts[1] = 'MD'; p.location = parts.join(', '); stats.md++;
+        } else if (city === 'fort washington') {   /* Jooble "Fort Washington, PA" (Toll Brothers, Jefferson) */
+          p.location_raw = loc; parts[1] = 'PA'; p.location = parts.join(', '); stats.fw++;
         }
       }
     });
@@ -1409,7 +1417,8 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
     var s = cleanStats; if (!s) return;
     var items = [];
     if (s.dc) items.push(fmtFull(s.dc) + ' postings listed as “Washington, WA” (or Washington Navy Yard) were moved to Washington, DC.');
-    if (s.md) items.push(fmtFull(s.md) + ' “Fort Washington, WA” postings were moved to Maryland.');
+    if (s.fw) items.push(fmtFull(s.fw) + ' “Fort Washington, WA” postings were moved to Fort Washington, PA.');
+    if (s.stateNames) items.push(fmtFull(s.stateNames) + ' postings with the state spelled out (e.g. “Detroit, Michigan”) now use the state code.');
     if (s.employersMerged) items.push(fmtFull(s.employersMerged) + ' employers had several spellings (e.g. “Apple” / “Apple Inc.”); ' + fmtFull(s.employerVariants) + ' postings now use the most common spelling.');
     if (s.garbled) items.push(fmtFull(s.garbled) + ' postings with an unreadable employer name are shown as “Employer name unavailable”.');
     if (s.dupes) items.push(fmtFull(s.dupes) + ' exact duplicates (same title, employer, location and posted date) were removed.');

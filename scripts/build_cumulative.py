@@ -11,6 +11,9 @@
   consistent across releases collected before and after the mapper fix.
 - Technical skills (required_skills) are repaired with scripts/skills_v2.py: substring-prone terms
   (R, Go, RAG, Excel, ...) are recomputed with word-boundary rules; other stored labels are kept.
+- Locations written by the old notebook parser are repaired with scripts/locations.py (Washington, DC and
+  Fort Washington, PA had been labelled Washington State; Michigan was left unabbreviated). The original
+  value is kept in location_raw.
 - Descriptions are dropped to keep the file small enough for the browser.
 """
 import argparse, glob, json, os, re, sys, urllib.request
@@ -18,6 +21,7 @@ import argparse, glob, json, os, re, sys, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from domain_filter import is_outside  # noqa: E402
+from locations import repair_location  # noqa: E402
 REPO = os.environ.get('GITHUB_REPOSITORY', 'rpp5069-cpu/job-pipeline')
 ns = {}
 exec(open(os.path.join(HERE, '..', 'analysis', 'onet_map_v4.py')).read(), ns)
@@ -109,6 +113,15 @@ def main():
         print('Sample removed titles:', sample_titles)
     else:
         print('is_outside filter: no postings removed')
+
+    # Repair locations mislabelled by the old notebook parser (records from previous files too).
+    repaired = 0
+    for p in recs.values():
+        loc = p.get('location') or ''
+        fixed = repair_location(loc)
+        if fixed != loc:
+            p.setdefault('location_raw', p['location']); p['location'] = fixed; repaired += 1
+    print(f'repair_location: {repaired:,} locations corrected')
 
     first = min((p['first_seen'] for p in recs.values()), default='')
     out = dict(metadata=dict(kind='cumulative', generated_at=releases[-1] if releases else '', releases=releases,

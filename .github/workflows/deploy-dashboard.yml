@@ -7,6 +7,7 @@ on:
       - 'dashboard/**'
       - 'scripts/build_cumulative.py'
       - 'scripts/skills_v2.py'
+      - 'scripts/locations.py'
   workflow_dispatch:
 
 permissions:
