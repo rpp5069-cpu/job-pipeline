@@ -14,6 +14,8 @@
 - Locations written by the old notebook parser are repaired with scripts/locations.py (Washington, DC and
   Fort Washington, PA had been labelled Washington State; Michigan was left unabbreviated). The original
   value is kept in location_raw.
+- degrees / exp_years record the degree and years of experience the description states
+  (scripts/requirements_text.py); they are left out when it states none.
 - Descriptions are dropped to keep the file small enough for the browser.
 """
 import argparse, glob, json, os, re, sys, urllib.request
@@ -22,6 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from domain_filter import is_outside  # noqa: E402
 from locations import repair_location  # noqa: E402
+from requirements_text import add_requirements, REQUIREMENTS_VERSION  # noqa: E402
 REPO = os.environ.get('GITHUB_REPOSITORY', 'rpp5069-cpu/job-pipeline')
 ns = {}
 exec(open(os.path.join(HERE, '..', 'analysis', 'onet_map_v4.py')).read(), ns)
@@ -66,11 +69,12 @@ def main():
     if a.previous and os.path.exists(a.previous):
         prev = json.load(open(a.previous))
         pm = prev.get('metadata', {})
-        if pm.get('onet_mapper') == MAPPER and pm.get('skills_extractor') == SKILLS:
+        if pm.get('onet_mapper') == MAPPER and pm.get('skills_extractor') == SKILLS \
+                and pm.get('requirements') == REQUIREMENTS_VERSION:
             recs = {p['hash_id']: p for p in prev['postings']}
             releases = prev['metadata']['releases']
         else:
-            print('Previous file used another mapper or skill extractor: rebuilding from all releases.')
+            print('Previous file used another mapper, skill or requirements extractor: rebuilding from all releases.')
 
     if a.releases_dir:
         todo = {os.path.basename(f): f for f in glob.glob(os.path.join(a.releases_dir, 'MASTER_*.json'))}
@@ -97,6 +101,7 @@ def main():
                                                            p.get('description') or '')
             r['onet_skills'] = sorted(onet_match(f"{p.get('title') or ''} {p.get('description') or ''} "
                                                  f"{' '.join(r['required_skills'])}"))
+            add_requirements(r, f"{p.get('title') or ''} {p.get('description') or ''}")
             r.update(first_seen=day, last_seen=day, weeks_seen=1)
             recs[h] = r; added += 1
         releases.append(name)
@@ -126,6 +131,7 @@ def main():
     first = min((p['first_seen'] for p in recs.values()), default='')
     out = dict(metadata=dict(kind='cumulative', generated_at=releases[-1] if releases else '', releases=releases,
                              n=len(recs), first_collected=first, onet_mapper=MAPPER, skills_extractor=SKILLS,
+                             requirements=REQUIREMENTS_VERSION,
                              dedupe='hash_id (title|company|location); first-seen version kept'),
                postings=sorted(recs.values(), key=lambda p: p['first_seen']))
     with open(a.out, 'w') as fh: json.dump(out, fh, separators=(',', ':'))

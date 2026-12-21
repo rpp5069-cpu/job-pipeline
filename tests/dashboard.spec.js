@@ -620,3 +620,40 @@ test.describe('philly.html — four-domain page load (C6.6)', () => {
   });
 
 });
+
+/* ══════════════════════════════════════════════════════════════
+   philly.html — entry-level and senior tables
+   ══════════════════════════════════════════════════════════════ */
+
+test.describe('philly.html — entry-level and senior tables', () => {
+  const post = (i, title, salary, extra) => Object.assign({ hash_id: 'lv' + i, title, company: 'Employer ' + i, location: 'Philadelphia, PA, US', source: 'Jooble',
+    salary, domain: 'CS', first_seen: '2026-12-01', last_seen: '2026-12-15', posted_date: '2026-12-0' + (i % 9 + 1), job_url: '', required_skills: [], onet_skills: [] }, extra);
+  const postings = [
+    post(1, 'Junior Software Engineer', '$80k - $90k', { degrees: ['bachelor'], exp_years: 1 }),
+    post(2, 'Software Engineer I', '$95k'),
+    post(3, 'Junior Data Engineer', '$99k', { exp_years: 6 }),               // text contradicts the title
+    post(4, 'Software Engineering Intern', '$98k'),
+    post(5, 'Software Engineer', '$150k'),
+    post(6, 'Senior Software Engineer I', '$170k', { degrees: ['advanced'], exp_years: 8 }),
+    post(7, 'Director, Corporate Strategy', '$240k', { degrees: ['bachelor'] }),
+    post(8, 'Data Scientist, Senior Associate', '$160k'),
+    post(9, 'Systems Engineer Stf', '$180k'),
+  ];
+  const titles = (page, lv) => page.locator('#lv-' + lv + '-table tbody tr td:nth-child(2)').allTextContents();
+
+  test('titles are sorted into the right table, ranked by pay, and the degree switch filters them', async ({ page }) => {
+    const data = { metadata: { kind: 'cumulative' }, postings };
+    await page.route('**/data/all.json', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(data) }));
+    await page.route('**/data/philly_all.json', r => r.fulfill({ status: 404, body: 'not found' }));
+    await page.goto('/dashboard/philly.html#tab=levels');
+    await page.locator('#app').waitFor({ state: 'visible', timeout: 15000 });
+    expect(await titles(page, 'entry')).toEqual(['Software Engineer I', 'Junior Software Engineer']);
+    expect(await titles(page, 'senior')).toEqual(['Director, Corporate Strategy', 'Systems Engineer Staff', 'Senior Software Engineer']);
+    await expect(page.locator('#lv-entry-table tbody tr').nth(1)).toContainText("bachelor's (1 of 1)");
+    await page.locator('[data-lvreq="stated"]').click();
+    expect(await titles(page, 'entry')).toEqual(['Junior Software Engineer']);
+    expect(await titles(page, 'senior')).toEqual(['Senior Software Engineer']);
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('[data-lvdl="senior"]').click()]);
+    expect(dl.suggestedFilename()).toContain('senior-degree-stated');
+  });
+});

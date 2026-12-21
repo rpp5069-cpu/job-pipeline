@@ -17,6 +17,8 @@ Skills come from the title and Jooble's snippet, with the same rules as the week
 required_skills = technical skills (scripts/skills_v2.py), onet_skills = O*NET skills
 (analysis/onet_map_v4.py). skills_from = 'snippet' marks a posting whose skills were checked;
 postings saved before skills were recorded get them the next time a search returns them.
+degrees / exp_years = the degree and years of experience the snippet states (scripts/requirements_text.py),
+left out when it states none; reqs_from = 'snippet' marks a posting whose snippet was checked for them.
 The snippet itself is not stored.
 The dashboard's Greater Philadelphia section reads it; postings outside the five counties
 (Jooble's location search is fuzzy) are kept here and left out there.
@@ -39,6 +41,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from domain_filter import domain_of, DOMAIN_FILTER_VERSION  # noqa: E402
 import skills_v2  # noqa: E402
+from requirements_text import add_requirements, REQUIREMENTS_VERSION  # noqa: E402
 
 _onet = {}
 exec(open(os.path.join(HERE, '..', 'analysis', 'onet_map_v4.py'), encoding='utf-8').read(), _onet)
@@ -108,6 +111,12 @@ def add_skills(p, title, snippet):
     p['required_skills'] = tech
     p['onet_skills'] = sorted(onet_match(f'{title} {snippet} {" ".join(tech)}'))
     p['skills_from'] = 'snippet'
+
+
+def add_reqs(p, title, snippet):
+    """Record the degree and years of experience the snippet states, once per posting."""
+    add_requirements(p, f'{title} {snippet}')
+    p['reqs_from'] = 'snippet'
 
 
 def make_hash(title, company, location):
@@ -200,7 +209,7 @@ def main(out_path, clean=False):
     empty = set(tuple(x) for x in meta.get('empty_searches', []))
 
     url = f'https://jooble.org/api/{key}'
-    used = new = seen = skipped_domain = skills_added = 0
+    used = new = seen = skipped_domain = skills_added = reqs_added = 0
     stats = {'http_429': 0, 'http_other': 0, 'errors': 0}
     stopped = ''
     i = cursor
@@ -255,6 +264,7 @@ def main(out_path, clean=False):
                                  'first_seen': today, 'last_seen': today, 'days_seen': 1,
                                  'domain': d}
                 add_skills(p, title, snippet)
+                add_reqs(p, title, snippet)
                 new += 1
             else:
                 if p['last_seen'] != today:
@@ -267,15 +277,20 @@ def main(out_path, clean=False):
                 if p.get('skills_from') != 'snippet':
                     add_skills(p, title, snippet)
                     skills_added += 1
+                if p.get('reqs_from') != 'snippet':
+                    add_reqs(p, title, snippet)
+                    reqs_added += 1
         time.sleep(DELAY)
 
     runs = meta.get('runs', []) + [{'date': today, 'requests': used, 'jobs_returned': seen, 'new_postings': new,
                                      'cursor_from': cursor, 'cursor_to': i, 'stopped': stopped,
-                                     'skipped_domain': skipped_domain, 'skills_added_to_older': skills_added, **stats}]
+                                     'skipped_domain': skipped_domain, 'skills_added_to_older': skills_added,
+                                     'reqs_added_to_older': reqs_added, **stats}]
     store = {'metadata': {'kind': 'philly_collection',
                            'purpose': 'Greater Philadelphia highest-paying jobs (CS, MBA, DATA_ANALYTICS, AI)',
                            'filter_version': DOMAIN_FILTER_VERSION,
                            'skills_extractor': skills_v2.SKILLS_EXTRACTOR_VERSION, 'onet_mapper': ONET_MAPPER_VERSION,
+                           'requirements': REQUIREMENTS_VERSION,
                            'window': [START, END], 'locations': LOCATIONS, 'keywords': KEYWORDS,
                            'max_pages': MAX_PAGES, 'per_page': PER_PAGE,
                            'searches_per_sweep': len(searches), 'cursor': i,

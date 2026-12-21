@@ -257,6 +257,7 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
   <nav class="tabs" role="tablist" aria-label="Views">
     <button class="tab" role="tab" id="tab-overview" aria-controls="p-overview" data-tab="overview">Overview</button>
     <button class="tab" role="tab" id="tab-top" aria-controls="p-top" data-tab="top">Top jobs</button>
+    <button class="tab" role="tab" id="tab-levels" aria-controls="p-levels" data-tab="levels">Entry vs. senior</button>
     <button class="tab" role="tab" id="tab-skills" aria-controls="p-skills" data-tab="skills">Skills</button>
     <button class="tab" role="tab" id="tab-spread" aria-controls="p-spread" data-tab="spread">Pay spread</button>
     <button class="tab" role="tab" id="tab-flows" aria-controls="p-flows" data-tab="flows">Pay flows (Sankey)</button>
@@ -300,6 +301,35 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
         <p class="card-sub">Each dot is a title's median annual pay; the line spans the lowest to highest salary posted for it. Titles are grouped after removing level numbers (I, II, 3) and text after " - ".</p>
         <div class="chart" id="top-chart" style="min-height:460px"></div><div id="top-table" hidden></div>
       </div>
+    </section>
+
+    <!-- Entry-level and senior tables -->
+    <section class="panel" id="p-levels" role="tabpanel" aria-labelledby="tab-levels" hidden>
+      <div class="skills-note" id="lv-note" role="status"></div>
+      <div class="card-head" style="margin-bottom:12px">
+        <div class="seg" role="group" aria-label="Which postings to include"><button type="button" data-lvreq="all" aria-pressed="true">All postings at each level</button><button type="button" data-lvreq="stated" aria-pressed="false">Only postings that state the degree</button></div>
+        <div class="tools">
+          <label class="f-label" for="lv-n" style="text-transform:none;letter-spacing:0;font-size:12.5px">Show</label>
+          <select id="lv-n" class="btn"><option value="10" selected>Top 10</option><option value="25">Top 25</option><option value="all">All titles</option></select>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Highest-paid entry-level jobs</h2>
+          <div class="tools"><button class="btn" type="button" data-lvdl="entry">Download CSV</button></div>
+        </div>
+        <p class="card-sub">Titles that say entry level, junior, new grad, early career, associate engineer or analyst, or level I. Internships are left out. <span id="lv-entry-count"></span></p>
+        <div id="lv-entry-table"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Highest-paid senior jobs</h2>
+          <div class="tools"><button class="btn" type="button" data-lvdl="senior">Download CSV</button></div>
+        </div>
+        <p class="card-sub">Titles that say senior, lead, staff, principal, director, vice president, head or chief. <span id="lv-senior-count"></span></p>
+        <div id="lv-senior-table"></div>
+      </div>
+      <p class="map-note">Job level is read from the title, so titles without a level word (such as “Data Scientist” or “Product Manager”) and in-between grades (such as Senior Associate, Senior Consultant and plain Manager) are in neither table. Degree and experience are shown only where the saved posting text mentions them; the text doesn't always say whether they are required or preferred.</p>
     </section>
 
     <!-- Skills -->
@@ -431,6 +461,7 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
         <li><strong>Collected in:</strong> postings seen in the collections of the last 2 or 3 weeks, counted back from the latest collection, or everything collected.</li>
         <li><strong>Pay:</strong> the salary in the listing as an annual figure. Ranges use their midpoint; hourly pay × 2,080, monthly × 12, weekly × 52, daily × 260. Figures under $25,000 or over $1,000,000 a year are left out as unreadable. Postings converted from an hourly, daily, weekly, or monthly rate that exceed $300,000 a year are excluded from rankings and medians but kept in the Postings table marked “Pay not verified” — the weekly/daily rate may be a periodic fee rather than a salary.</li>
         <li><strong>Job titles:</strong> grouped after removing level numbers (I, II, 3), bracketed text and anything after " - ", and spelling out Sr./Jr.</li>
+        <li><strong>Entry-level and senior tables:</strong> level comes from words in the job title. An entry-level title is left out when its text asks for five or more years of experience, or names only an advanced degree. A bachelor's or advanced degree (master's, MBA, PhD) and years of experience are recorded when the saved text names them. Jooble supplies only a short extract of each posting, so most name neither.</li>
         <li><strong>Data cleaning:</strong> the same as the main dashboard: employer spellings merged and exact duplicates removed.</li>
         <li><strong>Sources:</strong> all collections on this page search the four domains only — computer science, business (MBA), AI and data analytics. Only postings in one of these four domains are shown, even if the data file contains others. Many titles rest on one or two postings; “Titles ranked with 2+ / 3+” gives steadier medians.</li>
       </ul>
@@ -565,13 +596,37 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
     return t.replace(/[\s,;:\-–|]+$/, '');
   }
 
+  /* Job level, from the title only: 'entry', 'senior' or null (mid-level, unclear, internships).
+     A title with both kinds of word ("Senior Software Engineer I", "Associate Director") is senior. */
+  var LV_SKIP = /\b(intern|interns|internship|co-?op|student|apprentice\w*|post-?\s?doc\w*|fellow(ship)?)\b|\bmid[\s-]*(level|career|senior)\b|\bmid\b/i;
+  var LV_SENIOR = /\b(senior|sr|snr|principal|prin|director|dir|vp|svp|evp|vice president|chief|distinguished|head of|cto|cio|ciso|cfo)\b|\blead\b(?!\s+(gen|generation)\b)|\bstaff\s+(\w+\s+){0,4}(engineer|scientist|developer|architect|analyst|researcher|designer|sre|manager)\b|\b(engineer|engineering|scientist|developer|architect|researcher),?\s+staff\b/i;
+  var LV_ENTRY = /\b(entry[\s-]*level|junior|jr|new grad(uate)?s?|recent graduates?|early[\s-]*career|trainee)\b|\bassociate,?\s+(\w+\s+){0,2}(engineer|developer|analyst|scientist|programmer|administrator)\b|\b(engineer|engineering|developer|analyst|scientist|programmer|administrator),?\s+(associate|asc)\b(?!\s+(mgr|manager|director))|\bE1\b|\b(engineer|developer|analyst|scientist|programmer|administrator|consultant)\s+(i|1)\b(?!\s*[\/-]\s*(i|v|\d))/i;
+  function levelOf(p) {
+    var t = String(p.title || '').replace(/&amp;/g, '&').replace(/\bStf\b\.?/gi, 'Staff').replace(/\bmember engineering staff\b/gi, '');
+    if (LV_SKIP.test(t)) return null;
+    if (/\b(senior|experienced|sr\.?)\s+(associate|consultant)\b/i.test(t) && !/\b(principal|director|lead|vice president|vp)\b/i.test(t)) return null;   /* consulting-firm grades between entry and senior */
+    if (/\bassistant (vice president|vp|director)\b/i.test(t)) return null;
+    if (LV_SENIOR.test(t)) return 'senior';
+    if (!LV_ENTRY.test(t)) return null;
+    return p.exp_years >= 5 || (p.degrees || []).join() === 'advanced' ? null : 'entry';   /* the text contradicts the title */
+  }
+  /* "Director, Corporate Strategy" groups as "Director" elsewhere on the page; here the second part is kept,
+     because a rank or firm name alone doesn't say what the job is. */
+  var LV_BARE = /^(bcg platinion|((senior|executive|associate|managing|assistant|lead)\s+)*(director|vice president|vp|associate|manager|lead|senior|principal))$/i;
+  function levelTitle(p) {
+    var base = titleLabel(p.title);
+    if (!LV_BARE.test(base)) return base;
+    var parts = String(p.title).replace(/\(.*?\)|\[.*?\]/g, ' ').split(/ - | – |, | \| /).map(function (x) { return x.trim(); }).filter(Boolean);
+    return parts[1] ? base + ', ' + titleLabel(parts[1]) : base;
+  }
+
   /* ── State ── */
   var weekly = [], wide = null, latest = { weekly: '', wide: '' }, first = { wide: '' };
   var DEFAULTS = { counties: COUNTIES.slice(), win: 'all', source: 'Jooble', field: 'ALL', skill: '', minpay: 0, min: 1, tab: 'overview' };
   var S = JSON.parse(JSON.stringify(DEFAULTS));
   var views = {};       /* per view: 'chart' | 'table' */
   var R = null;         /* current filtered result */
-  var compareBy = 'county', topN = '10', empSort = 'median', postQuery = '', spreadBy = 'county', btype = 'sunburst', skind = 'A';
+  var compareBy = 'county', topN = '10', empSort = 'median', postQuery = '', spreadBy = 'county', btype = 'sunburst', skind = 'A', lvReq = 'all', lvN = '10';
   var sortState = {};
 
   /* ── Filtering: one pass feeds every tab ── */
@@ -640,7 +695,7 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
       (R.allRows.length - R.rows.length > 0 ? ' · ' + fmtFull(R.allRows.length - R.rows.length) + ' pay not verified (shown in Postings table)' : '');
   }
   function renderView(tab) {
-    ({ overview: renderOverview, top: renderTop, skills: renderSkills, spread: renderSpread, flows: renderFlows, breakdown: renderBreakdown, heatmap: renderHeatmap,
+    ({ overview: renderOverview, top: renderTop, levels: renderLevels, skills: renderSkills, spread: renderSpread, flows: renderFlows, breakdown: renderBreakdown, heatmap: renderHeatmap,
        compare: renderCompare, map: renderMap, employers: renderEmployers, postings: renderPostings })[tab]();
     refreshGuides();
   }
@@ -791,6 +846,40 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
       { h: 'Counties', minor: true, sm: true, v: function (r) { return r.counties.join('; '); } },
       { h: 'Fields', minor: true, sm: true, v: function (r) { return r.fields.map(function (f) { return FIELD_LABEL[f]; }).join('; '); } }
     ]);
+  }
+
+  /* ── Entry-level and senior tables ── */
+  var LV_DEG = { entry: 'bachelor', senior: 'advanced' }, LV_DEG_NAME = { bachelor: "bachelor's", advanced: 'advanced' };
+  function hasDeg(p, d) { return (p.degrees || []).indexOf(d) !== -1; }
+  function reqsChecked(p) { return !p._wide || p.reqs_from === 'snippet'; }
+  function levelRows(lv) { return R.rows.filter(function (r) { return levelOf(r.p) === lv && (lvReq === 'all' || hasDeg(r.p, LV_DEG[lv])); }); }
+  function levelTitles(lv) {
+    return groupBy(levelRows(lv), function (r) { return levelTitle(r.p).toLowerCase(); }, function (g) { return Object.assign(stats(g), { title: lv === 'entry' ? String(g[0].p.title).trim() : levelTitle(g[0].p) }); })   /* entry titles keep "I", "New Grad" and so on, which is why they are here */
+      .filter(function (t) { return t.n >= S.min; })
+      .sort(function (a, b) { return b.median - a.median || b.n - a.n || a.title.localeCompare(b.title); });
+  }
+  function degText(t) {
+    return ['bachelor', 'advanced'].map(function (d) { var n = t.rows.filter(function (r) { return hasDeg(r.p, d); }).length; return n ? LV_DEG_NAME[d] + ' (' + n + ' of ' + t.n + ')' : ''; }).filter(Boolean).join('; ');
+  }
+  function expList(t) { return t.rows.map(function (r) { return r.p.exp_years; }).filter(function (y) { return y != null; }).sort(function (a, b) { return a - b; }); }
+  function expText(t) { var y = expList(t); return !y.length ? '' : y[0] === y[y.length - 1] ? y[0] + '+ years' : y[0] + '+ to ' + y[y.length - 1] + '+ years'; }
+  function renderLevels() {
+    var both = ['entry', 'senior'].map(function (lv) { return R.rows.filter(function (r) { return levelOf(r.p) === lv; }); });
+    var all = both[0].concat(both[1]), checked = all.filter(function (r) { return reqsChecked(r.p); }).length;
+    var said = [0, 1].map(function (i) { var d = i ? 'advanced' : 'bachelor'; return both[i].filter(function (r) { return hasDeg(r.p, d); }).length; });
+    el('lv-note').textContent = (R.useWide && !checked && all.length ? 'This collection has not recorded degrees or experience yet; both fill in as the daily collection sees each posting again, but Jooble\'s short extracts rarely name them (in the weekly data, about 3% of entry-level postings name a bachelor\'s degree and 1% of senior postings an advanced one). ' : R.useWide && checked < all.length ? 'Degree and experience are recorded for ' + fmtFull(checked) + ' of these ' + fmtFull(all.length) + ' postings so far; the rest fill in as the daily collection sees them again. ' : '') +
+      (R.useWide && !checked ? 'Until then the tables go by job title alone.' : 'A bachelor\'s degree is named in ' + fmtFull(said[0]) + ' of ' + plural(both[0].length, 'entry-level posting') + ', and an advanced degree in ' + fmtFull(said[1]) + ' of ' + plural(both[1].length, 'senior posting') + '. A blank means the saved text doesn\'t say, not that no degree is needed.');
+    ['entry', 'senior'].forEach(function (lv) {
+      var titles = levelTitles(lv), list = lvN === 'all' ? titles : titles.slice(0, +lvN), n = levelRows(lv).length;
+      var cols = titleCols(false), rank = { h: 'Rank', num: true, v: function (r) { return titles.indexOf(r) + 1; } };
+      cols.splice(5, 0,
+        { h: 'Degree stated', csvh: 'degree_stated', minor: true, v: degText, f: function (r) { return degText(r) || '—'; } },
+        { h: 'Experience stated', csvh: 'experience_stated', minor: true, sm: true, v: expText, sort: function (r) { return expList(r)[0] || 0; }, f: function (r) { return expText(r) || '—'; } });
+      el('lv-' + lv + '-count').textContent = plural(n, 'salaried posting') + ', ' + plural(titles.length, 'job title') + (n ? ', median ' + money(median(levelRows(lv).map(function (r) { return r.annual; }))) + '.' : '.');
+      table('lv-' + lv + '-table', [rank].concat(cols), list, { name: (lv === 'entry' ? 'entry-level' : 'senior') + (lvReq === 'stated' ? '-degree-stated' : '') + (lvN === 'all' ? '-all' : '-top-' + lvN) });
+      if (!list.length) el('lv-' + lv + '-table').innerHTML = '<div class="empty">' + (lvReq === 'stated' ? 'No salaried ' + (lv === 'entry' ? 'entry-level posting names a bachelor\'s degree' : 'senior posting names an advanced degree') + ' in its saved text under these filters. Switch to “All postings at each level”, or try another source.'
+        : 'No salaried ' + (lv === 'entry' ? 'entry-level' : 'senior') + ' postings match these filters. Try another source or more counties.') + '</div>';
+    });
   }
 
   /* ── Top jobs (dot + range) ── */
@@ -1252,6 +1341,17 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
           most && most.n > 1 ? 'The title with the most postings is ' + most.title + ', with ' + most.n + ', at a median of ' + money(most.median) + '.' : '',
           wide ? 'Pay varies most for ' + wide.title + ': from ' + money(wide.min) + ' to ' + money(wide.max) + '.' : ''];
       } },
+    levels: { title: 'Entry vs. senior',
+      read: ['Two tables, one for entry-level jobs and one for senior jobs, each ranked by typical (median) pay.',
+             'Job level comes from words in the title, such as junior or director. Titles that give no level are in neither table.',
+             'The degree and experience columns show only what the saved posting text says. A dash means it does not say.'],
+      insights: function () {
+        return ['entry', 'senior'].map(function (lv) {
+          var t = levelTitles(lv)[0];
+          return t ? 'Highest-paid ' + (lv === 'entry' ? 'entry-level' : 'senior') + ' title: ' + t.title + ', at a typical ' + money(t.median) + ', from ' + plural(t.n, 'salaried posting') + '.' : '';
+        });
+      }
+    },
     skills: { title: 'Skills', read: [
       'The top chart lists the skills that salaried postings ask for. A longer bar means more postings list the skill, and a darker bar means those jobs pay more.',
       'Technical skills are tools and methods, such as SQL or Python, found in the posting text. O*NET skills are the Department of Labor\'s general skill categories, such as Critical Thinking. Use the buttons to show one kind or both.',
@@ -1513,6 +1613,8 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
       if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(done, done); else done();
     });
     el('top-n').addEventListener('change', function () { topN = el('top-n').value; renderTop(); });
+    el('lv-n').addEventListener('change', function () { lvN = el('lv-n').value; renderLevels(); });
+    document.querySelectorAll('[data-lvdl]').forEach(function (b) { b.addEventListener('click', function () { csv('lv-' + b.dataset.lvdl + '-table'); }); });
     el('emp-sort').addEventListener('change', function () { empSort = el('emp-sort').value; renderEmployers(); });
     document.querySelectorAll('[data-by]').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -1521,7 +1623,7 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
         renderCompare();
       });
     });
-    [['data-skind', function (v) { skind = v; renderSkills(); refreshGuides(); }], ['data-spread', function (v) { spreadBy = v; renderSpread(); }], ['data-btype', function (v) { btype = v; renderBreakdown(); }]].forEach(function (x) {
+    [['data-skind', function (v) { skind = v; renderSkills(); refreshGuides(); }], ['data-lvreq', function (v) { lvReq = v; renderLevels(); }], ['data-spread', function (v) { spreadBy = v; renderSpread(); }], ['data-btype', function (v) { btype = v; renderBreakdown(); }]].forEach(function (x) {
       document.querySelectorAll('[' + x[0] + ']').forEach(function (b) {
         b.addEventListener('click', function () {
           document.querySelectorAll('[' + x[0] + ']').forEach(function (y) { y.setAttribute('aria-pressed', y === b ? 'true' : 'false'); });
@@ -1539,7 +1641,7 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
     el('f-skill').value = S.skill;
     el('f-minpay').value = String(S.minpay); el('f-min').value = String(S.min);
   }
-  var TABS = ['overview', 'top', 'skills', 'spread', 'flows', 'breakdown', 'heatmap', 'compare', 'map', 'employers', 'postings'];
+  var TABS = ['overview', 'top', 'levels', 'skills', 'spread', 'flows', 'breakdown', 'heatmap', 'compare', 'map', 'employers', 'postings'];
   function initTabs() {
     var tabs = document.querySelectorAll('[role="tab"]');
     tabs.forEach(function (b, i) {

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-21
+
+### Greater Philadelphia dashboard — entry-level and senior tables
+
+New "Entry vs. senior" tab with two tables: highest-paid entry-level jobs and highest-paid senior jobs. Level is read from the job title (`levelOf()` in `dashboard/philly.html`); titles with no level word, internships and in-between grades are in neither. Each table shows the degree and years of experience the posting states, can be limited to postings that state the degree, and has its own CSV download.
+
+`scripts/requirements_text.py` records stated degrees (`degrees`) and years of experience (`exp_years`). `build_cumulative.py` applies it to every weekly release (the next build re-reads all releases once) and `collect_philly.py` to each posting it sees. Most postings name neither: in the weekly Jooble data, 36 of 1,130 entry-level postings name a bachelor's degree and 191 of 19,230 senior postings an advanced degree.
+
 ## 2026-12-20
 
 ### National dashboard — Washington, DC locations
