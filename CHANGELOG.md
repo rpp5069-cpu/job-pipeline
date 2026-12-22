@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-21
+
+### Greater Philadelphia dashboard — entry-level and senior tables
+
+New "Entry vs. senior" tab with two tables, each with its own CSV download: the highest-paid entry-level jobs and the highest-paid senior jobs, ranked by median annual pay. Level comes from words in the job title only (`levelOf()` in `dashboard/philly.html`): entry level, junior, new grad, early career, associate engineer or analyst, level I; and senior, lead, staff, principal, director, vice president, head or chief. Titles with no level word, internships and in-between grades (Senior Associate, Senior Consultant, plain Manager) are in neither table. Degree and experience requirements are not checked: Jooble supplies only a short extract of each posting, and few extracts state them.
+
 ## 2026-12-20
 
 ### National dashboard — Washington, DC locations
