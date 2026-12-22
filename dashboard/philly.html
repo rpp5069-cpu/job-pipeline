@@ -184,7 +184,7 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
     Your browser can't play this video. <a id="tour-link">Download the video tour (MP4)</a>.
   </video>
   <div class="tour-chapters" id="tour-chapters" role="group" aria-label="Jump to a part of the tour"></div>
-  <p class="tour-note">Recorded on December 18, 2026. The live charts update as new postings are collected, so numbers in the video may differ from the page.</p>
+  <p class="tour-note">Recorded on December 22, 2026. The live charts update as new postings are collected, so numbers in the video may differ from the page.</p>
 </dialog>
 
 <div id="loader" role="status" aria-live="polite">
@@ -1440,7 +1440,7 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
   };
   var TOUR = 'This page shows salaried jobs in Greater Philadelphia: Philadelphia, Delaware, Montgomery, Chester and Bucks counties. ' +
     'Use the filter bar at the top to choose counties, the collection window, the data source, the field, a skill and a minimum salary. Every tab updates together. ' +
-    'Each tab shows the data a different way: Overview, Top jobs, Skills, Pay spread, Pay flows, Breakdown, Heatmap, Compare, Map, Employers and Postings. ' +
+    'Each tab shows the data a different way: Overview, Top jobs, Entry vs. senior, Skills, Pay spread, Pay flows, Breakdown, Heatmap, Compare, Map, Employers and Postings. ' +
     'On any chart you can hover for an explanation, switch to a table, and download the numbers as a spreadsheet file. ' +
     'Press How to read this chart, or Listen, on any tab for a guide to it. Copy link saves the exact view you are looking at.';
   var canSpeak = !!window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function';
@@ -1499,8 +1499,8 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
       window.speechSynthesis.speak(u);
     });
   }
-  var TOUR_CHAPTERS = {"intro": 0, "overview": 63.63, "top": 104.19, "skills": 136.82, "spread": 190.56, "flows": 221.12, "breakdown": 250.51, "heatmap": 277.16, "compare": 299.73, "map": 321.29, "employers": 344.55, "postings": 361.72};
-  var TOUR_NAMES = {"intro": "Welcome", "overview": "Overview", "top": "Top jobs", "skills": "Skills", "spread": "Pay spread", "flows": "Pay flows", "breakdown": "Breakdown", "heatmap": "Heatmap", "compare": "Compare", "map": "Map", "employers": "Employers", "postings": "Postings"};
+  var TOUR_CHAPTERS = {"intro": 0.0, "overview": 62.45, "top": 103.01, "levels": 135.64, "skills": 201.99, "spread": 262.34, "flows": 292.89, "breakdown": 322.28, "heatmap": 348.94, "compare": 371.5, "map": 393.06, "employers": 416.33, "postings": 433.5};
+  var TOUR_NAMES = {"intro": "Welcome", "overview": "Overview", "top": "Top jobs", "levels": "Entry vs. senior", "skills": "Skills", "spread": "Pay spread", "flows": "Pay flows", "breakdown": "Breakdown", "heatmap": "Heatmap", "compare": "Compare", "map": "Map", "employers": "Employers", "postings": "Postings"};
   /* the published site serves philly.html from the root; a local copy runs from dashboard/ */
   var TOUR_BASE = /\/dashboard\/[^\/]*$/.test(location.pathname) ? 'media/' : 'dashboard/media/';
   function openTour(tab) {

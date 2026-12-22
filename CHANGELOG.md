@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-22
+
+### Greater Philadelphia dashboard — revised video tour
+
+The video tour (`dashboard/media/philly-walkthrough.mp4`, captions and chapters) replaces the December 18 version. Every chapter was re-captured from the deployed page, so the tab bar and charts match what visitors see today, including the cleaned job titles and merged employer names. A new "Entry vs. senior" chapter sits between Top jobs and Skills, and the Skills chapter now shows the Philadelphia-area collection with its note about older postings that have no skills recorded. Narration for unchanged lines reuses the December 18 audio; the ten new or changed lines still need recorded audio and are silent in this version. The tour date is now December 22, 2026, in the video and beside the player. The Entry vs. senior tab gets a "Watch video" button that opens the tour at its chapter, and the page's "Listen: how to use this page" narration now names the Entry vs. senior tab.
+
 ## 2026-12-21
 
 ### Greater Philadelphia dashboard — entry-level and senior tables

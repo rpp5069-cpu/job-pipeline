@@ -654,3 +654,17 @@ test.describe('philly.html — entry-level and senior tables', () => {
     expect(dl.suggestedFilename()).toContain('senior-top-10');
   });
 });
+
+test.describe('philly.html — video tour', () => {
+  test('Entry vs. senior tab opens the revised tour at its chapter', async ({ page }) => {
+    await page.goto('/dashboard/philly.html#tab=levels');
+    await page.waitForSelector('#app:not([hidden])');
+    await page.locator('#p-levels [data-watch="levels"]').click();
+    const v = page.locator('#tour-video');
+    await expect(v).toHaveAttribute('src', 'media/philly-walkthrough.mp4');
+    await expect(page.locator('#tour-link')).toHaveAttribute('href', /media\/philly-walkthrough\.mp4$/);
+    await expect(page.locator('#tour-chapters [data-t="levels"]')).toHaveText('Entry vs. senior');
+    await expect(page.locator('.tour-note')).toContainText('December 22, 2026');
+    await page.waitForFunction(() => document.getElementById('tour-video').currentTime > 130, null, { timeout: 20000 });
+  });
+});
