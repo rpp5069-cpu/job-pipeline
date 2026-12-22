@@ -6,7 +6,9 @@
 
 The video tour (`dashboard/media/philly-walkthrough.mp4`, captions and chapters) replaces the December 18 version. Every chapter was re-captured from the deployed page, so the tab bar and charts match what visitors see today, including the cleaned job titles and merged employer names. A new "Entry vs. senior" chapter sits between Top jobs and Skills, and the Skills chapter now shows the Philadelphia-area collection with its note about older postings that have no skills recorded. Narration for unchanged lines reuses the December 18 audio; the ten new or changed lines were made with the same voice (Kokoro v1.0, af_heart, speed 0.9), resampled to 48 kHz and matched in loudness. The tour date is now December 22, 2026, in the video and beside the player. The Entry vs. senior tab gets a "Watch video" button that opens the tour at its chapter, and the page's "Listen: how to use this page" narration now names the Entry vs. senior tab.
 
-The tour can now be rebuilt from `tools/video-tour/philly/` (script, voice settings, capture, build and player checks; see its README). Publication: not yet published.
+The tour can now be rebuilt from `tools/video-tour/philly/` (script, voice settings, capture, build and player checks; see its README). Line 44 (Compare chapter) now reads "A point farther from the center means a higher value on that measure; hover over any point to see the actual figure."
+
+**Published:** commit `b39d849` on `main`, deployed as gh-pages `638ca33` on December 22, 2026. Tour: https://rpp5069-cpu.github.io/job-pipeline/philly.html (Watch the video tour; Entry vs. senior chapter at https://rpp5069-cpu.github.io/job-pipeline/philly.html#tab=levels). MP4: https://rpp5069-cpu.github.io/job-pipeline/dashboard/media/philly-walkthrough.mp4 (7:42). Live checks passed at desktop and phone widths: playback and audio, captions, the Entry vs. senior Watch video jump, and the MP4 download.
 
 ## 2026-12-21
 
