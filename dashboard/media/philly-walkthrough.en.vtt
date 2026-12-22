@@ -173,38 +173,38 @@ The radar chart compares counties, or fields, on six measures at once, one per s
 On each spoke, the group with the highest value reaches the outer edge, and the others are scaled against it.
 
 44
-00:06:28.659 --> 00:06:35.038
-A bigger shape means a group is stronger overall. Hover over a corner to see the real figure behind it.
+00:06:28.659 --> 00:06:35.500
+A point farther from the center means a higher value on that measure; hover over any point to see the actual figure.
 
 45
-00:06:36.338 --> 00:06:44.082
+00:06:36.800 --> 00:06:44.544
 Each bubble is a city or town. Bigger bubbles have more salaried postings; darker bubbles have higher typical pay.
 
 46
-00:06:45.382 --> 00:06:51.462
+00:06:45.844 --> 00:06:51.924
 Hover over a bubble for its county, its median pay and the employers with the most postings there.
 
 47
-00:06:51.862 --> 00:06:58.304
+00:06:52.324 --> 00:06:58.766
 Scroll or pinch to zoom. The table lists every place, including any that could not be put on the map.
 
 48
-00:06:59.604 --> 00:07:07.690
+00:07:00.066 --> 00:07:08.152
 Each bar is an employer. Sort by median pay to see who pays the most, or by postings to see who is hiring the most.
 
 49
-00:07:08.990 --> 00:07:15.475
+00:07:09.452 --> 00:07:15.937
 An employer with one posting can top the pay list on its own, so check the number of postings in the table.
 
 50
-00:07:16.775 --> 00:07:21.575
+00:07:17.237 --> 00:07:22.037
 This table lists every salaried posting behind the charts, highest pay first.
 
 51
-00:07:22.875 --> 00:07:33.264
+00:07:23.337 --> 00:07:33.726
 Search by title or employer, click a column heading to sort, and click a title to open the original posting. Download CSV saves the list with links.
 
 52
-00:07:34.564 --> 00:07:40.730
+00:07:35.026 --> 00:07:41.192
 That's the tour. On any tab, press How to read this chart to read these notes, or Listen to hear them.
 

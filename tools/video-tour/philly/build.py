@@ -310,7 +310,9 @@ def main(argv):
                 render_video(lines, chap_start[c], end_of[c], seg); auds.append(mix_audio(lines, chap_start[c], end_of[c]))
             else:
                 if abs((bend[c] - bstart[c]) - (end_of[c] - chap_start[c])) > 0.01: raise SystemExit(f'{c} changed length but was not listed for replacement')
-                run('ffmpeg', '-v', 'error', '-y', '-ss', f'{bstart[c]:.3f}', '-i', BASE_MP4, '-t', f'{bend[c] - bstart[c]:.3f}', '-map', '0:v', '-an',
+                # cut by whole frames (the same frame grid the renders use), so picture and sound stay in step
+                fa, fb = round(bstart[c] * FPS), round(bend[c] * FPS)
+                run('ffmpeg', '-v', 'error', '-y', '-ss', f'{fa / FPS:.6f}', '-i', BASE_MP4, '-frames:v', str(fb - fa), '-map', '0:v', '-an',
                     '-c:v', V['codec'], '-preset', V['preset'], '-crf', str(V['crf']), '-pix_fmt', 'yuv420p', '-r', str(FPS), seg)
                 auds.append(A[int(round(bstart[c] * SR)):int(round(bend[c] * SR))].astype(np.int16))
             parts.append(seg)

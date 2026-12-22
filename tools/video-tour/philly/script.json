@@ -1181,7 +1181,7 @@
   {
    "id": "compare-03",
    "chapter": "compare",
-   "caption": "A bigger shape means a group is stronger overall. Hover over a corner to see the real figure behind it.",
+   "caption": "A point farther from the center means a higher value on that measure; hover over any point to see the actual figure.",
    "audio": "baseline",
    "beats": [
     {
