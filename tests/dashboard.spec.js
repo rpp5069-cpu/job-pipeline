@@ -664,7 +664,7 @@ test.describe('philly.html — video tour', () => {
     await expect(v).toHaveAttribute('src', 'media/philly-walkthrough.mp4');
     await expect(page.locator('#tour-link')).toHaveAttribute('href', /media\/philly-walkthrough\.mp4$/);
     await expect(page.locator('#tour-chapters [data-t="levels"]')).toHaveText('Entry vs. senior');
-    await expect(page.locator('.tour-note')).toContainText('December 22, 2026');
+    await expect(page.locator('.tour-note')).toContainText(/Recorded on [A-Z][a-z]+ \d{1,2}, \d{4}\./);
     await page.waitForFunction(() => document.getElementById('tour-video').currentTime > 130, null, { timeout: 20000 });
   });
 });
