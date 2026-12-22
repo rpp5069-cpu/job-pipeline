@@ -1,0 +1,1375 @@
+{
+ "chapters": [
+  {
+   "id": "intro",
+   "name": "Welcome"
+  },
+  {
+   "id": "overview",
+   "name": "Overview"
+  },
+  {
+   "id": "top",
+   "name": "Top jobs"
+  },
+  {
+   "id": "levels",
+   "name": "Entry vs. senior"
+  },
+  {
+   "id": "skills",
+   "name": "Skills"
+  },
+  {
+   "id": "spread",
+   "name": "Pay spread"
+  },
+  {
+   "id": "flows",
+   "name": "Pay flows"
+  },
+  {
+   "id": "breakdown",
+   "name": "Breakdown"
+  },
+  {
+   "id": "heatmap",
+   "name": "Heatmap"
+  },
+  {
+   "id": "compare",
+   "name": "Compare"
+  },
+  {
+   "id": "map",
+   "name": "Map"
+  },
+  {
+   "id": "employers",
+   "name": "Employers"
+  },
+  {
+   "id": "postings",
+   "name": "Postings"
+  },
+  {
+   "id": "end",
+   "name": "End"
+  }
+ ],
+ "lines": [
+  {
+   "id": "intro-01",
+   "chapter": "intro",
+   "caption": "This is a short guided tour of the Greater Philadelphia highest-paying jobs page.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "card:title"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "intro-02",
+   "chapter": "intro",
+   "caption": "It was recorded on {tour_date}. The numbers on the live page change as new postings come in, so what you see here may differ.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "card:title"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "intro-03",
+   "chapter": "intro",
+   "caption": "This page shows salaried jobs in Greater Philadelphia: Philadelphia, Delaware, Montgomery, Chester and Bucks counties.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "top",
+      "hl:.site-header > div"
+     ]
+    },
+    {
+     "on": "salaried",
+     "do": [
+      "hl:.site-header > div"
+     ]
+    },
+    {
+     "on": "Delaware",
+     "do": [
+      "hl:#f-counties"
+     ]
+    },
+    {
+     "on": "Chester",
+     "do": [
+      "hl:#f-counties"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "intro-04",
+   "chapter": "intro",
+   "caption": "Use the filter bar at the top to choose counties, the collection window, the data source, the field, a skill and a minimum salary. Every tab updates together.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:.filters"
+     ]
+    },
+    {
+     "on": "counties,",
+     "do": [
+      "hl:#f-counties"
+     ]
+    },
+    {
+     "on": "collection",
+     "do": [
+      "hl:#f-window"
+     ]
+    },
+    {
+     "on": "source,",
+     "do": [
+      "hl:#f-source"
+     ]
+    },
+    {
+     "on": "field,",
+     "do": [
+      "hl:#f-field"
+     ]
+    },
+    {
+     "on": "skill",
+     "do": [
+      "hl:#f-skill"
+     ]
+    },
+    {
+     "on": "salary.",
+     "do": [
+      "hl:#f-minpay"
+     ]
+    },
+    {
+     "on": "Every",
+     "do": [
+      "hl:.tabs"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "intro-05",
+   "chapter": "intro",
+   "caption": "Each tab shows the data a different way: Overview, Top jobs, Entry vs. senior, Skills, Pay spread, Pay flows, Breakdown, Heatmap, Compare, Map, Employers and Postings.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:.tabs"
+     ]
+    },
+    {
+     "on": "Overview,",
+     "do": [
+      "hl:#tab-overview"
+     ]
+    },
+    {
+     "on": "Top",
+     "do": [
+      "hl:#tab-top"
+     ]
+    },
+    {
+     "on": "Entry",
+     "do": [
+      "hl:#tab-levels"
+     ]
+    },
+    {
+     "on": "Skills,",
+     "do": [
+      "hl:#tab-skills"
+     ]
+    },
+    {
+     "on": "Pay",
+     "do": [
+      "hl:#tab-spread"
+     ]
+    },
+    {
+     "on": "flows,",
+     "do": [
+      "hl:#tab-flows"
+     ]
+    },
+    {
+     "on": "Breakdown,",
+     "do": [
+      "hl:#tab-breakdown"
+     ]
+    },
+    {
+     "on": "Heatmap,",
+     "do": [
+      "hl:#tab-heatmap"
+     ]
+    },
+    {
+     "on": "Compare,",
+     "do": [
+      "hl:#tab-compare"
+     ]
+    },
+    {
+     "on": "Map,",
+     "do": [
+      "hl:#tab-map"
+     ]
+    },
+    {
+     "on": "Employers",
+     "do": [
+      "hl:#tab-employers"
+     ]
+    },
+    {
+     "on": "Postings.",
+     "do": [
+      "hl:#tab-postings"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "intro-06",
+   "chapter": "intro",
+   "caption": "On any chart you can hover for an explanation, switch to a table, and download the numbers as a spreadsheet file.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "scroll:#ov-top-chart",
+      "hl:card:#ov-top-chart"
+     ]
+    },
+    {
+     "on": "table,",
+     "do": [
+      "hl:tablebtn:#ov-top-chart"
+     ]
+    },
+    {
+     "on": "download",
+     "do": [
+      "hl:csvbtn:#ov-top-chart"
+     ]
+    },
+    {
+     "on": "spreadsheet",
+     "do": [
+      "hl:csvbtn:#ov-top-chart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "intro-07",
+   "chapter": "intro",
+   "caption": "Press How to read this chart, or Listen, on any tab for a guide to it. Copy link saves the exact view you are looking at.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "top",
+      "hl:guidebtn:overview"
+     ]
+    },
+    {
+     "on": "Listen,",
+     "do": [
+      "hl:listenbtn:overview"
+     ]
+    },
+    {
+     "on": "Copy",
+     "do": [
+      "hl:copylink"
+     ]
+    },
+    {
+     "on": "view",
+     "do": [
+      "hl:copylink"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "overview-01",
+   "chapter": "overview",
+   "caption": "The boxes at the top count what is shown: all postings, salaried postings, job titles, employers, the median annual pay, and the share paying $150,000 or more.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "tab:overview",
+      "top",
+      "hl:#kpis"
+     ]
+    },
+    {
+     "on": "$150,000",
+     "do": [
+      "hl:lastkpi"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "overview-02",
+   "chapter": "overview",
+   "caption": "The bar chart ranks job titles by their median, or typical, annual pay. A longer bar means higher typical pay.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "scroll:#ov-top-chart",
+      "hl:card:#ov-top-chart"
+     ]
+    },
+    {
+     "on": "higher",
+     "do": [
+      "hl:card:#ov-top-chart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "overview-03",
+   "chapter": "overview",
+   "caption": "The column chart sorts every salaried posting into a pay band. Taller columns mean more jobs at that pay level, and the colours show which field they belong to.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:card:#ov-bands-chart"
+     ]
+    },
+    {
+     "on": "colours",
+     "do": [
+      "hl:legend:#ov-bands-chart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "overview-04",
+   "chapter": "overview",
+   "caption": "Hover over any bar to read the exact figures, or switch to Table to see and download the numbers.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:plot:#ov-top-chart"
+     ]
+    },
+    {
+     "on": "Table",
+     "do": [
+      "hl:tablebtns"
+     ]
+    },
+    {
+     "on": "download",
+     "do": [
+      "hl:csvbtn:#ov-top-chart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "top-01",
+   "chapter": "top",
+   "caption": "Each row is one job title, ranked from the highest typical pay at the top.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "tab:top",
+      "set:#f-min=3",
+      "guide:top",
+      "top",
+      "hl:#tab-top"
+     ]
+    },
+    {
+     "on": "job",
+     "do": [
+      "scroll:#top-chart",
+      "hl:ylabels:#top-chart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "top-02",
+   "chapter": "top",
+   "caption": "The dot marks the median pay. The thin line runs from the lowest to the highest salary posted for that title, so a long line means pay varies a lot.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:firstdot:#top-chart"
+     ]
+    },
+    {
+     "on": "line",
+     "do": [
+      "hl:firstrow:#top-chart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "top-03",
+   "chapter": "top",
+   "caption": "Bigger dots have more postings behind them, so their figures are more reliable. Dot colour shows the field.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:plotarea:#top-chart"
+     ]
+    },
+    {
+     "on": "colour",
+     "do": [
+      "hl:xtitle:#top-chart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "top-04",
+   "chapter": "top",
+   "caption": "Use the Show menu to see more titles, and the Titles ranked with filter at the top to hide titles with only one posting.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:#top-n"
+     ]
+    },
+    {
+     "on": "titles,",
+     "do": [
+      "hl:#top-n"
+     ]
+    },
+    {
+     "on": "Titles",
+     "do": [
+      "hl:#f-min"
+     ]
+    },
+    {
+     "on": "only",
+     "do": [
+      "hl:#f-min"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "levels-01",
+   "chapter": "levels",
+   "caption": "Next is Entry vs. senior, between Top jobs and Skills. Click the tab to open it.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "set:#f-min=1",
+      "top",
+      "hl:#tab-levels"
+     ]
+    },
+    {
+     "on": "Click",
+     "do": [
+      "tab:levels",
+      "top",
+      "hl:#tab-levels"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "levels-02",
+   "chapter": "levels",
+   "caption": "With the Source set to the Philadelphia-area collection, it shows two rankings: the highest-paid entry-level jobs and the highest-paid senior jobs, each ordered by median annual pay.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:#f-source"
+     ]
+    },
+    {
+     "on": "entry-level",
+     "do": [
+      "scroll:#lv-entry-table",
+      "hl:card:#lv-entry-table"
+     ]
+    },
+    {
+     "on": "senior",
+     "do": [
+      "scroll:#lv-senior-table",
+      "hl:card:#lv-senior-table"
+     ]
+    },
+    {
+     "on": "median",
+     "do": [
+      "scroll:#lv-entry-table",
+      "hl:col:#lv-entry-table:Median"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "levels-03",
+   "chapter": "levels",
+   "caption": "Job level is inferred from words in the title, such as junior or director. It is not verified against a degree or years of experience, and titles with no level word are left out.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:col:#lv-entry-table:Job title"
+     ]
+    },
+    {
+     "on": "junior",
+     "do": [
+      "hl:col:#lv-entry-table:Job title"
+     ]
+    },
+    {
+     "on": "director.",
+     "do": [
+      "scroll:#lv-senior-table",
+      "hl:col:#lv-senior-table:Job title"
+     ]
+    },
+    {
+     "on": "verified",
+     "do": [
+      "scroll:#p-levels .map-note",
+      "hl:#p-levels .map-note"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "levels-04",
+   "chapter": "levels",
+   "caption": "Filters apply to both tables. Untick Philadelphia, and both rankings change at once.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "top",
+      "hl:#f-counties"
+     ]
+    },
+    {
+     "on": "Untick",
+     "do": [
+      "county:Philadelphia",
+      "hl:county:Philadelphia"
+     ]
+    },
+    {
+     "on": "both",
+     "do": [
+      "scroll:#lv-note",
+      "hl:#lv-note"
+     ]
+    },
+    {
+     "on": "change",
+     "do": [
+      "hl:counts"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "levels-05",
+   "chapter": "levels",
+   "caption": "When few entry-level postings match, a note says to treat that ranking as a first look.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "county:Philadelphia",
+      "scroll:#lv-note",
+      "hl:#lv-note"
+     ]
+    },
+    {
+     "on": "note",
+     "do": [
+      "hl:#lv-note"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "levels-06",
+   "chapter": "levels",
+   "caption": "Each table has its own Download CSV button, which saves that table under the filters you have set.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "scroll:#lv-entry-table",
+      "hl:[data-lvdl=\"entry\"]"
+     ]
+    },
+    {
+     "on": "which",
+     "do": [
+      "scroll:#lv-senior-table",
+      "hl:[data-lvdl=\"senior\"]"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "levels-07",
+   "chapter": "levels",
+   "caption": "The weekly Jooble collection is a separate source for the same five counties. Its entry-level table can be empty. That means no salaried posting met the entry-level rule under these filters, not that there are no entry-level jobs.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "src:Jooble",
+      "scroll:#lv-note",
+      "hl:#f-source"
+     ]
+    },
+    {
+     "on": "empty.",
+     "do": [
+      "hl:card:#lv-entry-table"
+     ]
+    },
+    {
+     "on": "salaried",
+     "do": [
+      "hl:#lv-entry-table"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "skills-01",
+   "chapter": "skills",
+   "caption": "The Skills tab now works with the Philadelphia-area collection too. A note counts the older postings collected before skills were recorded, and leaves them out of the charts.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "src:PHL",
+      "tab:skills",
+      "guide:skills",
+      "top",
+      "hl:#tab-skills"
+     ]
+    },
+    {
+     "on": "note",
+     "do": [
+      "scroll:#skills-note",
+      "hl:#skills-note"
+     ]
+    },
+    {
+     "on": "out",
+     "do": [
+      "hl:#skills-cover"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "skills-02",
+   "chapter": "skills",
+   "caption": "The top chart lists the skills that salaried postings ask for. A longer bar means more postings list the skill, and a darker bar means those jobs pay more.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "scroll:#skills-chart",
+      "hl:plot:#skills-chart"
+     ]
+    },
+    {
+     "on": "darker",
+     "do": [
+      "hl:colorbar:#skills-chart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "skills-03",
+   "chapter": "skills",
+   "caption": "Technical skills are tools and methods, such as SQL or Python, found in the posting text. O*NET skills are the Department of Labor's general skill categories, such as Critical Thinking. Use the buttons to show one kind or both.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:plot:#skills-chart"
+     ]
+    },
+    {
+     "on": "methods,",
+     "do": [
+      "hl:plot:#skills-chart"
+     ]
+    },
+    {
+     "on": "O*NET",
+     "do": [
+      "hl:plot:#skills-chart"
+     ]
+    },
+    {
+     "on": "buttons",
+     "do": [
+      "hl:skillkind"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "skills-04",
+   "chapter": "skills",
+   "caption": "The lower chart takes the 10 highest-paying job titles and shows which skills their postings list. The number in each square is how many postings list that skill.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "scroll:#tskills-chart",
+      "hl:plot:#tskills-chart"
+     ]
+    },
+    {
+     "on": "number",
+     "do": [
+      "hl:firstcell:#tskills-chart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "skills-05",
+   "chapter": "skills",
+   "caption": "Use the Skill filter at the top to see only jobs that ask for one skill; every tab then follows it.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:#f-skill"
+     ]
+    },
+    {
+     "on": "then",
+     "do": [
+      "hl:#f-skill"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "spread-01",
+   "chapter": "spread",
+   "caption": "Each row is a county, or a field if you switch to Fields. Each dot is one posting at its annual pay.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "tab:spread",
+      "guide:spread",
+      "top",
+      "hl:#tab-spread"
+     ]
+    },
+    {
+     "on": "county,",
+     "do": [
+      "scroll:#spread-chart",
+      "hl:ylabels:#spread-chart"
+     ]
+    },
+    {
+     "on": "dot",
+     "do": [
+      "hl:plotarea:#spread-chart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "spread-02",
+   "chapter": "spread",
+   "caption": "The box holds the middle half of the salaries. The line inside the box is the median, so half the jobs pay more and half pay less.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:plotarea:#spread-chart"
+     ]
+    },
+    {
+     "on": "middle",
+     "do": [
+      "hl:firstbox:#spread-chart"
+     ]
+    },
+    {
+     "on": "median,",
+     "do": [
+      "hl:firstbox:#spread-chart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "spread-03",
+   "chapter": "spread",
+   "caption": "A wide box means pay varies a lot in that group; a narrow box means most jobs pay about the same.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:firstbox:#spread-chart"
+     ]
+    },
+    {
+     "on": "narrow",
+     "do": [
+      "hl:plotarea:#spread-chart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "spread-04",
+   "chapter": "spread",
+   "caption": "Hover over a dot to see the posting, or over the median line for the group's figures.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:plotarea:#spread-chart"
+     ]
+    },
+    {
+     "on": "median",
+     "do": [
+      "hl:firstbox:#spread-chart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "flows-01",
+   "chapter": "flows",
+   "caption": "This Sankey chart is read from left to right: county, then field, then annual pay band.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "tab:flows",
+      "guide:flows",
+      "top",
+      "hl:#tab-flows"
+     ]
+    },
+    {
+     "on": "left",
+     "do": [
+      "scroll:#flows-chart",
+      "hl:plot:#flows-chart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "flows-02",
+   "chapter": "flows",
+   "caption": "Every band is a group of jobs. The wider the band, the more salaried postings it carries.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:plot:#flows-chart"
+     ]
+    },
+    {
+     "on": "wider",
+     "do": [
+      "hl:plot:#flows-chart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "flows-03",
+   "chapter": "flows",
+   "caption": "Follow a county's colour to the middle to see which fields its jobs are in, then follow a field to the right to see what those jobs pay.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:plot:#flows-chart"
+     ]
+    },
+    {
+     "on": "field",
+     "do": [
+      "hl:plot:#flows-chart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "flows-04",
+   "chapter": "flows",
+   "caption": "Hover over a band or a block for a sentence that explains it. You can drag the blocks to untangle the chart.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:plot:#flows-chart"
+     ]
+    },
+    {
+     "on": "drag",
+     "do": [
+      "hl:plot:#flows-chart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "breakdown-01",
+   "chapter": "breakdown",
+   "caption": "This chart nests the jobs: county, then field, then job title. The Sunburst, Treemap and Icicle buttons show the same numbers in three shapes.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "tab:breakdown",
+      "guide:breakdown",
+      "top",
+      "hl:#tab-breakdown"
+     ]
+    },
+    {
+     "on": "Sunburst,",
+     "do": [
+      "scroll:#breakdown-chart",
+      "hl:btypes"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "breakdown-02",
+   "chapter": "breakdown",
+   "caption": "Size shows how many salaried postings there are. Colour shows the median pay: the darker the shade, the higher the pay.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:plot:#breakdown-chart"
+     ]
+    },
+    {
+     "on": "Colour",
+     "do": [
+      "hl:plot:#breakdown-chart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "breakdown-03",
+   "chapter": "breakdown",
+   "caption": "Click a county or field to zoom in on it, and click the centre or the top bar to zoom back out.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:plot:#breakdown-chart"
+     ]
+    },
+    {
+     "on": "centre",
+     "do": [
+      "hl:plot:#breakdown-chart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "heatmap-01",
+   "chapter": "heatmap",
+   "caption": "Rows are counties and columns are fields. Each square shows the median pay for that county and field.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "tab:heatmap",
+      "guide:heatmap",
+      "top",
+      "hl:#tab-heatmap"
+     ]
+    },
+    {
+     "on": "columns",
+     "do": [
+      "scroll:#heatmap-chart",
+      "hl:plot:#heatmap-chart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "heatmap-02",
+   "chapter": "heatmap",
+   "caption": "Darker squares pay more. The number in the square is how many salaried postings it is based on, so squares with only one or two are less reliable.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:plot:#heatmap-chart"
+     ]
+    },
+    {
+     "on": "number",
+     "do": [
+      "hl:plot:#heatmap-chart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "heatmap-03",
+   "chapter": "heatmap",
+   "caption": "An empty square means there were no salaried postings for that pair.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:plot:#heatmap-chart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "compare-01",
+   "chapter": "compare",
+   "caption": "The radar chart compares counties, or fields, on six measures at once, one per spoke.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "tab:compare",
+      "guide:compare",
+      "top",
+      "hl:#tab-compare"
+     ]
+    },
+    {
+     "on": "six",
+     "do": [
+      "scroll:#compare-chart",
+      "hl:plot:#compare-chart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "compare-02",
+   "chapter": "compare",
+   "caption": "On each spoke, the group with the highest value reaches the outer edge, and the others are scaled against it.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:plot:#compare-chart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "compare-03",
+   "chapter": "compare",
+   "caption": "A point farther from the center means a higher value on that measure; hover over any point to see the actual figure.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:plot:#compare-chart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "map-01",
+   "chapter": "map",
+   "caption": "Each bubble is a city or town. Bigger bubbles have more salaried postings; darker bubbles have higher typical pay.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "tab:map",
+      "guide:map",
+      "top",
+      "hl:#tab-map"
+     ]
+    },
+    {
+     "on": "Bigger",
+     "do": [
+      "scroll:#map-chart",
+      "hl:plot:#map-chart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "map-02",
+   "chapter": "map",
+   "caption": "Hover over a bubble for its county, its median pay and the employers with the most postings there.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:plot:#map-chart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "map-03",
+   "chapter": "map",
+   "caption": "Scroll or pinch to zoom. The table lists every place, including any that could not be put on the map.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:plot:#map-chart"
+     ]
+    },
+    {
+     "on": "table",
+     "do": [
+      "scroll:#map-table",
+      "hl:#map-table"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "employers-01",
+   "chapter": "employers",
+   "caption": "Each bar is an employer. Sort by median pay to see who pays the most, or by postings to see who is hiring the most.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "tab:employers",
+      "guide:employers",
+      "top",
+      "hl:#tab-employers"
+     ]
+    },
+    {
+     "on": "Sort",
+     "do": [
+      "scroll:#employers-chart",
+      "hl:#emp-sort"
+     ]
+    },
+    {
+     "on": "postings",
+     "do": [
+      "hl:plot:#employers-chart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "employers-02",
+   "chapter": "employers",
+   "caption": "An employer with one posting can top the pay list on its own, so check the number of postings in the table.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:plot:#employers-chart"
+     ]
+    },
+    {
+     "on": "table.",
+     "do": [
+      "hl:plot:#employers-chart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "postings-01",
+   "chapter": "postings",
+   "caption": "This table lists every salaried posting behind the charts, highest pay first.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "tab:postings",
+      "guide:postings",
+      "top",
+      "hl:#tab-postings"
+     ]
+    },
+    {
+     "on": "charts,",
+     "do": [
+      "scroll:#postings-table",
+      "hl:#postings-table"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "postings-02",
+   "chapter": "postings",
+   "caption": "Search by title or employer, click a column heading to sort, and click a title to open the original posting. Download CSV saves the list with links.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:#post-search"
+     ]
+    },
+    {
+     "on": "heading",
+     "do": [
+      "hl:thead:#postings-table"
+     ]
+    },
+    {
+     "on": "title",
+     "do": [
+      "hl:firsttitle:#postings-table"
+     ]
+    },
+    {
+     "on": "CSV",
+     "do": [
+      "hl:#post-dl"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "end-01",
+   "chapter": "end",
+   "caption": "That's the tour. On any tab, press How to read this chart to read these notes, or Listen to hear them.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "card:end"
+     ]
+    }
+   ]
+  }
+ ]
+}
