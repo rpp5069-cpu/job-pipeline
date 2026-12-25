@@ -11,6 +11,10 @@ Both narrated tours were rebuilt from the deployed site at gh-pages `dd70e8a` (t
 
 `verify_player.js` passes for both pages at desktop and phone widths. The page tests' "video tour" test passes in Google Chrome with a server that answers Range requests; Playwright's own Chromium can't play MP4, and the config's `python -m http.server` can't seek, so it fails there.
 
+### Philadelphia tour footage now stays at the default filter
+
+The Entry vs. senior chapter's first beat (line `levels-01`) still set Titles ranked with to 1+, left over from when 1+ was the page's default, so every shot from that chapter on (and the "Figures:" label in the caption band) showed 1+. That beat no longer changes the filter, so the whole tour shows the page's default, 3+ salaried postings; this replaces the 1+ footage described above. Only the video changed: **7:48** (468.27 s), the same length, captions, voice and chapter times as before. The kit's `build.py` also now closes its decoded baseline audio before deleting it, which stopped the build on Windows.
+
 ## 2026-12-25 (later)
 
 ### Jooble posting text taken off GitHub Pages
