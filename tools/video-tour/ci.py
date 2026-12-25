@@ -25,7 +25,10 @@ TOUR_MANAGED = re.compile(r'var (TOUR_CHAPTERS|TOUR_NAMES|VT_CHAPTERS|VT_NAMES) 
 
 def kit_dir(kit): return os.path.join(HERE, kit)
 def load(p): return json.load(open(p, encoding='utf-8'))
-def save(p, d): json.dump(d, open(p, 'w', encoding='utf-8'), indent=1 if p.endswith('script.json') else 2, ensure_ascii=False); open(p, 'a').write('\n')
+def save(p, d):
+    """Write JSON the way the kits' files are laid out, keeping the file's own final newline (or lack of one)."""
+    nl = not os.path.exists(p) or open(p, 'rb').read().endswith(b'\n')
+    open(p, 'w', encoding='utf-8').write(json.dumps(d, indent=1 if p.endswith('script.json') else 2, ensure_ascii=False) + ('\n' if nl else ''))
 
 
 class Report:
