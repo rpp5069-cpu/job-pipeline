@@ -76,7 +76,7 @@
    "id": "intro-02",
    "chapter": "intro",
    "caption": "It was recorded on {tour_date}. The numbers on the live page change as new postings come in, so what you see here may differ.",
-   "audio": "baseline",
+   "audio": "kokoro",
    "beats": [
     {
      "on": null,
@@ -484,8 +484,9 @@
   {
    "id": "top-04",
    "chapter": "top",
-   "caption": "Use the Show menu to see more titles, and the Titles ranked with filter at the top to hide titles with only one posting.",
-   "audio": "baseline",
+   "caption": "Use the Show menu to see more titles. By default a title needs three salaried postings to be ranked, so one unusual posting can't top the list. Set Titles ranked with to 1+ to see every title.",
+   "spoken": "Use the Show menu to see more titles. By default a title needs three salaried postings to be ranked, so one unusual posting can't top the list. Set Titles ranked with to one plus to see every title.",
+   "audio": "kokoro",
    "beats": [
     {
      "on": null,
@@ -494,19 +495,19 @@
      ]
     },
     {
-     "on": "titles,",
+     "on": "titles.",
      "do": [
       "hl:#top-n"
      ]
     },
     {
-     "on": "Titles",
+     "on": "By",
      "do": [
       "hl:#f-min"
      ]
     },
     {
-     "on": "only",
+     "on": "Titles",
      "do": [
       "hl:#f-min"
      ]

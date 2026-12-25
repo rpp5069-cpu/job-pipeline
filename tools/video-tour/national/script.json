@@ -1,0 +1,484 @@
+{
+ "note": "Source of the national tour narration (dashboard/media/dashboard-walkthrough.mp4), rebuilt from its Dec 18 captions on Dec 25. Lines marked kokoro changed after the Dec 25 site fixes and need new narration; baseline lines keep their audio from the current MP4 at baseline_start to baseline_end. No beats yet: add them when this folder becomes a full kit like tools/video-tour/philly.",
+ "tour_date": "December 25, 2026",
+ "chapters": [
+  {
+   "id": "intro",
+   "name": "Welcome",
+   "baseline_start": 0.0,
+   "baseline_end": 53.203
+  },
+  {
+   "id": "filters",
+   "name": "Filters",
+   "baseline_start": 53.203,
+   "baseline_end": 106.165
+  },
+  {
+   "id": "search",
+   "name": "Job search",
+   "baseline_start": 106.165,
+   "baseline_end": 168.176
+  },
+  {
+   "id": "map",
+   "name": "Map",
+   "baseline_start": 168.176,
+   "baseline_end": 228.963
+  },
+  {
+   "id": "summary",
+   "name": "Summary",
+   "baseline_start": 228.963,
+   "baseline_end": 252.913
+  },
+  {
+   "id": "domain",
+   "name": "Domain and tier",
+   "baseline_start": 252.913,
+   "baseline_end": 279.739
+  },
+  {
+   "id": "trend",
+   "name": "Trends and scores",
+   "baseline_start": 279.739,
+   "baseline_end": 298.164
+  },
+  {
+   "id": "sources",
+   "name": "Source Tracker",
+   "baseline_start": 298.164,
+   "baseline_end": 314.264
+  },
+  {
+   "id": "skills",
+   "name": "Top skills",
+   "baseline_start": 314.264,
+   "baseline_end": 343.989
+  },
+  {
+   "id": "heatmap",
+   "name": "Skills heatmap",
+   "baseline_start": 343.989,
+   "baseline_end": 365.097
+  },
+  {
+   "id": "more",
+   "name": "Downloads and more",
+   "baseline_start": 365.097,
+   "baseline_end": 396.419
+  },
+  {
+   "id": "end",
+   "name": "End",
+   "baseline_start": 396.419,
+   "baseline_end": 406.444
+  }
+ ],
+ "lines": [
+  {
+   "id": "intro-01",
+   "chapter": "intro",
+   "caption": "This is a short guided tour of the national job pipeline dashboard.",
+   "audio": "baseline",
+   "baseline_start": 0.5,
+   "baseline_end": 4.724
+  },
+  {
+   "id": "intro-02",
+   "chapter": "intro",
+   "caption": "It was recorded on {tour_date}. The numbers on the live page change as new postings come in, so what you see here may differ.",
+   "audio": "kokoro",
+   "baseline_start": 5.124,
+   "baseline_end": 15.3,
+   "old_caption": "It was recorded on December 18, 2026. The numbers on the live page change as new postings come in, so what you see here may differ."
+  },
+  {
+   "id": "intro-03",
+   "chapter": "intro",
+   "caption": "The dashboard tracks job postings in four fields: computer science, MBA, data analytics and AI, collected in weekly releases from Jooble and USAJobs.",
+   "audio": "baseline",
+   "baseline_start": 16.6,
+   "baseline_end": 28.333
+  },
+  {
+   "id": "intro-04",
+   "chapter": "intro",
+   "caption": "The menu at the top links to the About page, this national dashboard, the Greater Philadelphia page, the RJLD dashboard and the source code.",
+   "audio": "baseline",
+   "baseline_start": 28.733,
+   "baseline_end": 38.205
+  },
+  {
+   "id": "intro-05",
+   "chapter": "intro",
+   "caption": "The page runs from top to bottom: filters, a job search, a map, summary numbers, charts, and the job listings.",
+   "audio": "baseline",
+   "baseline_start": 38.605,
+   "baseline_end": 46.072
+  },
+  {
+   "id": "intro-06",
+   "chapter": "intro",
+   "caption": "Guided Tour, just under the title, opens short written tips that point to key parts of the page.",
+   "audio": "baseline",
+   "baseline_start": 46.472,
+   "baseline_end": 52.403
+  },
+  {
+   "id": "filters-01",
+   "chapter": "filters",
+   "caption": "The filter bar stays at the top of the screen as you scroll, so you can change the view from anywhere on the page.",
+   "audio": "baseline",
+   "baseline_start": 53.703,
+   "baseline_end": 60.209
+  },
+  {
+   "id": "filters-02",
+   "chapter": "filters",
+   "caption": "Domain picks one field, or All. Tier keeps postings by how relevant they are: high, medium or low.",
+   "audio": "baseline",
+   "baseline_start": 60.609,
+   "baseline_end": 67.457
+  },
+  {
+   "id": "filters-03",
+   "chapter": "filters",
+   "caption": "Source picks Jooble, USAJobs, or all sources.",
+   "audio": "kokoro",
+   "baseline_start": 67.857,
+   "baseline_end": 74.364,
+   "old_caption": "Source picks Jooble or USAJobs, and Era switches between current and historical postings."
+  },
+  {
+   "id": "filters-04",
+   "chapter": "filters",
+   "caption": "Title search looks for words in job titles. Date range limits postings by the date they were collected, or the date they were posted.",
+   "audio": "baseline",
+   "baseline_start": 74.764,
+   "baseline_end": 83.148
+  },
+  {
+   "id": "filters-05",
+   "chapter": "filters",
+   "caption": "On the right, the count shows how many postings match, out of the total.",
+   "audio": "baseline",
+   "baseline_start": 83.548,
+   "baseline_end": 87.729
+  },
+  {
+   "id": "filters-06",
+   "chapter": "filters",
+   "caption": "Each filter you set shows up as a chip under the bar. Here the domain is set to AI, and every chart and number follows it.",
+   "audio": "baseline",
+   "baseline_start": 89.029,
+   "baseline_end": 96.816
+  },
+  {
+   "id": "filters-07",
+   "chapter": "filters",
+   "caption": "Press the x on a chip to remove it, Reset all to clear everything, or Copy link to this view to save the exact view you're looking at.",
+   "audio": "baseline",
+   "baseline_start": 97.216,
+   "baseline_end": 105.365
+  },
+  {
+   "id": "search-01",
+   "chapter": "search",
+   "caption": "The job search finds postings by company, location or skill. You can use any one of them, or combine them.",
+   "audio": "baseline",
+   "baseline_start": 106.665,
+   "baseline_end": 113.833
+  },
+  {
+   "id": "search-02",
+   "chapter": "search",
+   "caption": "Start typing in a box and pick from the list. The number beside each choice is how many postings match it.",
+   "audio": "baseline",
+   "baseline_start": 114.233,
+   "baseline_end": 120.697
+  },
+  {
+   "id": "search-03",
+   "chapter": "search",
+   "caption": "Then press Show jobs. Clear empties the three boxes.",
+   "audio": "baseline",
+   "baseline_start": 121.997,
+   "baseline_end": 125.475
+  },
+  {
+   "id": "search-04",
+   "chapter": "search",
+   "caption": "The results appear in the Job Listings table further down, and they follow the dashboard filters too.",
+   "audio": "baseline",
+   "baseline_start": 126.775,
+   "baseline_end": 132.663
+  },
+  {
+   "id": "search-05",
+   "chapter": "search",
+   "caption": "Each row shows the job title, company, location, field, source, relevance score, tier, the skills found in the posting, and the date.",
+   "audio": "kokoro",
+   "baseline_start": 133.063,
+   "baseline_end": 142.556,
+   "old_caption": "Each row shows the job title, company, location, field, source, era, relevance score, tier, the skills found in the posting, and the date."
+  },
+  {
+   "id": "search-06",
+   "chapter": "search",
+   "caption": "Click a job title to open the original posting. Click the Title, Score or Date heading, or use the Sort menu, to change the order.",
+   "audio": "baseline",
+   "baseline_start": 142.956,
+   "baseline_end": 152.065
+  },
+  {
+   "id": "search-07",
+   "chapter": "search",
+   "caption": "Click a skill tag in a row to filter the dashboard to that skill. A tag with a plus sign stands for more skills; hover over it to see them.",
+   "audio": "baseline",
+   "baseline_start": 153.365,
+   "baseline_end": 162.219
+  },
+  {
+   "id": "search-08",
+   "chapter": "search",
+   "caption": "Results come in pages. Use Previous and Next at the bottom to move through them.",
+   "audio": "baseline",
+   "baseline_start": 162.619,
+   "baseline_end": 167.376
+  },
+  {
+   "id": "map-01",
+   "chapter": "map",
+   "caption": "The Geography panel shows where the jobs are.",
+   "audio": "baseline",
+   "baseline_start": 168.676,
+   "baseline_end": 171.364
+  },
+  {
+   "id": "map-02",
+   "chapter": "map",
+   "caption": "On the left, each hexagon is a state. Darker hexagons have more postings. Click states to filter the whole dashboard to them.",
+   "audio": "baseline",
+   "baseline_start": 171.764,
+   "baseline_end": 179.849
+  },
+  {
+   "id": "map-03",
+   "chapter": "map",
+   "caption": "On the right, each bubble is a city. A bigger bubble means more postings, and its colour shows the field with the most postings there.",
+   "audio": "baseline",
+   "baseline_start": 180.249,
+   "baseline_end": 188.505
+  },
+  {
+   "id": "map-04",
+   "chapter": "map",
+   "caption": "Scroll, or use the plus and minus buttons, to zoom, and drag to move around. The reset button returns to the full view.",
+   "audio": "baseline",
+   "baseline_start": 188.905,
+   "baseline_end": 196.991
+  },
+  {
+   "id": "map-05",
+   "chapter": "map",
+   "caption": "Under the map, the top cities are listed. Click one, or click a bubble, to filter to that city.",
+   "audio": "baseline",
+   "baseline_start": 197.391,
+   "baseline_end": 202.98
+  },
+  {
+   "id": "map-06",
+   "chapter": "map",
+   "caption": "The note at the bottom counts postings that list only a state, or couldn't be placed on the map.",
+   "audio": "baseline",
+   "baseline_start": 203.38,
+   "baseline_end": 208.969
+  },
+  {
+   "id": "map-07",
+   "chapter": "map",
+   "caption": "Here Pennsylvania is selected. The map zooms in to the state, a chip appears under the filter bar, and the rest of the page follows.",
+   "audio": "baseline",
+   "baseline_start": 210.269,
+   "baseline_end": 218.781
+  },
+  {
+   "id": "map-08",
+   "chapter": "map",
+   "caption": "Clear goes back to the whole country. Select All picks every state, which leaves out postings with no state listed, such as remote jobs.",
+   "audio": "baseline",
+   "baseline_start": 219.181,
+   "baseline_end": 228.163
+  },
+  {
+   "id": "summary-01",
+   "chapter": "summary",
+   "caption": "The four boxes count what the filters let through: total postings, postings new in the latest weekly run, postings in the high tier, and the average relevance score.",
+   "audio": "baseline",
+   "baseline_start": 229.463,
+   "baseline_end": 240.364
+  },
+  {
+   "id": "summary-02",
+   "chapter": "summary",
+   "caption": "The relevance score runs from 0 to 12. It shows how closely a posting matches its field's O*NET skill profile. Hover over a question mark for a short explanation.",
+   "audio": "baseline",
+   "baseline_start": 240.764,
+   "baseline_end": 252.113
+  },
+  {
+   "id": "domain-01",
+   "chapter": "domain",
+   "caption": "Postings by Domain counts the postings in each field. Click a bar to filter the dashboard to that field.",
+   "audio": "baseline",
+   "baseline_start": 253.413,
+   "baseline_end": 260.091
+  },
+  {
+   "id": "domain-02",
+   "chapter": "domain",
+   "caption": "Postings by Relevance Tier counts the postings in each tier. High means a score of 6 to 12, medium 4 to 5, and low 2 to 3. Click a bar to show only that tier.",
+   "audio": "baseline",
+   "baseline_start": 260.491,
+   "baseline_end": 272.565
+  },
+  {
+   "id": "domain-03",
+   "chapter": "domain",
+   "caption": "The line in italics under each chart sums it up in one sentence, and it changes with the filters.",
+   "audio": "baseline",
+   "baseline_start": 272.965,
+   "baseline_end": 278.939
+  },
+  {
+   "id": "trend-01",
+   "chapter": "trend",
+   "caption": "Monthly Postings by Domain stacks the fields on top of each other, so the top edge is the total for each month. Hover to see each field's count.",
+   "audio": "baseline",
+   "baseline_start": 280.239,
+   "baseline_end": 289.327
+  },
+  {
+   "id": "trend-02",
+   "chapter": "trend",
+   "caption": "Relevance Score Distribution shows how many postings got each score. A taller bar means more postings, and the colour shows the tier.",
+   "audio": "kokoro",
+   "baseline_start": 289.727,
+   "baseline_end": 297.364,
+   "old_caption": "Relevance Score Distribution shows how many postings got each score. A peak means many postings share that score."
+  },
+  {
+   "id": "sources-01",
+   "chapter": "sources",
+   "caption": "The Source Tracker table shows each source's postings and its share of the total.",
+   "audio": "baseline",
+   "baseline_start": 298.664,
+   "baseline_end": 303.421
+  },
+  {
+   "id": "sources-02",
+   "chapter": "sources",
+   "caption": "O*NET-mapped is the share of postings matched to at least one O*NET skill. The last column counts postings first collected in the most recent run.",
+   "audio": "baseline",
+   "baseline_start": 303.821,
+   "baseline_end": 313.464
+  },
+  {
+   "id": "skills-01",
+   "chapter": "skills",
+   "caption": "Top 15 Required Skills ranks the skills that postings ask for most often. A longer bar means more postings list the skill.",
+   "audio": "baseline",
+   "baseline_start": 314.764,
+   "baseline_end": 323.425
+  },
+  {
+   "id": "skills-02",
+   "chapter": "skills",
+   "caption": "Click a skill to open its spotlight.",
+   "audio": "baseline",
+   "baseline_start": 323.825,
+   "baseline_end": 325.852
+  },
+  {
+   "id": "skills-03",
+   "chapter": "skills",
+   "caption": "The spotlight shows how many postings list the skill, their average relevance score, and a bar for each field.",
+   "audio": "baseline",
+   "baseline_start": 327.152,
+   "baseline_end": 333.851
+  },
+  {
+   "id": "skills-04",
+   "chapter": "skills",
+   "caption": "Below it are sample job titles that ask for the skill. Filter dashboard to this skill applies it everywhere, and Close hides the spotlight.",
+   "audio": "baseline",
+   "baseline_start": 334.251,
+   "baseline_end": 343.189
+  },
+  {
+   "id": "heatmap-01",
+   "chapter": "heatmap",
+   "caption": "The heatmap crosses the 15 most common O*NET skills with the four fields. O*NET skills are the Department of Labor's general skill categories.",
+   "audio": "baseline",
+   "baseline_start": 344.489,
+   "baseline_end": 354.111
+  },
+  {
+   "id": "heatmap-02",
+   "chapter": "heatmap",
+   "caption": "A darker square means more postings in that field list the skill. The scale on the right shows the counts.",
+   "audio": "baseline",
+   "baseline_start": 354.511,
+   "baseline_end": 360.676
+  },
+  {
+   "id": "heatmap-03",
+   "chapter": "heatmap",
+   "caption": "Click a square to filter the dashboard to that field and skill.",
+   "audio": "baseline",
+   "baseline_start": 361.076,
+   "baseline_end": 364.297
+  },
+  {
+   "id": "more-01",
+   "chapter": "more",
+   "caption": "Below the charts, a card links to the Greater Philadelphia page, which ranks that region's jobs by posted salary.",
+   "audio": "baseline",
+   "baseline_start": 365.597,
+   "baseline_end": 373.235
+  },
+  {
+   "id": "more-02",
+   "chapter": "more",
+   "caption": "Data cleaning applied in this view lists the fixes made to the data, such as merged employer spellings and removed duplicates.",
+   "audio": "baseline",
+   "baseline_start": 373.635,
+   "baseline_end": 381.805
+  },
+  {
+   "id": "more-03",
+   "chapter": "more",
+   "caption": "Download CSV, JSON or XLSX saves the postings that match your current filters.",
+   "audio": "baseline",
+   "baseline_start": 382.205,
+   "baseline_end": 388.883
+  },
+  {
+   "id": "more-04",
+   "chapter": "more",
+   "caption": "The footer shows which weekly releases the page is built from, how many records it holds, and the sources.",
+   "audio": "baseline",
+   "baseline_start": 389.283,
+   "baseline_end": 395.619
+  },
+  {
+   "id": "end-01",
+   "chapter": "end",
+   "caption": "That's the tour. Press Guided Tour at the top for quick tips, or press Watch video beside any section to jump back to that part of this video.",
+   "audio": "baseline",
+   "baseline_start": 396.919,
+   "baseline_end": 405.644
+  }
+ ]
+}

@@ -1,8 +1,8 @@
 {
-  "tour_date": "December 22, 2026",
+  "tour_date": "December 25, 2026",
   "snapshot": {
-    "date": "December 22, 2026",
-    "gh_pages_commit": "805ed80248580e6996feefcdf3df31a135ea51bd",
+    "date": "December 25, 2026",
+    "gh_pages_commit": "dd70e8adc304dfcaad473f1c06bc41d054e7d811",
     "note": "Footage is captured from this gh-pages commit (the deployed site, data included). The date is printed on every page shot as the capture date of the figures."
   },
   "voice": {
