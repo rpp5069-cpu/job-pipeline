@@ -9,8 +9,9 @@ name: Tour refresh
 
 on:
   push:
-    branches: [main]
+    branches: [main, tour-refresh-workflow]   # TEMPORARY test trigger; removed before review
     paths:
+      - '.github/workflows/tour-refresh.yml'
       - 'dashboard/philly.html'
       - 'dashboard/index.html'
   workflow_dispatch:
