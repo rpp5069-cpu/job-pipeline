@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-25 (later)
+
+### Jooble posting text taken off GitHub Pages
+
+- `data/latest.json` on GitHub Pages no longer includes the `description` field for Jooble postings (2,572 records in the Dec 21 file). Jooble's API snippets may not be redistributed. USAJOBS records are unchanged, and the dashboard never read this field, so no chart or table changes.
+- The full MASTER CSV, XLSX and JSON copies under `job_outputs/` and `job_pipeline_work/` are no longer published.
+- Both deploy workflows now run `scripts/strip_jooble_text.py` and exclude those folders, so later weekly runs stay the same.
+- Added a README.
+
 ## 2026-12-25
 
 ### Site review fixes (Greater Philadelphia page, national dashboard, About page)
