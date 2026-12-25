@@ -657,6 +657,10 @@ test.describe('philly.html — entry-level and senior tables', () => {
 
 test.describe('philly.html — video tour', () => {
   test('Entry vs. senior tab opens the revised tour at its chapter', async ({ page }) => {
+    // Same mock data as loadPhilly(): data/*.json only exists on gh-pages.
+    await page.route('**/data/all.json',        r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(mockData) }));
+    await page.route('**/data/latest.json',     r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(mockData) }));
+    await page.route('**/data/philly_all.json', r => r.fulfill({ status: 404, body: 'not found' }));
     await page.goto('/dashboard/philly.html#tab=levels');
     await page.waitForSelector('#app:not([hidden])');
     await page.locator('#p-levels [data-watch="levels"]').click();
@@ -665,6 +669,9 @@ test.describe('philly.html — video tour', () => {
     await expect(page.locator('#tour-link')).toHaveAttribute('href', /media\/philly-walkthrough\.mp4$/);
     await expect(page.locator('#tour-chapters [data-t="levels"]')).toHaveText('Entry vs. senior');
     await expect(page.locator('.tour-note')).toContainText(/Recorded on [A-Z][a-z]+ \d{1,2}, \d{4}\./);
+    // Playwright's own Chromium has no H.264, so the video cannot play there.
+    const canPlayMp4 = await page.evaluate(() => document.createElement('video').canPlayType('video/mp4; codecs="avc1.42E01E"') !== '');
+    test.skip(!canPlayMp4, 'needs Google Chrome to play MP4: set CHROME_PATH');
     await page.waitForFunction(() => document.getElementById('tour-video').currentTime > 130, null, { timeout: 20000 });
   });
 });
