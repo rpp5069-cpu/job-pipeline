@@ -52,6 +52,7 @@ jobs:
           if [ -n "$latest" ]; then
             cp "$latest" data/latest.json
             echo "Copied $latest → data/latest.json"
+            python scripts/strip_jooble_text.py data/latest.json
           else
             echo "No MASTER JSON found in job_outputs/outputs/"
             exit 1
@@ -81,7 +82,8 @@ jobs:
           force_orphan: true
           keep_files: true
           # gha-creds-*.json is the short-lived Google sign-in file written by the auth step: never publish it
-          exclude_assets: '.github,analysis,gha-creds-*.json'
+          # job_outputs/ and job_pipeline_work/ hold the full MASTER files with Jooble text: never publish them
+          exclude_assets: '.github,analysis,job_outputs,job_pipeline_work,*.ipynb,gha-creds-*.json'
       - name: Upload master files to Google Drive
         # After the release, so a Drive problem can never block publishing the data.
         # Uploads as the folder owner via OAuth (see scripts/get_drive_refresh_token.py); a failure is

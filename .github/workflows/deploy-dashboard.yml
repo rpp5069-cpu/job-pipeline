@@ -35,6 +35,7 @@ jobs:
           git fetch origin gh-pages
           mkdir -p data
           git show origin/gh-pages:data/latest.json > data/latest.json 2>/dev/null || echo "No existing data found, skipping"
+          if [ -s data/latest.json ]; then python scripts/strip_jooble_text.py data/latest.json; fi
           git show origin/gh-pages:data/all.json > /tmp/prev_all.json 2>/dev/null || rm -f /tmp/prev_all.json
 
       - name: Build cumulative dashboard data (every release since June)
@@ -55,4 +56,4 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: .
           keep_files: true
-          exclude_assets: '.github,analysis,*.ipynb,*.py,*.sh,*.json.example,gha-creds-*.json'
+          exclude_assets: '.github,analysis,job_outputs,job_pipeline_work,*.ipynb,*.py,*.sh,*.json.example,gha-creds-*.json'
