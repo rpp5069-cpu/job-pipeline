@@ -29,7 +29,7 @@ python tools/video-tour/commit_tour_run.py RUN_ID
 
 `RUN_ID` is the number at the end of the run's address. This needs the GitHub CLI (`gh`) signed in. Without it, download **tour-files** from the run page and pass the zip: `python tools/video-tour/commit_tour_run.py tour-files.zip`.
 
-It applies the patch, refuses if those files have changed since the run, makes one commit under your own git name and pushes nothing. Pushing it to `main` publishes the tours.
+It applies the patch (it refuses if those files have since changed in the same places; then run the workflow again), makes one commit under your own git name and pushes nothing. Pushing it to `main` publishes the tours.
 
 ## Changing what the tour says
 

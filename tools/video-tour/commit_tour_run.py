@@ -5,7 +5,7 @@
 
 Run it from the repository root, on the branch you want the tour on (usually an up-to-date main). It applies the run's
 patch (both tours' MP4s and captions, the chapter times and dates in the two pages, the kits' timelines, snapshot and
-script audio flags), refuses if your checkout has moved on in those files since the run, then makes one commit and
+script audio flags), refuses if those files have since changed in the same places (then rerun the workflow), then makes one commit and
 prints it. Push when you're ready to publish.
 """
 import json, os, shutil, subprocess, sys, tempfile, zipfile
