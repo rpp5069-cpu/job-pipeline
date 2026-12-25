@@ -1,0 +1,1362 @@
+{
+ "note": "Source of the national tour narration and footage (dashboard/media/dashboard-walkthrough.mp4). Each line: caption (what viewers read), optional spoken, audio (\"baseline\" = reuse the line from the current MP4, \"kokoro\" = generate it) and beats (from which word the footage changes, and what it shows). {tour_date} is filled from config.json. See README.md.",
+ "chapters": [
+  {
+   "id": "intro",
+   "name": "Welcome"
+  },
+  {
+   "id": "filters",
+   "name": "Filters"
+  },
+  {
+   "id": "search",
+   "name": "Job search"
+  },
+  {
+   "id": "map",
+   "name": "Map"
+  },
+  {
+   "id": "summary",
+   "name": "Summary"
+  },
+  {
+   "id": "domain",
+   "name": "Domain and tier"
+  },
+  {
+   "id": "trend",
+   "name": "Trends and scores"
+  },
+  {
+   "id": "sources",
+   "name": "Source Tracker"
+  },
+  {
+   "id": "skills",
+   "name": "Top skills"
+  },
+  {
+   "id": "heatmap",
+   "name": "Skills heatmap"
+  },
+  {
+   "id": "more",
+   "name": "Downloads and more"
+  },
+  {
+   "id": "end",
+   "name": "End"
+  }
+ ],
+ "lines": [
+  {
+   "id": "intro-01",
+   "chapter": "intro",
+   "caption": "This is a short guided tour of the national job pipeline dashboard.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "card:title"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "intro-02",
+   "chapter": "intro",
+   "caption": "It was recorded on {tour_date}. The numbers on the live page change as new postings come in, so what you see here may differ.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "card:title"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "intro-03",
+   "chapter": "intro",
+   "caption": "The dashboard tracks job postings in four fields: computer science, MBA, data analytics and AI, collected in weekly releases from Jooble and USAJobs.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "top",
+      "hl:.site-header"
+     ]
+    },
+    {
+     "on": "fields:",
+     "do": [
+      "hl:#domain-toggle"
+     ]
+    },
+    {
+     "on": "weekly",
+     "do": [
+      "hl:#source-select"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "intro-04",
+   "chapter": "intro",
+   "caption": "The menu at the top links to the About page, this national dashboard, the Greater Philadelphia page, the RJLD dashboard and the source code.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:nav.site-nav .site-nav-links"
+     ]
+    },
+    {
+     "on": "About",
+     "do": [
+      "hl:navlink:About"
+     ]
+    },
+    {
+     "on": "national",
+     "do": [
+      "hl:nav.site-nav a[aria-current=\"page\"]"
+     ]
+    },
+    {
+     "on": "Greater",
+     "do": [
+      "hl:navlink:Greater"
+     ]
+    },
+    {
+     "on": "RJLD",
+     "do": [
+      "hl:navlink:RJLD"
+     ]
+    },
+    {
+     "on": "source",
+     "do": [
+      "hl:navlink:Source"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "intro-05",
+   "chapter": "intro",
+   "caption": "The page runs from top to bottom: filters, a job search, a map, summary numbers, charts, and the job listings.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:.site-header"
+     ]
+    },
+    {
+     "on": "filters,",
+     "do": [
+      "hl:#filter-strip"
+     ]
+    },
+    {
+     "on": "search,",
+     "do": [
+      "hl:#lf-search-panel"
+     ]
+    },
+    {
+     "on": "map,",
+     "do": [
+      "scroll:#geo-filter-panel",
+      "hl:#geo-filter-panel"
+     ]
+    },
+    {
+     "on": "summary",
+     "do": [
+      "hl:.kpi-strip"
+     ]
+    },
+    {
+     "on": "charts,",
+     "do": [
+      "scroll:.chart-grid",
+      "hl:#card-domain, #card-tier"
+     ]
+    },
+    {
+     "on": "listings.",
+     "do": [
+      "scroll:#listings-panel",
+      "hl:#listings-panel"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "intro-06",
+   "chapter": "intro",
+   "caption": "Guided Tour, just under the title, opens short written tips that point to key parts of the page.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "top",
+      "hl:#tour-toggle"
+     ]
+    },
+    {
+     "on": "tips",
+     "do": [
+      "click:#tour-toggle",
+      "top",
+      "hl:#tour-bar"
+     ]
+    },
+    {
+     "on": "key",
+     "do": [
+      "hl:#tour-bar, #domain-toggle"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "filters-01",
+   "chapter": "filters",
+   "caption": "The filter bar stays at the top of the screen as you scroll, so you can change the view from anywhere on the page.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "click:#tour-toggle",
+      "top",
+      "hl:.filter-sticky"
+     ]
+    },
+    {
+     "on": "scroll,",
+     "do": [
+      "scroll:#card-trend",
+      "hl:.filter-sticky"
+     ]
+    },
+    {
+     "on": "anywhere",
+     "do": [
+      "scroll:#card-heatmap",
+      "hl:.filter-sticky"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "filters-02",
+   "chapter": "filters",
+   "caption": "Domain picks one field, or All. Tier keeps postings by how relevant they are: high, medium or low.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "top",
+      "hl:#domain-toggle"
+     ]
+    },
+    {
+     "on": "All.",
+     "do": [
+      "hl:#domain-toggle [data-val=\"ALL\"]"
+     ]
+    },
+    {
+     "on": "Tier",
+     "do": [
+      "hl:.check-group"
+     ]
+    },
+    {
+     "on": "high,",
+     "do": [
+      "hl:.check-group"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "filters-03",
+   "chapter": "filters",
+   "caption": "Source picks Jooble, USAJobs, or all sources.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:#source-select"
+     ]
+    },
+    {
+     "on": "all",
+     "do": [
+      "hl:#source-select"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "filters-04",
+   "chapter": "filters",
+   "caption": "Title search looks for words in job titles. Date range limits postings by the date they were collected, or the date they were posted.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:#keyword-input"
+     ]
+    },
+    {
+     "on": "Date",
+     "do": [
+      "hl:.date-range-group"
+     ]
+    },
+    {
+     "on": "collected,",
+     "do": [
+      "hl:#date-basis"
+     ]
+    },
+    {
+     "on": "posted.",
+     "do": [
+      "hl:#date-basis"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "filters-05",
+   "chapter": "filters",
+   "caption": "On the right, the count shows how many postings match, out of the total.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:.filter-count"
+     ]
+    },
+    {
+     "on": "total.",
+     "do": [
+      "hl:#result-total"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "filters-06",
+   "chapter": "filters",
+   "caption": "Each filter you set shows up as a chip under the bar. Here the domain is set to AI, and every chart and number follows it.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "domain:AI",
+      "hl:.af-chip"
+     ]
+    },
+    {
+     "on": "Here",
+     "do": [
+      "hl:#domain-toggle [data-val=\"AI\"]"
+     ]
+    },
+    {
+     "on": "every",
+     "do": [
+      "scroll:.kpi-strip",
+      "hl:.kpi-strip, #card-domain, #card-tier"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "filters-07",
+   "chapter": "filters",
+   "caption": "Press the x on a chip to remove it, Reset all to clear everything, or Copy link to this view to save the exact view you're looking at.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "top",
+      "hl:.af-chip button"
+     ]
+    },
+    {
+     "on": "Reset",
+     "do": [
+      "hl:#af-reset"
+     ]
+    },
+    {
+     "on": "Copy",
+     "do": [
+      "hl:#af-copy"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "search-01",
+   "chapter": "search",
+   "caption": "The job search finds postings by company, location or skill. You can use any one of them, or combine them.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "click:#af-reset",
+      "scroll:#lf-search-panel",
+      "hl:#lf-search-panel"
+     ]
+    },
+    {
+     "on": "company,",
+     "do": [
+      "hl:#combo-company"
+     ]
+    },
+    {
+     "on": "location",
+     "do": [
+      "hl:#combo-location"
+     ]
+    },
+    {
+     "on": "skill.",
+     "do": [
+      "hl:#combo-skill"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "search-02",
+   "chapter": "search",
+   "caption": "Start typing in a box and pick from the list. The number beside each choice is how many postings match it.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "type:#lf-skill=Pyth",
+      "hl:#combo-skill, #lf-skill-list"
+     ]
+    },
+    {
+     "on": "number",
+     "do": [
+      "hl:#lf-skill-list .n"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "search-03",
+   "chapter": "search",
+   "caption": "Then press Show jobs. Clear empties the three boxes.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "pick:skill",
+      "hl:#lf-submit"
+     ]
+    },
+    {
+     "on": "Clear",
+     "do": [
+      "hl:#lf-reset"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "search-04",
+   "chapter": "search",
+   "caption": "The results appear in the Job Listings table further down, and they follow the dashboard filters too.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "click:#lf-submit",
+      "scroll:#listings-panel",
+      "hl:.listings-table"
+     ]
+    },
+    {
+     "on": "filters",
+     "do": [
+      "hl:.filter-sticky"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "search-05",
+   "chapter": "search",
+   "caption": "Each row shows the job title, company, location, field, source, relevance score, tier, the skills found in the posting, and the date.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:#listings-body tr:first-child"
+     ]
+    },
+    {
+     "on": "title,",
+     "do": [
+      "hl:col:.listings-table:Job title"
+     ]
+    },
+    {
+     "on": "company,",
+     "do": [
+      "hl:col:.listings-table:Company"
+     ]
+    },
+    {
+     "on": "location,",
+     "do": [
+      "hl:col:.listings-table:Location"
+     ]
+    },
+    {
+     "on": "field,",
+     "do": [
+      "hl:col:.listings-table:Domain"
+     ]
+    },
+    {
+     "on": "source,",
+     "do": [
+      "hl:col:.listings-table:Source"
+     ]
+    },
+    {
+     "on": "score,",
+     "do": [
+      "hl:col:.listings-table:Score"
+     ]
+    },
+    {
+     "on": "tier,",
+     "do": [
+      "hl:col:.listings-table:Tier"
+     ]
+    },
+    {
+     "on": "skills",
+     "do": [
+      "hl:col:.listings-table:Skills"
+     ]
+    },
+    {
+     "on": "date.",
+     "do": [
+      "hl:col:.listings-table:Date"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "search-06",
+   "chapter": "search",
+   "caption": "Click a job title to open the original posting. Click the Title, Score or Date heading, or use the Sort menu, to change the order.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:#listings-body tr:first-child td:first-child a"
+     ]
+    },
+    {
+     "on": "Title,",
+     "do": [
+      "hl:th[data-col=\"title\"]"
+     ]
+    },
+    {
+     "on": "Score",
+     "do": [
+      "hl:th[data-col=\"score\"]"
+     ]
+    },
+    {
+     "on": "Date",
+     "do": [
+      "hl:th[data-col=\"date\"]"
+     ]
+    },
+    {
+     "on": "Sort",
+     "do": [
+      "hl:#sort-select"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "search-07",
+   "chapter": "search",
+   "caption": "Click a skill tag in a row to filter the dashboard to that skill. A tag with a plus sign stands for more skills; hover over it to see them.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:#listings-body tr:first-child .skill-chip[data-skill]"
+     ]
+    },
+    {
+     "on": "plus",
+     "do": [
+      "hl:#listings-body .skill-more"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "search-08",
+   "chapter": "search",
+   "caption": "Results come in pages. Use Previous and Next at the bottom to move through them.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "scroll:.listings-footer",
+      "hl:#listings-info"
+     ]
+    },
+    {
+     "on": "Previous",
+     "do": [
+      "hl:#pager-prev"
+     ]
+    },
+    {
+     "on": "Next",
+     "do": [
+      "hl:#pager-next"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "map-01",
+   "chapter": "map",
+   "caption": "The Geography panel shows where the jobs are.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "scroll:#geo-filter-panel",
+      "hl:#geo-filter-panel"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "map-02",
+   "chapter": "map",
+   "caption": "On the left, each hexagon is a state. Darker hexagons have more postings. Click states to filter the whole dashboard to them.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:.geo-left"
+     ]
+    },
+    {
+     "on": "Darker",
+     "do": [
+      "hl:.geo-legend"
+     ]
+    },
+    {
+     "on": "Click",
+     "do": [
+      "hl:#state-map-container"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "map-03",
+   "chapter": "map",
+   "caption": "On the right, each bubble is a city. A bigger bubble means more postings, and its colour shows the field with the most postings there.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:#city-map"
+     ]
+    },
+    {
+     "on": "colour",
+     "do": [
+      "hl:#city-legend"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "map-04",
+   "chapter": "map",
+   "caption": "Scroll, or use the plus and minus buttons, to zoom, and drag to move around. The reset button returns to the full view.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:#city-map"
+     ]
+    },
+    {
+     "on": "plus",
+     "do": [
+      "hl:#city-zoom-in, #city-zoom-out"
+     ]
+    },
+    {
+     "on": "drag",
+     "do": [
+      "click:#city-zoom-in",
+      "hl:#city-map"
+     ]
+    },
+    {
+     "on": "reset",
+     "do": [
+      "hl:#city-zoom-reset"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "map-05",
+   "chapter": "map",
+   "caption": "Under the map, the top cities are listed. Click one, or click a bubble, to filter to that city.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "click:#city-zoom-reset",
+      "hl:#city-top"
+     ]
+    },
+    {
+     "on": "bubble,",
+     "do": [
+      "hl:#city-map"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "map-06",
+   "chapter": "map",
+   "caption": "The note at the bottom counts postings that list only a state, or couldn't be placed on the map.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:#city-map-note"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "map-07",
+   "chapter": "map",
+   "caption": "Here Pennsylvania is selected. The map zooms in to the state, a chip appears under the filter bar, and the rest of the page follows.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "state:PA",
+      "scroll:#geo-filter-panel",
+      "hl:hexg:PA"
+     ]
+    },
+    {
+     "on": "map",
+     "do": [
+      "hl:#city-map"
+     ]
+    },
+    {
+     "on": "chip",
+     "do": [
+      "hl:.af-chip"
+     ]
+    },
+    {
+     "on": "rest",
+     "do": [
+      "hl:.filter-count"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "map-08",
+   "chapter": "map",
+   "caption": "Clear goes back to the whole country. Select All picks every state, which leaves out postings with no state listed, such as remote jobs.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:#geo-clear"
+     ]
+    },
+    {
+     "on": "whole",
+     "do": [
+      "click:#geo-clear",
+      "scroll:#geo-filter-panel",
+      "hl:#geo-filter-panel"
+     ]
+    },
+    {
+     "on": "Select",
+     "do": [
+      "hl:#geo-select-all"
+     ]
+    },
+    {
+     "on": "remote",
+     "do": [
+      "hl:#geo-select-all"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "summary-01",
+   "chapter": "summary",
+   "caption": "The four boxes count what the filters let through: total postings, postings new in the latest weekly run, postings in the high tier, and the average relevance score.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "scroll:.kpi-strip",
+      "hl:.kpi-strip"
+     ]
+    },
+    {
+     "on": "total",
+     "do": [
+      "hl:card:#kpi-total"
+     ]
+    },
+    {
+     "on": "new",
+     "do": [
+      "hl:card:#kpi-new"
+     ]
+    },
+    {
+     "on": "high",
+     "do": [
+      "hl:card:#kpi-high"
+     ]
+    },
+    {
+     "on": "average",
+     "do": [
+      "hl:card:#kpi-avg"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "summary-02",
+   "chapter": "summary",
+   "caption": "The relevance score runs from 0 to 12. It shows how closely a posting matches its field's O*NET skill profile. Hover over a question mark for a short explanation.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:card:#kpi-avg"
+     ]
+    },
+    {
+     "on": "Hover",
+     "do": [
+      "hl:hint:#kpi-avg"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "domain-01",
+   "chapter": "domain",
+   "caption": "Postings by Domain counts the postings in each field. Click a bar to filter the dashboard to that field.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "scroll:#card-domain",
+      "hl:#card-domain"
+     ]
+    },
+    {
+     "on": "Click",
+     "do": [
+      "hl:plotarea:#chart-domain"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "domain-02",
+   "chapter": "domain",
+   "caption": "Postings by Relevance Tier counts the postings in each tier. High means a score of 6 to 12, medium 4 to 5, and low 2 to 3. Click a bar to show only that tier.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:#card-tier"
+     ]
+    },
+    {
+     "on": "High",
+     "do": [
+      "hl:plotarea:#chart-tier"
+     ]
+    },
+    {
+     "on": "Click",
+     "do": [
+      "hl:plotarea:#chart-tier"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "domain-03",
+   "chapter": "domain",
+   "caption": "The line in italics under each chart sums it up in one sentence, and it changes with the filters.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:#insight-domain, #insight-tier"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "trend-01",
+   "chapter": "trend",
+   "caption": "Monthly Postings by Domain stacks the fields on top of each other, so the top edge is the total for each month. Hover to see each field's count.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "scroll:#card-trend",
+      "hl:#card-trend"
+     ]
+    },
+    {
+     "on": "edge",
+     "do": [
+      "hl:plotarea:#chart-trend"
+     ]
+    },
+    {
+     "on": "Hover",
+     "do": [
+      "hl:plotarea:#chart-trend"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "trend-02",
+   "chapter": "trend",
+   "caption": "Relevance Score Distribution shows how many postings got each score. A taller bar means more postings, and the colour shows the tier.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:#card-score"
+     ]
+    },
+    {
+     "on": "taller",
+     "do": [
+      "hl:plotarea:#chart-score"
+     ]
+    },
+    {
+     "on": "colour",
+     "do": [
+      "hl:#chart-score"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sources-01",
+   "chapter": "sources",
+   "caption": "The Source Tracker table shows each source's postings and its share of the total.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "scroll:#card-source",
+      "hl:#card-source"
+     ]
+    },
+    {
+     "on": "share",
+     "do": [
+      "hl:col:#tracker-source:Share"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sources-02",
+   "chapter": "sources",
+   "caption": "O*NET-mapped is the share of postings matched to at least one O*NET skill. The last column counts postings first collected in the most recent run.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:col:#tracker-source:O*NET"
+     ]
+    },
+    {
+     "on": "last",
+     "do": [
+      "hl:lastcol:#tracker-source"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "skills-01",
+   "chapter": "skills",
+   "caption": "Top 15 Required Skills ranks the skills that postings ask for most often. A longer bar means more postings list the skill.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "scroll:#card-skills",
+      "hl:#card-skills"
+     ]
+    },
+    {
+     "on": "longer",
+     "do": [
+      "hl:plotarea:#chart-skills"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "skills-02",
+   "chapter": "skills",
+   "caption": "Click a skill to open its spotlight.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:plotarea:#chart-skills"
+     ]
+    },
+    {
+     "on": "spotlight.",
+     "do": [
+      "spot:Python",
+      "scroll:#spotlight-panel",
+      "hl:#spotlight-panel"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "skills-03",
+   "chapter": "skills",
+   "caption": "The spotlight shows how many postings list the skill, their average relevance score, and a bar for each field.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:#spotlight-panel"
+     ]
+    },
+    {
+     "on": "many",
+     "do": [
+      "hl:#spotlight-title, #spotlight-meta"
+     ]
+    },
+    {
+     "on": "bar",
+     "do": [
+      "hl:#chart-spotlight"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "skills-04",
+   "chapter": "skills",
+   "caption": "Below it are sample job titles that ask for the skill. Filter dashboard to this skill applies it everywhere, and Close hides the spotlight.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:#spotlight-pills"
+     ]
+    },
+    {
+     "on": "Filter",
+     "do": [
+      "hl:#spotlight-filter"
+     ]
+    },
+    {
+     "on": "Close",
+     "do": [
+      "hl:#spotlight-close"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "heatmap-01",
+   "chapter": "heatmap",
+   "caption": "The heatmap crosses the 15 most common O*NET skills with the four fields. O*NET skills are the Department of Labor's general skill categories.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "click:#spotlight-close",
+      "scroll:#card-heatmap",
+      "hl:#card-heatmap"
+     ]
+    },
+    {
+     "on": "skills",
+     "do": [
+      "hl:ylabels:#chart-heatmap"
+     ]
+    },
+    {
+     "on": "fields.",
+     "do": [
+      "hl:xlabels:#chart-heatmap"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "heatmap-02",
+   "chapter": "heatmap",
+   "caption": "A darker square means more postings in that field list the skill. The scale on the right shows the counts.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:plotarea:#chart-heatmap"
+     ]
+    },
+    {
+     "on": "scale",
+     "do": [
+      "hl:colorbar:#chart-heatmap"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "heatmap-03",
+   "chapter": "heatmap",
+   "caption": "Click a square to filter the dashboard to that field and skill.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "hl:plotarea:#chart-heatmap"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "more-01",
+   "chapter": "more",
+   "caption": "Below the charts, a card links to the Greater Philadelphia page, which ranks that region's jobs by posted salary.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "scroll:#phl-pay",
+      "hl:#phl-pay"
+     ]
+    },
+    {
+     "on": "links",
+     "do": [
+      "hl:#phl-pay a"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "more-02",
+   "chapter": "more",
+   "caption": "Data cleaning applied in this view lists the fixes made to the data, such as merged employer spellings and removed duplicates.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "open:#data-notes",
+      "scroll:#data-notes",
+      "hl:#data-notes"
+     ]
+    },
+    {
+     "on": "merged",
+     "do": [
+      "hl:#data-notes-list"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "more-03",
+   "chapter": "more",
+   "caption": "Download CSV, JSON or XLSX saves the postings that match your current filters.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "scroll:#export-panel",
+      "hl:#export-panel"
+     ]
+    },
+    {
+     "on": "CSV,",
+     "do": [
+      "hl:#export-csv"
+     ]
+    },
+    {
+     "on": "JSON",
+     "do": [
+      "hl:#export-json"
+     ]
+    },
+    {
+     "on": "XLSX",
+     "do": [
+      "hl:#export-xlsx"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "more-04",
+   "chapter": "more",
+   "caption": "The footer shows which weekly releases the page is built from, how many records it holds, and the sources.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "scroll:#site-footer",
+      "hl:#site-footer"
+     ]
+    },
+    {
+     "on": "records",
+     "do": [
+      "hl:par:#footer-records"
+     ]
+    },
+    {
+     "on": "sources.",
+     "do": [
+      "hl:par:#footer-sources"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "end-01",
+   "chapter": "end",
+   "caption": "That's the tour. Press Guided Tour at the top for quick tips, or press Watch video beside any section to jump back to that part of this video.",
+   "audio": "baseline",
+   "beats": [
+    {
+     "on": null,
+     "do": [
+      "card:end"
+     ]
+    }
+   ]
+  }
+ ]
+}

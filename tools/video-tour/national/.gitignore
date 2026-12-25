@@ -1,0 +1,4 @@
+# everything generated or downloaded by the kit stays out of git
+work/
+node_modules/
+__pycache__/
