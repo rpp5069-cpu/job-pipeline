@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-25
+
+### Video tours — both rebuilt for the Dec 25 site
+
+Both narrated tours were rebuilt from the deployed site at gh-pages `dd70e8a` (tour date and snapshot date December 25, 2026). Not yet published.
+
+- **Greater Philadelphia** (`dashboard/media/philly-walkthrough.mp4`): **7:48**, 13 chapters (was 7:41). Every chapter has new footage. Lines `top-04` (reworded for the new 3+ default) and `intro-02` (new date) have new Kokoro narration; the other lines reuse their audio. Chapter times and the "Recorded on" date in `dashboard/philly.html` are updated. From the Entry vs. senior chapter on, the footage shows Titles ranked with set to 1+, as `top-04` tells viewers to do.
+- **National dashboard** (`dashboard/media/dashboard-walkthrough.mp4`): **6:41**, 12 chapters (was 6:46). New kit in `tools/video-tour/national` (copied from the Philadelphia kit, with beats for all 50 lines and a README). Every line was generated fresh with Kokoro (af_heart, speed 0.9), and all footage recaptured, so the Era filter no longer appears. Captions are unchanged from `script.json`. `VT_CHAPTERS`, `VT_NAMES` and the "Recorded on" date in `dashboard/index.html` are updated.
+
+`verify_player.js` passes for both pages at desktop and phone widths. The page tests' "video tour" test passes in Google Chrome with a server that answers Range requests; Playwright's own Chromium can't play MP4, and the config's `python -m http.server` can't seek, so it fails there.
+
 ## 2026-12-25 (later)
 
 ### Jooble posting text taken off GitHub Pages

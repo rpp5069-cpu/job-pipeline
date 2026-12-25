@@ -1,0 +1,70 @@
+{
+  "tour_date": "December 25, 2026",
+  "snapshot": {
+    "date": "December 25, 2026",
+    "gh_pages_commit": "dd70e8adc304dfcaad473f1c06bc41d054e7d811",
+    "note": "Footage is captured from this gh-pages commit (the deployed site, data included). The date is printed on every page shot as the capture date of the figures."
+  },
+  "voice": {
+    "engine": "kokoro-onnx",
+    "engine_version": "0.6.1",
+    "model": "kokoro-v1.0.onnx",
+    "voices": "voices-v1.0.bin",
+    "models_url": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/",
+    "voice": "af_heart",
+    "speed": 0.9,
+    "lang": "en-us",
+    "native_rate": 24000
+  },
+  "mix": {
+    "sample_rate": 48000,
+    "resampler": "soxr",
+    "gain": 0.92,
+    "channels": 1,
+    "audio_codec": "aac",
+    "audio_bitrate": "128k",
+    "cut_pad_before_s": 0.08,
+    "cut_pad_after_s": 0.12,
+    "fade_ms": 12
+  },
+  "substitutions": [
+    [
+      "O*NET",
+      "O-net"
+    ],
+    [
+      "$150,000",
+      "150,000 dollars"
+    ],
+    [
+      " vs. ",
+      " versus "
+    ]
+  ],
+  "video": {
+    "width": 1280,
+    "height": 832,
+    "page_height": 720,
+    "fps": 30,
+    "codec": "libx264",
+    "preset": "veryfast",
+    "crf": 20,
+    "crossfade_s": 0.4
+  },
+  "timing": {
+    "chars_per_second": 15.2,
+    "gap_s": 0.4,
+    "gap_after_first_line_s": 1.3,
+    "chapter_lead_s": 0.5,
+    "chapter_tail_s": 0.8
+  },
+  "baseline": {
+    "mp4": "dashboard/media/dashboard-walkthrough.mp4",
+    "timeline": "tools/video-tour/national/baseline_timeline.json"
+  },
+  "page": {
+    "file": "dashboard.html",
+    "source": "dashboard/index.html",
+    "url": "https://rpp5069-cpu.github.io/job-pipeline/dashboard.html"
+  }
+}

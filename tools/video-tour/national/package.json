@@ -1,0 +1,17 @@
+{
+  "name": "national-video-tour",
+  "private": true,
+  "description": "Capture and check tools for the national dashboard video tour",
+  "scripts": {
+    "capture": "node capture.js",
+    "verify": "node verify_player.js"
+  },
+  "devDependencies": {
+    "@fontsource/dm-sans": "5.3.1",
+    "@fontsource/inter": "5.3.2",
+    "http-server": "14.1.1",
+    "playwright": "1.66.1",
+    "plotly.js-dist-min": "2.35.2",
+    "sane-topojson": "4.0.0"
+  }
+}
