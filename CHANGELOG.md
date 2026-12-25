@@ -1,12 +1,38 @@
 # Changelog
 
+## 2026-12-25
+
+### Site review fixes (Greater Philadelphia page, national dashboard, About page)
+
+**Greater Philadelphia page (`dashboard/philly.html`)**
+- The Philadelphia-area collection now goes through the same employer merge and repeat check as the weekly data (`normalizePostings()`). Before, 76 employers appeared under two or more spellings (for example Lockheed Martin and Lockheed Martin Corporation) and 8 postings were counted twice. A remote job that Jooble lists once per town searched is now counted once, keeping the copy listed in one of the five counties.
+- Postings whose employer is a placeholder ("Unknown Company", "Confidential", "Indeed" and similar) show as "Employer not named" and are left out of employer counts, the Employers ranking and the radar's employer measure.
+- "Titles ranked with" now defaults to 3+ salaried postings, so a single unusual posting can't top the ranking. Old links with `min=1` or `min=2` still work. The entry-level table lists every entry-level title, because there are few.
+- A title that is only a rank or a one-word prefix ("Director, Corporate Strategy", "Cyber - AI Engineer") keeps its second part, so different director or Cyber jobs are no longer ranked as one title.
+- Skills: the Skills tab opens on technical skills, and the "Key skills" column lists technical skills only (O*NET skills stay in the CSV).
+- Pay flows (Sankey): pay bands are fixed in order, highest at the top, with shorter labels and smaller text on phones.
+
+**National dashboard (`dashboard/index.html`)**
+- The map note now counts postings with no state listed (remote or nationwide), so its figures add up to the total.
+- Monthly Postings by Domain marks the newest month as partial ("Dec 2026 (1–21)") and says so under the chart.
+- Relevance Score Distribution is a bar per score, coloured by tier, instead of a smoothed curve.
+- The Era filter and the Era column are removed (only 71 of 84,554 postings were historical); old links with `era=` still filter.
+- The footer shows the latest run as a date instead of the file name, and the loader no longer shows a downloaded size larger than the total for compressed downloads.
+
+**About page (`dashboard/about.html`)**
+- Relevance tiers now match the dashboard and data: Low 2–3, Medium 4–5, High 6–12 (the page said High started at 8). Removed the "two time epochs" wording and added data analytics to the opening line.
+
+**Checked:** the changed pages were run on a copy of the published data (gh-pages `686cc70`, Dec 24) at desktop and phone widths, with no script errors on any tab.
+
 ## 2026-12-22
 
 ### Greater Philadelphia dashboard — revised video tour
 
 The video tour (`dashboard/media/philly-walkthrough.mp4`, captions and chapters) replaces the December 18 version. Every chapter was re-captured from the deployed page, so the tab bar and charts match what visitors see today, including the cleaned job titles and merged employer names. A new "Entry vs. senior" chapter sits between Top jobs and Skills, and the Skills chapter now shows the Philadelphia-area collection with its note about older postings that have no skills recorded. Narration for unchanged lines reuses the December 18 audio; the ten new or changed lines were made with the same voice (Kokoro v1.0, af_heart, speed 0.9), resampled to 48 kHz and matched in loudness. The tour date is now December 22, 2026, in the video and beside the player. The Entry vs. senior tab gets a "Watch video" button that opens the tour at its chapter, and the page's "Listen: how to use this page" narration now names the Entry vs. senior tab.
 
-The tour can now be rebuilt from `tools/video-tour/philly/` (script, voice settings, capture, build and player checks; see its README). Publication: not yet published.
+The tour can now be rebuilt from `tools/video-tour/philly/` (script, voice settings, capture, build and player checks; see its README). Line 44 (Compare chapter) now reads "A point farther from the center means a higher value on that measure; hover over any point to see the actual figure."
+
+**Published:** commit `b39d849` on `main`, deployed as gh-pages `638ca33` on December 22, 2026. Tour: https://rpp5069-cpu.github.io/job-pipeline/philly.html (Watch the video tour; Entry vs. senior chapter at https://rpp5069-cpu.github.io/job-pipeline/philly.html#tab=levels). MP4: https://rpp5069-cpu.github.io/job-pipeline/dashboard/media/philly-walkthrough.mp4 (7:42). Live checks passed at desktop and phone widths: playback and audio, captions, the Entry vs. senior Watch video jump, and the MP4 download.
 
 ## 2026-12-21
 

@@ -1003,14 +1003,6 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
       </select>
     </div>
     <div class="filter-group">
-      <span class="filter-label">Era</span>
-      <div class="toggle-group" id="era-toggle">
-        <button class="toggle-btn active" data-val="ALL">All</button>
-        <button class="toggle-btn" data-val="current">Current</button>
-        <button class="toggle-btn" data-val="historical">Historical</button>
-      </div>
-    </div>
-    <div class="filter-group">
       <span class="filter-label">Title search</span>
       <input class="keyword-input" type="text" id="keyword-input" placeholder="e.g. machine learning" title="Searches job titles. Short terms like AI or BI must start or end a word (AI matches GenAI, not Containers).">
     </div>
@@ -1232,7 +1224,6 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
           <th class="col-location">LOCATION</th>
           <th class="col-domain">DOMAIN</th>
           <th class="col-source">SOURCE</th>
-          <th class="col-era">ERA</th>
           <th class="col-score sortable" data-col="score">SCORE <span class="sort-ind" id="sind-score">↓</span></th>
           <th class="col-tier">TIER</th>
           <th class="col-skills">SKILLS</th>
@@ -1451,7 +1442,8 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
   function fetchWithProgress(url, onProgress) {
     return fetch(url).then(function (res) {
       if (!res.ok) throw Object.assign(new Error('HTTP ' + res.status), { status: res.status });
-      var total = parseInt(res.headers.get('content-length') || '0', 10);
+      /* a compressed download reports its compressed size, so the bytes read would run past it: show the count alone */
+      var total = res.headers.get('content-encoding') ? 0 : parseInt(res.headers.get('content-length') || '0', 10);
       var reader = res.body.getReader();
       var received = 0;
       var chunks = [];
@@ -1505,7 +1497,8 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
             return fetch(master.url, { headers: { Accept: 'application/octet-stream' } })
               .then(function (res) {
                 if (!res.ok) throw new Error('asset_http_' + res.status);
-                var total = parseInt(res.headers.get('content-length') || '0', 10);
+                /* a compressed download reports its compressed size, so the bytes read would run past it: show the count alone */
+      var total = res.headers.get('content-encoding') ? 0 : parseInt(res.headers.get('content-length') || '0', 10);
                 var reader = res.body.getReader();
                 var received = 0, chunks = [];
                 function pump() {
@@ -1541,7 +1534,7 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
   }
 
   function onProgress(recv, total) {
-    if (total > 0) {
+    if (total > 0 && recv <= total) {
       el('progress-fill').style.width = Math.min(100, (recv / total) * 100) + '%';
       el('progress-bytes').textContent = mbStr(recv) + ' / ' + mbStr(total);
     } else {
@@ -1583,7 +1576,7 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
 
     /* Footer */
     el('footer-tag').textContent       = latestTag;
-    el('footer-generated').textContent = meta.generated_at || '—';
+    el('footer-generated').textContent = runDate(meta.generated_at);
     if (meta.kind === 'cumulative') {
       el('footer-tag').textContent = 'all ' + meta.releases.length + ' weekly releases since ' + meta.first_collected;
     } else {
@@ -1887,8 +1880,8 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
       renderAll();
     });
 
-    /* Era toggles */
-    el('era-toggle').querySelectorAll('.toggle-btn').forEach(function (btn) {
+    /* Era toggles: removed from the page (only a few dozen postings were ever historical); old links with era= still filter */
+    if (el('era-toggle')) el('era-toggle').querySelectorAll('.toggle-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
         el('era-toggle').querySelectorAll('.toggle-btn').forEach(function (b) { b.classList.remove('active'); });
         btn.classList.add('active');
@@ -1948,19 +1941,27 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
      postings (listings still open when collection started) are counted in a note instead. */
   var TREND_START = '2026-05';
   function renderTrendChart(data) {
-    var buckets = {}, before = 0;
+    var buckets = {}, before = 0, lastDay = '';
     data.forEach(function (p) {
       if (!p.posted_date) return;
       var key = String(p.posted_date).slice(0, 7);
       if (!/^\d{4}-\d{2}$/.test(key)) return;
       if (key < TREND_START) { before++; return; }
+      var day = String(p.posted_date).slice(0, 10); if (day > lastDay) lastDay = day;
       if (!buckets[key]) { buckets[key] = { CS: 0, MBA: 0, DATA_ANALYTICS: 0, AI: 0 }; }
       if (buckets[key][p.domain] !== undefined) buckets[key][p.domain]++;
     });
     var months = Object.keys(buckets).sort();
-    setInsight('insight-trend', before
-      ? 'Starts May 2026. ' + fmtFull(before) + ' posting' + (before === 1 ? '' : 's') + ' dated earlier (older listings still open when collection began) ' + (before === 1 ? 'is' : 'are') + ' not shown.'
-      : '');
+    /* The newest month is usually still being collected; say so, so its lower total doesn't read as a fall in demand */
+    var lastM = months[months.length - 1], partialTo = 0;
+    if (lastM && lastDay.slice(0, 7) === lastM) {
+      var dLast = +lastDay.slice(8, 10), mEnd = new Date(Date.UTC(+lastM.slice(0, 4), +lastM.slice(5, 7), 0)).getUTCDate();
+      if (dLast < mEnd) partialTo = dLast;
+    }
+    var notes = [];
+    if (before) notes.push('Starts May 2026. ' + fmtFull(before) + ' posting' + (before === 1 ? '' : 's') + ' dated earlier (older listings still open when collection began) ' + (before === 1 ? 'is' : 'are') + ' not shown.');
+    if (partialTo) notes.push(new Date(lastM + '-01T12:00:00').toLocaleDateString('en-US', { month: 'long' }) + ' only runs to the ' + partialTo + (['th','st','nd','rd'][(partialTo % 100 - 20) % 10] || ['th','st','nd','rd'][partialTo % 100] || 'th') + ' so far, so its total is lower.');
+    setInsight('insight-trend', notes.join(' '));
     if (months.length < 2) {
       Plotly.react('chart-trend', [], layout({ height: 240, annotations: [{
         text: 'Insufficient date data for current filters',
@@ -1977,6 +1978,7 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
         ? d.toLocaleDateString('en-US', { month: 'short' }) + ' \u2019' + String(d.getFullYear()).slice(2)
         : d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
     });
+    if (partialTo) mLabel[mLabel.length - 1] += narrow() ? '*' : ' (1–' + partialTo + ')';
     var traces = DOMAINS.map(function (dom) {
       var c = DOMAIN_COLORS[dom];
       return {
@@ -2009,7 +2011,7 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
     Plotly.react('chart-trend', traces, lay, PLOTLY_CONFIG);
   }
 
-  /* ── Score distribution (area) ── */
+  /* ── Score distribution (bars) ── */
   function renderScoreDistChart(data) {
     var freq = {};
     for (var s = 0; s <= 12; s++) freq[s] = 0;
@@ -2019,13 +2021,14 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
     });
     var xs = [0,1,2,3,4,5,6,7,8,9,10,11,12];
     var ys = xs.map(function (x) { return freq[x]; });
+    /* Scores are whole numbers, so one bar per score; colour follows the tier (LOW 2–3, MEDIUM 4–5, HIGH 6–12) */
+    var tierOf = function (x) { return x >= 6 ? 'HIGH' : x >= 4 ? 'MEDIUM' : x >= 2 ? 'LOW' : null; };
     var trace = {
-      type: 'scatter', mode: 'lines',
+      type: 'bar',
       x: xs, y: ys,
-      fill: 'tozeroy',
-      line: { color: '#2A78D6', width: 2, shape: 'spline', smoothing: 0.7 },
-      fillcolor: 'rgba(42,120,214,0.12)',
-      hovertemplate: 'Score %{x}: %{y:,} postings<extra></extra>'
+      marker: { color: xs.map(function (x) { var t = tierOf(x); return t ? TIER_COLORS[t] : '#CBD5E1'; }) },
+      customdata: xs.map(function (x) { return tierOf(x) || 'below LOW (left out)'; }),
+      hovertemplate: 'Score %{x} (%{customdata}): %{y:,} postings<extra></extra>'
     };
     var lay = layout({
       height: 220,
@@ -2433,7 +2436,6 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
         '<td class="col-location">' + escHtml(p.location||'—') + '</td>' +
         '<td class="col-domain">'   + domainPill(p.domain) + '</td>' +
         '<td class="col-source">'   + sourcePill(p.source) + '</td>' +
-        '<td class="col-era">'      + eraPill(p.era) + '</td>' +
         '<td class="col-score">'    + (p.relevance_score != null ? p.relevance_score : '—') + '</td>' +
         '<td class="col-tier">'     + tierPill(p.relevance_tier) + '</td>' +
         '<td class="col-skills">'   + skillChips(p) + '</td>' +
@@ -2441,7 +2443,7 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
       '</tr>';
     }).join('');
     el('listings-body').innerHTML = rows ||
-      '<tr><td colspan="10" class="listings-empty">No postings match this search under the current dashboard filters.</td></tr>';
+      '<tr><td colspan="9" class="listings-empty">No postings match this search under the current dashboard filters.</td></tr>';
     var from = total === 0 ? 0 : start + 1;
     el('listings-info').textContent = 'Showing ' + from + '–' + end + ' of ' + fmtFull(total) + ' postings';
     el('pager-pages').textContent   = 'Page ' + listingsState.page + ' of ' + pages;
@@ -2840,6 +2842,14 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
   }
 
   /* ── Small helpers for the new UI ── */
+  /* "MASTER_20261221_1357.json" or an ISO time → "Dec 21, 2026" */
+  function runDate(g) {
+    if (!g) return '—';
+    var m = /(\d{4})(\d{2})(\d{2})_\d{4}/.exec(g) || /^(\d{4})-(\d{2})-(\d{2})/.exec(g);
+    if (!m) return g;
+    var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  }
   function niceDate(iso) {
     var d = new Date(iso + 'T00:00:00');
     return isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
@@ -2873,7 +2883,7 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
   /* ── Push filterState back into the form controls (after chip removal, chart clicks, URL load) ── */
   function syncControls() {
     el('domain-toggle').querySelectorAll('.toggle-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.val === filterState.domain); });
-    el('era-toggle').querySelectorAll('.toggle-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.val === filterState.era); });
+    if (el('era-toggle')) el('era-toggle').querySelectorAll('.toggle-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.val === filterState.era); });
     el('tier-high').checked = filterState.tiers.indexOf('HIGH') !== -1;
     el('tier-med').checked  = filterState.tiers.indexOf('MEDIUM') !== -1;
     el('tier-low').checked  = filterState.tiers.indexOf('LOW') !== -1;
@@ -3026,9 +3036,9 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
   function renderCityMap() {
     if (!placeCoords || !window.Plotly) return;
     var data = getFiltered({ ignoreCity: true });
-    var cities = {}, stateOnly = 0, unplaced = 0;
+    var cities = {}, stateOnly = 0, unplaced = 0, noState = 0;
     data.forEach(function (p) {
-      if (!p._pst) return;
+      if (!p._pst) { noState++; return; }
       if (!p._pk) { stateOnly++; return; }
       var ll = coordsFor(p._pk);
       if (!ll) { unplaced++; return; }
@@ -3200,6 +3210,7 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
     var notes = [];
     if (stateOnly) notes.push(fmtFull(stateOnly) + ' posting' + (stateOnly === 1 ? '' : 's') + ' list only a state, not a city');
     if (unplaced) notes.push(fmtFull(unplaced) + ' couldn’t be placed (unrecognised place name)');
+    if (noState && !zoomed) notes.push(fmtFull(noState) + ' are remote or nationwide, with no state listed');
     el('city-map-note').textContent = notes.length ? '+ ' + notes.join(' · ') + '.' : '';
   }
   function titleCase(t) { return t.replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); }); }

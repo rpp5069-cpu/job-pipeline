@@ -504,7 +504,7 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
     <h1 class="hero-hl">AI in the<br>Workforce</h1>
 
     <p class="hero-sub">
-      A longitudinal study of how demand for CS, MBA, and AI roles is changing — built on a continuously running data pipeline collecting federal and commercial job postings, enriching them against O*NET, and scoring them for relevance.
+      A longitudinal study of how demand for CS, MBA, data analytics and AI roles is changing — built on a continuously running data pipeline collecting federal and commercial job postings, enriching them against O*NET, and scoring them for relevance.
     </p>
 
     <div class="cta-row">
@@ -547,7 +547,7 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
   <h2 class="about-hl" id="about-hl">How is AI reshaping demand for knowledge workers?</h2>
   <div class="about-body">
     <p>This research project tracks the evolution of job requirements across computer science, business, and artificial intelligence roles by continuously harvesting and analyzing federal and commercial job postings.</p>
-    <p>Each posting is enriched against O*NET 24.2 and scored for domain relevance. Every weekly run is published as a GitHub release, and the dashboard is rebuilt from every release since June 2026 — producing a longitudinal dataset of labor-market demand across four domains and two time epochs.</p>
+    <p>Each posting is enriched against O*NET 24.2 and scored for domain relevance. Every weekly run is published as a GitHub release, and the dashboard is rebuilt from every release since June 2026 — producing a longitudinal dataset of labor-market demand across four domains.</p>
     <p>Three sub-projects share the same conceptual pipeline: the weekly national collection, a Greater Philadelphia study, and the Religious Job Listings Dataset (RJLD). All three now run on scheduled GitHub Actions workflows. The national pipeline started on Google Cloud Platform, where it stored postings in BigQuery and trained a Vertex AI classifier.</p>
   </div>
 </section>
@@ -612,12 +612,12 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
     <li class="flow-step">
       <span class="flow-n">03</span>
       <span class="flow-name">Score</span>
-      <span class="flow-detail">0–12 point relevance score, bucketed into four tiers: Exclude, Low, Medium, High</span>
+      <span class="flow-detail">0–12 point relevance score, bucketed into four tiers: Exclude (0–1), Low (2–3), Medium (4–5), High (6–12)</span>
     </li>
     <li class="flow-step">
       <span class="flow-n">04</span>
       <span class="flow-name">Store</span>
-      <span class="flow-detail">Each weekly run saved as a GitHub release and published to GitHub Pages — epoch boundary at Jan 1, 2026 separates historical from current</span>
+      <span class="flow-detail">Each weekly run saved as a GitHub release and published to GitHub Pages, where the dashboard combines every release since June 2026</span>
     </li>
     <li class="flow-step">
       <span class="flow-n">05</span>
@@ -637,7 +637,7 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
   <div>
     <h2 class="methods-hl" id="methods-hl">Enrichment and scoring against O*NET 24.2</h2>
     <div class="methods-body">
-      <p>Each job posting is matched against six O*NET skill families using keyword detection, producing a relevance score between 0 and 12. Postings below 2 are excluded from analysis; those scoring 8 or higher are classified as High relevance.</p>
+      <p>Each job posting is matched against six O*NET skill families using keyword detection, producing a relevance score between 0 and 12. Postings below 2 are excluded from analysis; those scoring 2–3 are Low, 4–5 Medium, and 6 or higher High relevance.</p>
       <p>Deduplication uses an MD5 hash of the normalized title, organization, and location — the join key across all tables in all three pipelines. This ensures consistent counting across collection runs regardless of platform.</p>
       <p>O*NET version 24.2 is pinned and hardcoded across all codebases so that scores remain comparable across collection dates and research streams.</p>
     </div>
