@@ -1,6 +1,6 @@
 # Changelog
 
-## 2026-12-25
+## 2026-12-25 (video tours)
 
 ### Video tours — both rebuilt for the Dec 25 site
 
