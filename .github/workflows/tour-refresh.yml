@@ -1,0 +1,175 @@
+name: Tour refresh
+
+# Rebuilds both narrated video tours (Greater Philadelphia and national dashboard) against the latest deployed site,
+# checks them, and uploads them for review. It commits and publishes nothing: after reviewing the artifacts, commit
+# them yourself with   python tools/video-tour/commit_tour_run.py <run id>   (see tools/video-tour/README-refresh.md).
+#
+# Runs when a change to either dashboard page lands on main (data, media and changelog updates don't trigger it),
+# or from the Actions tab with "Run workflow".
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'dashboard/philly.html'
+      - 'dashboard/index.html'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tour-refresh
+  cancel-in-progress: true
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      CHROME_PATH: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Skip pushes that only commit a reviewed tour
+        id: gate
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            python3 tools/video-tour/ci.py skip-check "${{ github.event.before }}" "${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+          cat "$GITHUB_OUTPUT"
+
+      - name: Wait for this push to be deployed, then pick the snapshot
+        if: steps.gate.outputs.skip != 'true'
+        id: snap
+        run: |
+          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            for i in $(seq 1 60); do
+              git fetch -q origin gh-pages
+              if git log origin/gh-pages -n 40 --format=%s | grep -q "deploy: ${{ github.sha }}"; then echo "deployed"; break; fi
+              if [ "$i" = 60 ]; then echo "::error::Deploy Dashboard has not published ${{ github.sha }} after 30 minutes. Check that run, then use Run workflow."; exit 1; fi
+              sleep 30
+            done
+          fi
+          git fetch -q origin gh-pages
+          echo "commit=$(git rev-parse origin/gh-pages)" >> "$GITHUB_OUTPUT"
+          echo "date=$(TZ=America/New_York date '+%B %-d, %Y')" >> "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v5
+        if: steps.gate.outputs.skip != 'true'
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v6
+        if: steps.gate.outputs.skip != 'true'
+        with:
+          python-version: '3.12'
+      - name: Install ffmpeg
+        if: steps.gate.outputs.skip != 'true'
+        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg && ffmpeg -version | head -1 && google-chrome --version
+      - name: Cache the voice model
+        if: steps.gate.outputs.skip != 'true'
+        uses: actions/cache@v4
+        with:
+          path: tools/video-tour/models-cache
+          key: kokoro-v1.0-onnx-0.6.1
+
+      - name: Set up both kits
+        if: steps.gate.outputs.skip != 'true'
+        run: |
+          pip install -q -r tools/video-tour/philly/requirements.txt
+          for kit in philly national; do
+            mkdir -p tools/video-tour/$kit/work/models
+            cp tools/video-tour/models-cache/* tools/video-tour/$kit/work/models/ 2>/dev/null || true
+            python3 tools/video-tour/ci.py prepare $kit "${{ steps.snap.outputs.commit }}" "${{ steps.snap.outputs.date }}"
+            (cd tools/video-tour/$kit && npm ci --silent && python3 setup.py)
+          done
+          mkdir -p tools/video-tour/models-cache && cp -n tools/video-tour/philly/work/models/* tools/video-tour/models-cache/
+
+      - name: Greater Philadelphia tour
+        if: steps.gate.outputs.skip != 'true'
+        working-directory: tools/video-tour/philly
+        run: |
+          python3 narration.py
+          python3 ../ci.py capture philly
+          python3 build.py full --install
+          python3 ../ci.py check philly
+          python3 ../ci.py grid philly ../../../qa/frames
+          python3 ../ci.py verify philly
+          python3 ../ci.py finish philly
+
+      - name: National dashboard tour
+        if: steps.gate.outputs.skip != 'true'
+        working-directory: tools/video-tour/national
+        run: |
+          python3 narration.py
+          python3 ../ci.py capture national
+          python3 build.py full --install
+          python3 ../ci.py check national
+          python3 ../ci.py grid national ../../../qa/frames
+          python3 ../ci.py verify national
+          python3 ../ci.py finish national
+
+      - name: Package the reviewed files
+        if: steps.gate.outputs.skip != 'true'
+        run: |
+          mkdir -p out/files out/review
+          PATHS="dashboard/media/philly-walkthrough.mp4 dashboard/media/philly-walkthrough.en.vtt dashboard/media/philly-walkthrough.chapters.vtt
+                 dashboard/media/dashboard-walkthrough.mp4 dashboard/media/dashboard-walkthrough.en.vtt dashboard/media/dashboard-walkthrough.chapters.vtt
+                 dashboard/philly.html dashboard/index.html
+                 tools/video-tour/philly/baseline_timeline.json tools/video-tour/philly/config.json tools/video-tour/philly/script.json
+                 tools/video-tour/national/baseline_timeline.json tools/video-tour/national/config.json tools/video-tour/national/script.json"
+          git diff --binary -- $PATHS > out/files/tour.patch
+          python3 - "$PATHS" <<'PY'
+          import json, sys
+          json.dump({'base': '${{ github.sha }}', 'snapshot': '${{ steps.snap.outputs.commit }}', 'tour_date': '${{ steps.snap.outputs.date }}',
+                     'run_url': '${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}', 'paths': sys.argv[1].split()},
+                    open('out/files/run-info.json', 'w'), indent=2)
+          PY
+          git diff --stat -- $PATHS
+          cp tools/video-tour/philly/work/out/philly-walkthrough.mp4 tools/video-tour/national/work/out/dashboard-walkthrough.mp4 out/review/
+
+      - name: Upload the files to commit
+        if: steps.gate.outputs.skip != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: tour-files
+          path: out/files
+          retention-days: 30
+
+      - name: Upload the videos, frame grids and checks
+        if: always() && steps.gate.outputs.skip != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: tour-review
+          path: |
+            out/review
+            qa
+            tools/video-tour/*/work/verify-*.png
+          retention-days: 30
+          if-no-files-found: ignore
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            if [ "${{ steps.gate.outputs.skip }}" = "true" ]; then
+              echo "Skipped: this push changed the dashboard pages only in the lines the tour kits write (a reviewed tour being committed)."
+            else
+              echo "## Tour refresh"
+              echo ""
+              echo "Snapshot: gh-pages \`${{ steps.snap.outputs.commit }}\`, tour date ${{ steps.snap.outputs.date }}."
+              echo ""
+              cat qa/philly.md qa/national.md 2>/dev/null || echo "No checks ran; see the failed step's log."
+              echo ""
+              if [ "${{ job.status }}" = "success" ]; then
+                echo "**Review:** download **tour-review** (both videos, frame grids, check logs) from this page. **Commit after reviewing:** \`python tools/video-tour/commit_tour_run.py ${{ github.run_id }}\` from the repository root. It commits locally under your git name and pushes nothing."
+              else
+                echo "**Something needs fixing** (marked above). No files to commit were uploaded."
+              fi
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

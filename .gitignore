@@ -1,1 +1,5 @@
 __pycache__/
+
+# tour refresh workflow checks (tools/video-tour/ci.py)
+qa/
+tools/video-tour/models-cache/
