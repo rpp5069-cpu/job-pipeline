@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-26
+
+### Video tours rebuilt with custom narration clips
+
+Both narrated tours now use custom narration clips. Captions, snapshot (gh-pages `dd70e8a`) and tour date (December 25, 2026) are unchanged.
+
+- **Greater Philadelphia** (`dashboard/media/philly-walkthrough.mp4`): **7:26**, 13 chapters (was 7:48).
+- **National dashboard** (`dashboard/media/dashboard-walkthrough.mp4`): **6:31**, 12 chapters (was 6:41).
+
+Chapter times in `dashboard/philly.html` and `dashboard/index.html`, the captions, the chapter files and both `baseline_timeline.json` files follow the new audio. Each kit's README explains how to rebuild.
+
 ## 2026-12-25 (video tours)
 
 ### Video tours — both rebuilt for the Dec 25 site

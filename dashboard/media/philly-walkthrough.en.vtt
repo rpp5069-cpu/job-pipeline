@@ -1,210 +1,210 @@
 WEBVTT
 
 1
-00:00:00.500 --> 00:00:05.663
+00:00:00.500 --> 00:00:05.569
 This is a short guided tour of the Greater Philadelphia highest-paying jobs page.
 
 2
-00:00:06.063 --> 00:00:16.191
+00:00:05.969 --> 00:00:15.582
 It was recorded on December 25, 2026. The numbers on the live page change as new postings come in, so what you see here may differ.
 
 3
-00:00:17.491 --> 00:00:25.469
+00:00:16.882 --> 00:00:24.600
 This page shows salaried jobs in Greater Philadelphia: Philadelphia, Delaware, Montgomery, Chester and Bucks counties.
 
 4
-00:00:25.869 --> 00:00:36.280
+00:00:25.000 --> 00:00:34.996
 Use the filter bar at the top to choose counties, the collection window, the data source, the field, a skill and a minimum salary. Every tab updates together.
 
 5
-00:00:36.680 --> 00:00:48.755
+00:00:35.396 --> 00:00:45.969
 Each tab shows the data a different way: Overview, Top jobs, Entry vs. senior, Skills, Pay spread, Pay flows, Breakdown, Heatmap, Compare, Map, Employers and Postings.
 
 6
-00:00:49.155 --> 00:00:56.067
+00:00:46.369 --> 00:00:53.318
 On any chart you can hover for an explanation, switch to a table, and download the numbers as a spreadsheet file.
 
 7
-00:00:56.467 --> 00:01:04.253
+00:00:53.718 --> 00:01:01.086
 Press How to read this chart, or Listen, on any tab for a guide to it. Copy link saves the exact view you are looking at.
 
 8
-00:01:05.553 --> 00:01:18.012
+00:01:02.386 --> 00:01:13.802
 The boxes at the top count what is shown: all postings, salaried postings, job titles, employers, the median annual pay, and the share paying $150,000 or more.
 
 9
-00:01:19.312 --> 00:01:27.376
+00:01:15.102 --> 00:01:21.752
 The bar chart ranks job titles by their median, or typical, annual pay. A longer bar means higher typical pay.
 
 10
-00:01:27.776 --> 00:01:38.187
+00:01:22.152 --> 00:01:32.237
 The column chart sorts every salaried posting into a pay band. Taller columns mean more jobs at that pay level, and the colours show which field they belong to.
 
 11
-00:01:38.587 --> 00:01:44.816
+00:01:32.637 --> 00:01:38.617
 Hover over any bar to read the exact figures, or switch to Table to see and download the numbers.
 
 12
-00:01:46.116 --> 00:01:50.681
+00:01:39.917 --> 00:01:44.401
 Each row is one job title, ranked from the highest typical pay at the top.
 
 13
-00:01:51.981 --> 00:02:02.200
+00:01:45.701 --> 00:01:54.817
 The dot marks the median pay. The thin line runs from the lowest to the highest salary posted for that title, so a long line means pay varies a lot.
 
 14
-00:02:02.600 --> 00:02:09.405
+00:01:55.217 --> 00:02:01.900
 Bigger dots have more postings behind them, so their figures are more reliable. Dot colour shows the field.
 
 15
-00:02:09.805 --> 00:02:23.695
+00:02:02.300 --> 00:02:14.797
 Use the Show menu to see more titles. By default a title needs three salaried postings to be ranked, so one unusual posting can't top the list. Set Titles ranked with to 1+ to see every title.
 
 16
-00:02:24.995 --> 00:02:30.756
+00:02:16.097 --> 00:02:21.117
 Next is Entry vs. senior, between Top jobs and Skills. Click the tab to open it.
 
 17
-00:02:32.056 --> 00:02:44.115
+00:02:22.417 --> 00:02:34.150
 With the Source set to the Philadelphia-area collection, it shows two rankings: the highest-paid entry-level jobs and the highest-paid senior jobs, each ordered by median annual pay.
 
 18
-00:02:44.515 --> 00:02:56.782
+00:02:34.550 --> 00:02:45.801
 Job level is inferred from words in the title, such as junior or director. It is not verified against a degree or years of experience, and titles with no level word are left out.
 
 19
-00:02:57.182 --> 00:03:02.848
+00:02:46.201 --> 00:02:51.486
 Filters apply to both tables. Untick Philadelphia, and both rankings change at once.
 
 20
-00:03:03.248 --> 00:03:08.366
+00:02:51.886 --> 00:02:56.991
 When few entry-level postings match, a note says to treat that ranking as a first look.
 
 21
-00:03:08.766 --> 00:03:15.065
+00:02:57.391 --> 00:03:03.560
 Each table has its own Download CSV button, which saves that table under the filters you have set.
 
 22
-00:03:15.465 --> 00:03:31.070
+00:03:03.960 --> 00:03:18.648
 The weekly Jooble collection is a separate source for the same five counties. Its entry-level table can be empty. That means no salaried posting met the entry-level rule under these filters, not that there are no entry-level jobs.
 
 23
-00:03:32.370 --> 00:03:42.985
+00:03:19.948 --> 00:03:31.230
 The Skills tab now works with the Philadelphia-area collection too. A note counts the older postings collected before skills were recorded, and leaves them out of the charts.
 
 24
-00:03:44.285 --> 00:03:54.547
+00:03:32.530 --> 00:03:42.299
 The top chart lists the skills that salaried postings ask for. A longer bar means more postings list the skill, and a darker bar means those jobs pay more.
 
 25
-00:03:55.847 --> 00:04:11.953
+00:03:43.599 --> 00:03:58.078
 Technical skills are tools and methods, such as SQL or Python, found in the posting text. O*NET skills are the Department of Labor's general skill categories, such as Critical Thinking. Use the buttons to show one kind or both.
 
 26
-00:04:13.253 --> 00:04:23.728
+00:03:59.378 --> 00:04:09.747
 The lower chart takes the 10 highest-paying job titles and shows which skills their postings list. The number in each square is how many postings list that skill.
 
 27
-00:04:24.128 --> 00:04:30.592
+00:04:10.147 --> 00:04:16.025
 Use the Skill filter at the top to see only jobs that ask for one skill; every tab then follows it.
 
 28
-00:04:31.892 --> 00:04:38.804
+00:04:17.325 --> 00:04:22.993
 Each row is a county, or a field if you switch to Fields. Each dot is one posting at its annual pay.
 
 29
-00:04:40.104 --> 00:04:48.552
+00:04:24.293 --> 00:04:32.238
 The box holds the middle half of the salaries. The line inside the box is the median, so half the jobs pay more and half pay less.
 
 30
-00:04:48.952 --> 00:04:55.629
+00:04:32.638 --> 00:04:38.423
 A wide box means pay varies a lot in that group; a narrow box means most jobs pay about the same.
 
 31
-00:04:56.029 --> 00:05:01.149
+00:04:38.823 --> 00:04:43.813
 Hover over a dot to see the posting, or over the median line for the group's figures.
 
 32
-00:05:02.449 --> 00:05:08.103
+00:04:45.113 --> 00:04:50.477
 This Sankey chart is read from left to right: county, then field, then annual pay band.
 
 33
-00:05:09.403 --> 00:05:15.056
+00:04:51.777 --> 00:04:57.302
 Every band is a group of jobs. The wider the band, the more salaried postings it carries.
 
 34
-00:05:15.456 --> 00:05:23.307
+00:04:57.702 --> 00:05:05.950
 Follow a county's colour to the middle to see which fields its jobs are in, then follow a field to the right to see what those jobs pay.
 
 35
-00:05:23.707 --> 00:05:30.533
+00:05:06.350 --> 00:05:12.962
 Hover over a band or a block for a sentence that explains it. You can drag the blocks to untangle the chart.
 
 36
-00:05:31.833 --> 00:05:41.945
+00:05:14.262 --> 00:05:23.288
 This chart nests the jobs: county, then field, then job title. The Sunburst, Treemap and Icicle buttons show the same numbers in three shapes.
 
 37
-00:05:43.245 --> 00:05:50.776
+00:05:24.588 --> 00:05:32.008
 Size shows how many salaried postings there are. Colour shows the median pay: the darker the shade, the higher the pay.
 
 38
-00:05:51.176 --> 00:05:57.192
+00:05:32.408 --> 00:05:38.129
 Click a county or field to zoom in on it, and click the centre or the top bar to zoom back out.
 
 39
-00:05:58.492 --> 00:06:04.935
+00:05:39.429 --> 00:05:45.706
 Rows are counties and columns are fields. Each square shows the median pay for that county and field.
 
 40
-00:06:06.235 --> 00:06:15.579
+00:05:47.006 --> 00:05:56.101
 Darker squares pay more. The number in the square is how many salaried postings it is based on, so squares with only one or two are less reliable.
 
 41
-00:06:15.979 --> 00:06:19.755
+00:05:56.501 --> 00:06:00.563
 An empty square means there were no salaried postings for that pair.
 
 42
-00:06:21.055 --> 00:06:26.772
+00:06:01.863 --> 00:06:06.870
 The radar chart compares counties, or fields, on six measures at once, one per spoke.
 
 43
-00:06:28.072 --> 00:06:34.536
+00:06:08.170 --> 00:06:14.927
 On each spoke, the group with the highest value reaches the outer edge, and the others are scaled against it.
 
 44
-00:06:34.936 --> 00:06:41.777
+00:06:15.327 --> 00:06:22.493
 A point farther from the center means a higher value on that measure; hover over any point to see the actual figure.
 
 45
-00:06:43.077 --> 00:06:50.821
+00:06:23.793 --> 00:06:30.967
 Each bubble is a city or town. Bigger bubbles have more salaried postings; darker bubbles have higher typical pay.
 
 46
-00:06:52.121 --> 00:06:58.201
+00:06:32.267 --> 00:06:37.960
 Hover over a bubble for its county, its median pay and the employers with the most postings there.
 
 47
-00:06:58.601 --> 00:07:05.043
+00:06:38.360 --> 00:06:44.599
 Scroll or pinch to zoom. The table lists every place, including any that could not be put on the map.
 
 48
-00:07:06.343 --> 00:07:14.429
+00:06:45.899 --> 00:06:52.906
 Each bar is an employer. Sort by median pay to see who pays the most, or by postings to see who is hiring the most.
 
 49
-00:07:15.729 --> 00:07:22.214
+00:06:54.206 --> 00:07:00.783
 An employer with one posting can top the pay list on its own, so check the number of postings in the table.
 
 50
-00:07:23.514 --> 00:07:28.314
+00:07:02.083 --> 00:07:07.041
 This table lists every salaried posting behind the charts, highest pay first.
 
 51
-00:07:29.614 --> 00:07:40.003
+00:07:08.341 --> 00:07:17.655
 Search by title or employer, click a column heading to sort, and click a title to open the original posting. Download CSV saves the list with links.
 
 52
-00:07:41.303 --> 00:07:47.469
+00:07:18.955 --> 00:07:25.102
 That's the tour. On any tab, press How to read this chart to read these notes, or Listen to hear them.
 
