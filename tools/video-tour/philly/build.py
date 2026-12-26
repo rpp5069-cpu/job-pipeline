@@ -33,7 +33,8 @@ def base_audio():
     global _base_audio
     if _base_audio is None:
         tmp = os.path.join(OUT, 'baseline.wav'); run('ffmpeg', '-v', 'error', '-y', '-i', BASE_MP4, '-vn', '-ac', '1', '-ar', str(SR), tmp)
-        w = wave.open(tmp); _base_audio = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32); os.remove(tmp)
+        with wave.open(tmp) as w: _base_audio = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32)
+        os.remove(tmp)  # after the file is closed: Windows can't delete an open file
     return _base_audio
 
 def read_wav(f):
