@@ -2,7 +2,7 @@
 
 This folder rebuilds the narrated video tour of the national dashboard (`dashboard/index.html`, published as `dashboard.html`). Its output is `dashboard/media/dashboard-walkthrough.mp4` with its captions and chapters. It works the same way as the Greater Philadelphia kit in `tools/video-tour/philly`, and uses the same voice, look and build steps. Don't guess at the voice or rebuild the workflow from scratch.
 
-**Style reference:** the tour of December 25, 2026, in `dashboard/media/dashboard-walkthrough.mp4` (6:41, 12 chapters). It has the same look as the Philadelphia tour: page footage with a yellow spotlight, a dark caption band with word-by-word highlighting, and a title card and an end card. Every line was generated with Kokoro, so the voice is the same all the way through.
+**Style reference:** the tour of December 26, 2026, in `dashboard/media/dashboard-walkthrough.mp4` (6:31, 12 chapters). It has the same look as the Philadelphia tour: page footage with a yellow spotlight, a dark caption band with word-by-word highlighting, and a title card and an end card. It is narrated with custom narration clips.
 
 ## What's here
 
@@ -12,7 +12,7 @@ This folder rebuilds the narrated video tour of the national dashboard (`dashboa
 | `config.json` | Settings: `tour_date`, `snapshot` (date and gh-pages commit for the footage), `page` (the page file and its source in the repository), voice, audio mix, spoken substitutions, video and timing. |
 | `pronunciation.md` | Spoken-text swaps and words already checked. |
 | `baseline_timeline.json` | Times of every line in the current MP4 (start, end, word offsets). `baseline` lines are cut from the MP4 at these times. Captions and chapter times are generated from the timeline. |
-| `narration.py` | Generates line audio with the tour voice into `work/narration/`. |
+| `narration.py` | Generates Kokoro audio into `work/narration/`. Not used for the current tour: it would overwrite the custom clips. |
 | `capture.js` | Captures the footage (one still per beat) from the dashboard snapshot into `work/stills/`. Its header lists the beat actions. |
 | `build.py` | Builds the MP4, the captions (`.en.vtt`), the chapters (`.chapters.vtt`) and the chapter times for the page. `--install` puts them in place. |
 | `verify_player.js` | Checks the Watch video buttons, the player, the MP4 download, audio and captions at desktop and phone widths. |
@@ -23,10 +23,10 @@ This folder rebuilds the narrated video tour of the national dashboard (`dashboa
 
 ## Settings
 
-The same as the Philadelphia tour (see its README for the reasons):
-
-- **Voice:** Kokoro v1.0 through `kokoro-onnx` 0.6.1, voice **`af_heart`**, speed **`0.9`**, language **`en-us`**. Kokoro writes 24 kHz mono; it's **resampled** to 48 kHz with ffmpeg's soxr resampler, never relabelled. Mix gain **0.92**, AAC 128 kb/s. The December 25 tour averages about **−23.4 dB** mean volume.
-- **Spoken text:** captions keep the page's wording; the voice gets `O*NET` → "O-net" (see `pronunciation.md`).
+- **Narration:** custom narration clips, one per line, in `work/narration/<line id>.wav`. They are made outside this repository, and neither the clips nor anything used to make them belongs in it.
+- **Audio:** the clips are 48 kHz mono 16-bit WAV. Mix gain **0.92**, AAC 128 kb/s in the MP4. The December 26 tour averages about **−22.7 dB** mean volume (ffmpeg `volumedetect`).
+- **Spoken text:** captions keep the page's wording; see `pronunciation.md` for readings that differ.
+- **The `kokoro` names:** `"audio": "kokoro"` in `script.json` and `--audio kokoro-all` mean "use the clip in `work/narration`". The `voice` block in `config.json` is only read by `narration.py`.
 - **Two separate dates:** `tour_date` (title card, line `intro-02`, the "Recorded on" note beside the player) and `snapshot.date` (printed on every page shot). `snapshot.gh_pages_commit` pins the exact site and data the footage shows.
 - **Video:** 1280×832 at 30 fps (page 1280×720 and a 112 px caption band), H.264 (libx264, veryfast, CRF 20), 0.4 s crossfades.
 - **Timing:** a line starts 0.5 s into its chapter, 1.3 s after a chapter's first line and 0.4 s between other lines (gaps are kept from the baseline where two lines sat next to each other there), and a chapter ends 0.8 s after its last line.
@@ -48,6 +48,12 @@ python setup.py
 
 Point the scripts at Chrome with `CHROME_PATH`. PowerShell: `$env:CHROME_PATH = "C:\Program Files\Google\Chrome\Application\chrome.exe"`. Linux and macOS: `export CHROME_PATH=/usr/bin/google-chrome`.
 
+## Narration clips
+
+Before building, put one clip per line in `work/narration/`, named `<line id>.wav` (48 kHz mono 16-bit), saying that line of `script.json`. Git ignores the folder.
+
+**Don't run `narration.py` for this tour.** It writes Kokoro audio into the same folder and would overwrite the custom clips.
+
 ## Common jobs
 
 All commands run from `tools/video-tour/national`.
@@ -65,20 +71,20 @@ python build.py segment map
 
 1. Edit that chapter's lines in `script.json`. Set `"audio": "kokoro"` on every line whose wording changed or that is new.
 2. If the dashboard has changed since the snapshot, update `snapshot.gh_pages_commit` and `snapshot.date` in `config.json` (`git ls-remote origin gh-pages`), then run `python setup.py` again.
-3. `python narration.py`, then `node capture.js <chapter>`.
+3. Add the changed lines' clips to `work/narration/`, then `node capture.js <chapter>`.
 4. Look at it: `python build.py segment <chapter>`.
 5. `python build.py chapter <chapter>`, check `work/out/dashboard-walkthrough.mp4`, then `python build.py chapter <chapter> --install`. This copies the MP4 and both caption files to `dashboard/media`, writes `VT_CHAPTERS`, `VT_NAMES` and the "Recorded on" note into `dashboard/index.html`, and makes the new tour the baseline.
 6. Set the changed lines back to `"audio": "baseline"` and commit.
 
 ### Change the tour date
 
-Set `tour_date` in `config.json`, set `"audio": "kokoro"` on `intro-02`, run `python narration.py intro-02`, then `python build.py chapter intro --install`.
+Set `tour_date` in `config.json`, set `"audio": "kokoro"` on `intro-02`, replace its clip, then `python build.py chapter intro --install`.
 
 ### Rebuild the whole tour
 
 ```
 node capture.js
-python narration.py --all && python build.py full --audio kokoro-all --install
+python build.py full --audio kokoro-all --install     # with every clip in work/narration
 ```
 
 ### Check the player
@@ -97,6 +103,6 @@ Publishing is a separate, approved step: push the commit to `main`, let the Depl
 ## Troubleshooting
 
 - **"WARN nothing to highlight" from capture.js:** the selector in that beat's `hl:` no longer matches the page. Fix the beat in `script.json`.
-- **The voice sounds sped up or too high:** audio was relabelled instead of resampled. Use `narration.py`.
-- **"the caption differs from the baseline tour":** set that line to `kokoro` and run `narration.py` for it.
+- **The voice sounds sped up or too high:** audio was relabelled instead of resampled. Resample the clip to 48 kHz.
+- **"the caption differs from the baseline tour":** Set it to `kokoro` and replace its clip.
 - **"missing still":** run `node capture.js <chapter>`.
