@@ -523,7 +523,6 @@
     {
      "on": null,
      "do": [
-      "set:#f-min=1",
       "top",
       "hl:#tab-levels"
      ]
