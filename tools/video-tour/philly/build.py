@@ -268,7 +268,10 @@ def install():
     s, n1 = re.subn(r'var TOUR_CHAPTERS = \{[^}]*\};', 'var TOUR_CHAPTERS = ' + json.dumps(ch, separators=(', ', ': ')) + ';', s)
     s, n2 = re.subn(r'var TOUR_NAMES = \{[^}]*\};', 'var TOUR_NAMES = ' + json.dumps(names, separators=(', ', ': ')) + ';', s)
     s, n3 = re.subn(r'Recorded on [A-Z][a-z]+ \d{1,2}, \d{4}\.', f"Recorded on {cfg['tour_date']}.", s)
-    assert n1 == n2 == n3 == 1, (n1, n2, n3)
+    tl = json.load(open(os.path.join(OUT, 'timeline.json'), encoding='utf-8'))   # the narrator menu needs the length and sentence starts
+    s, n4 = re.subn(r'var TOUR_DUR = [0-9.]+;', f"var TOUR_DUR = {tl['total']};", s)
+    s, n5 = re.subn(r'var TOUR_MARKS = \[[^\]]*\];', 'var TOUR_MARKS = ' + json.dumps([l['start'] for l in tl['lines']]) + ';', s)
+    assert n1 == n2 == n3 == n4 == n5 == 1, (n1, n2, n3, n4, n5)
     open(p, 'w', encoding='utf-8').write(s)
     shutil.copy(os.path.join(OUT, 'timeline.json'), os.path.join(ROOT, cfg['baseline']['timeline']))
     print('installed: dashboard/media/philly-walkthrough.*, chapter times and date in dashboard/philly.html, new baseline_timeline.json')

@@ -53,7 +53,7 @@ body {
 .site-header {
   background: var(--navy);
   color: #fff;
-  padding: 20px 32px;
+  padding: 12px 32px;
 }
 .site-header h1 {
   font-size: 17px;
@@ -119,7 +119,7 @@ body {
 .filter-strip {
   background: var(--bg);
   border-bottom: 1px solid var(--border);
-  padding: 12px 32px;
+  padding: 8px 32px;
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
@@ -336,11 +336,15 @@ input.keyword-input::placeholder { color: var(--text-muted); }
 .vt-watch { float: right; margin-left: 8px; background: none; border: 1px solid var(--border); border-radius: 4px; padding: 1px 8px; font-family: inherit; font-size: 11px; font-weight: 500; color: var(--blue); cursor: pointer; }
 .vt-watch:hover { border-color: var(--blue); background: var(--ice); }
 .geo-filter-header .vt-watch, .export-panel .vt-watch { float: none; margin-left: 0; }
-#vt-dialog { border: 0; border-radius: 8px; padding: 0; width: min(960px, 96vw); background: #0F1B2D; color: #fff; }
+#vt-dialog { margin: auto; border: 0; border-radius: 8px; padding: 0; width: min(960px, 96vw); background: #0F1B2D; color: #fff; }
 #vt-dialog::backdrop { background: rgba(10,20,35,.7); }
 #vt-dialog .vt-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; font-size: 14px; }
 #vt-dialog .vt-bar button { background: none; color: #fff; border: 1px solid rgba(255,255,255,.35); border-radius: 4px; padding: 4px 10px; cursor: pointer; font-family: inherit; font-size: 12.5px; }
-#vt-dialog video { display: block; width: 100%; height: auto; max-height: calc(100vh - 190px); background: #000; }
+#vt-dialog video { display: block; width: 100%; height: auto; max-height: calc(100vh - 230px); background: #000; }
+#vt-dialog .vt-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 14px 0; font-size: 12.5px; }
+#vt-dialog .vt-ctl select { font-family: inherit; font-size: 12.5px; color: #fff; background: #1d2a40; border: 1px solid rgba(255,255,255,.3); border-radius: 8px; padding: 4px 8px; }
+#vt-dialog .vt-ctl select option { color: #0F1B2D; background: #fff; }
+#vt-dialog .vt-ctl a { color: #9CC3FF; }
 #vt-dialog .vt-chapters { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px 14px; }
 #vt-dialog .vt-chapters button { background: rgba(255,255,255,.08); color: #fff; border: 1px solid rgba(255,255,255,.25); border-radius: 14px; padding: 3px 10px; font-family: inherit; font-size: 12px; cursor: pointer; }
 #vt-dialog .vt-chapters button[aria-current="true"] { background: #fff; color: #0F1B2D; }
@@ -361,7 +365,7 @@ input.keyword-input::placeholder { color: var(--text-muted); }
   font-weight: 500;
   color: var(--blue);
   cursor: pointer;
-  padding: 10px 0;
+  padding: 6px 0;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -502,13 +506,13 @@ input.keyword-input::placeholder { color: var(--text-muted); }
 .geo-filter-panel {
   background: var(--bg);
   border-bottom: 1px solid var(--border);
-  padding: 12px 32px 16px;
+  padding: 8px 32px 14px;
 }
 .geo-filter-header {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 10px;
+  margin-bottom: 4px;
   flex-wrap: wrap;
 }
 .geo-filter-count {
@@ -628,35 +632,81 @@ input.keyword-input::placeholder { color: var(--text-muted); }
 .pager-btn:disabled { opacity: 0.4; cursor: default; }
 .pager-btn:not(:disabled):hover { background: var(--ice); border-color: var(--blue); color: var(--navy); }
 .pager-pages { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+.listings-hint { font-size: 13px; color: var(--text-muted); }
 .listings-empty { text-align: center; padding: 24px; color: var(--text-muted); font-style: italic; }
 @media (max-width: 540px) {
   .listings-panel { padding: 16px; }
 }
 
-/* ── City bubble map (right of the hex map) ── */
-.geo-body { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
-.geo-left { flex: 0 0 auto; max-width: 100%; }
-.city-map-panel { flex: 1 1 380px; min-width: 300px; border-left: 1px solid var(--border); padding-left: 24px; }
-.city-map-panel[hidden] { display: none; }
-.city-map-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
-.city-map-title { font-size: 13px; font-weight: 600; color: var(--navy); }
-.city-map-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
-.city-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 11px; color: var(--text-muted); align-items: center; }
-.city-legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
-.city-map-plot { height: 330px; margin-top: 4px; }
-.city-top { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 11px; color: var(--text-muted); margin-top: 4px; }
-.city-top button {
-  font-family: inherit; font-size: 11px; padding: 2px 8px; border-radius: 999px;
-  border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer;
+/* ── City bubble map (right of the hex map; under it on small screens) ── */
+.geo-body { display: grid; grid-template-columns: minmax(0, 350px) minmax(0, 1fr); grid-template-rows: auto 1fr auto; gap: 12px 24px; align-items: start; }
+.geo-left { grid-column: 1; grid-row: 1; min-width: 0; }
+.city-map-panel { grid-column: 2; grid-row: 1 / span 2; min-width: 0; border-left: 1px solid var(--border); padding-left: 24px; }
+.city-map-note { grid-column: 1; grid-row: 2; min-width: 0; font-size: 12px; color: var(--text); }
+.city-below { grid-column: 1 / -1; grid-row: 3; min-width: 0; border-top: 1px solid var(--border); padding-top: 10px; }
+.city-map-panel[hidden], .city-map-note[hidden], .city-below[hidden] { display: none; }
+.city-map-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 24px; }
+.city-map-heading { flex: 1 1 280px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; min-width: 0; }
+.city-map-title { font-size: 15px; font-weight: 600; color: var(--navy); }
+.city-map-sub { font-size: 12.5px; color: var(--text); }
+.city-mark { flex: none; vertical-align: -2px; }
+.city-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; font-size: 12px; color: var(--text); margin-top: 8px; }
+.city-legend-row { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+.city-legend-row > b { font-weight: 600; }
+.city-legend-row > span { display: inline-flex; gap: 5px; align-items: center; }
+.city-map-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.city-map-toggle {
+  font-family: inherit; font-size: 13px; font-weight: 600; min-height: 34px; padding: 5px 14px; border-radius: 4px;
+  border: 1px solid var(--navy); background: var(--bg); color: var(--navy); cursor: pointer;
 }
-.city-top button:hover, .city-top button.on { border-color: #E07B39; background: #FFF4EC; color: var(--navy); }
-.city-top .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
-.city-map-note { font-size: 11px; color: var(--text-muted); margin-top: 6px; }
-@media (max-width: 900px) { .city-map-panel { border-left: none; padding-left: 0; border-top: 1px solid var(--border); padding-top: 12px; } }
+.city-map-toggle:hover { background: var(--ice); }
+.city-map-toggle[aria-pressed="true"] { background: var(--navy); color: #fff; }
+.city-map-wrap { position: relative; margin-top: 8px; border: 2px solid var(--border); border-radius: 6px; overflow: hidden; background: var(--bg); }
+.city-map-wrap.is-on { border-color: #C2560F; box-shadow: 0 0 0 2px #FBD9C0; }
+.city-map-plot { min-height: 230px; }
+.city-map-wrap:not(.is-on) .city-map-plot, .city-map-wrap:not(.is-on) .city-map-plot * { touch-action: pan-x pan-y pinch-zoom !important; }
+.city-map-wrap.is-on .city-map-plot { touch-action: none; }
+.city-zoom-hint { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+.city-top { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; color: var(--text-muted); }
+.city-top button {
+  display: inline-flex; align-items: center; gap: 6px; font-family: inherit; font-size: 12px; min-height: 30px; padding: 3px 10px;
+  border-radius: 999px; border: 1px solid #94A3B8; background: var(--bg); color: var(--text); cursor: pointer;
+}
+.city-top button:hover { border-color: #C2560F; background: #FFF4EC; }
+.city-top button[aria-pressed="true"] { border-color: #C2560F; background: #FFF4EC; color: var(--navy); font-weight: 600; box-shadow: inset 0 0 0 1px #C2560F; }
+.city-top .city-clear { border-color: transparent; color: var(--blue); text-decoration: underline; text-underline-offset: 2px; }
+.city-map-toggle:focus-visible, .city-top button:focus-visible, .city-list summary:focus-visible, .city-list button:focus-visible, .city-list-wrap:focus-visible {
+  outline: 3px solid var(--blue); outline-offset: 2px;
+}
+.city-count-total { font-size: 12px; font-weight: 600; color: var(--navy); }
+.city-counts { list-style: none; margin: 4px 0 0; padding: 0; }
+.city-counts li { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 10px; padding: 6px 0; border-top: 1px solid var(--border); }
+.city-counts li > b { text-align: right; font-variant-numeric: tabular-nums; color: var(--navy); }
+.city-counts small { display: block; font-size: 11.5px; color: var(--text-muted); }
+.city-list { margin-top: 10px; border-top: 1px solid var(--border); padding-top: 8px; }
+.city-list summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--navy); padding: 4px 0; }
+.city-list-wrap { max-height: 340px; overflow: auto; border: 1px solid var(--border); border-radius: 4px; margin-top: 6px; }
+.city-list table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.city-list caption { text-align: left; font-size: 12px; color: var(--text-muted); padding: 6px 10px; }
+.city-list th { position: sticky; top: 0; background: var(--bg-alt); text-align: left; font-weight: 600; padding: 0; }
+.city-list th button { width: 100%; text-align: left; font: inherit; color: var(--navy); background: none; border: 0; padding: 8px 10px; cursor: pointer; white-space: nowrap; }
+.city-list td { padding: 4px 10px; border-top: 1px solid var(--border); }
+.city-list td .city-mark { margin-right: 6px; }
+.city-list .num { text-align: right; font-variant-numeric: tabular-nums; }
+.city-list th.num button { text-align: right; }
+.city-pick { font: inherit; color: var(--navy); background: none; border: 0; padding: 4px 0; text-align: left; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.city-list tr.on td { background: #FFF4EC; }
+.city-list tr.on .city-pick { font-weight: 600; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+@media (max-width: 900px) {
+  .geo-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .geo-left, .city-map-panel, .city-map-note, .city-below { grid-column: 1; grid-row: auto; }
+  .city-map-panel { border-left: none; padding-left: 0; border-top: 1px solid var(--border); padding-top: 12px; }
+}
 
 /* ── Job listings search form ── */
-.lf-form { margin: 4px 0 16px; }
-.lf-intro { font-size: 13px; color: var(--text-muted); margin: 0 0 12px; }
+.lf-form { margin: 0; }
+.lf-intro { font-size: 13px; color: var(--text-muted); margin: 0 0 6px; }
 .lf-row { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; }
 .combo { position: relative; flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .combo-box { position: relative; display: flex; align-items: center; }
@@ -701,7 +751,8 @@ input.keyword-input::placeholder { color: var(--text-muted); }
   background: var(--bg); color: var(--text); font-family: inherit; font-size: 13px; cursor: pointer;
 }
 .lf-reset:hover { border-color: var(--blue); color: var(--navy); }
-.lf-msg { font-size: 12px; color: var(--text-muted); margin-top: 10px; min-height: 1em; }
+.lf-msg { font-size: 12px; color: var(--text-muted); margin-top: 8px; min-height: 1em; }
+.lf-msg:empty { display: none; }
 .lf-msg.err { color: #C0392B; }
 .lf-msg strong { color: var(--navy); }
 .listings-controls[hidden] { display: none; }
@@ -802,9 +853,13 @@ input.keyword-input::placeholder { color: var(--text-muted); }
   .active-filters .af-actions { margin-left: 0; width: 100%; justify-content: space-between; }
 
   .geo-filter-panel { padding: 12px 16px; }
-  .city-map-panel { min-width: 0; flex-basis: 100%; }
-  .city-map-plot { height: 250px; }
-  .city-top button { padding: 5px 10px; font-size: 12px; }
+  .city-map-bar { flex: 1 1 100%; }
+  .city-map-toggle { flex: 1 1 190px; min-height: 44px; }
+  .city-top button { min-height: 40px; padding: 5px 12px; font-size: 13px; }
+  .city-zoom-btn { width: 44px; height: 44px; }
+  .city-list summary { padding: 10px 0; }
+  .city-pick { padding: 9px 0; }
+  .city-list td, .city-list th button { padding-left: 8px; padding-right: 8px; }
 
   .tracker-wrap { overflow-x: auto; padding: 8px 8px 0; }
   .tracker { font-size: 12px; }
@@ -872,13 +927,9 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
 .data-notes ul { margin: 6px 0 0 18px; }
 
 /* ── City map zoom controls ── */
-.city-map-wrap { position: relative; }
-.city-zoom-btns {
-  position: absolute; top: 8px; right: 8px; z-index: 10;
-  display: flex; flex-direction: column; gap: 2px;
-}
+.city-zoom-btns { display: flex; gap: 4px; }
 .city-zoom-btn {
-  width: 28px; height: 28px; padding: 0;
+  width: 34px; height: 34px; padding: 0;
   border: 1px solid rgba(255,255,255,0.25); border-radius: 3px;
   background: var(--navy); color: #fff;
   font-family: inherit; font-size: 16px; font-weight: 600;
@@ -886,8 +937,7 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
   line-height: 1;
 }
 .city-zoom-btn:hover { background: var(--blue); }
-.city-zoom-btn:focus-visible { outline: 2px solid var(--blue-light); outline-offset: 1px; }
-.city-zoom-hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+.city-zoom-btn:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 @media (max-width: 640px) {
   .city-zoom-btn { width: 36px; height: 36px; font-size: 18px; }
 }
@@ -896,7 +946,7 @@ button.skill-chip:hover { border-color: var(--blue); color: var(--navy); backgro
 #lf-search-panel {
   background: var(--bg);
   border-bottom: 1px solid var(--border);
-  padding: 12px 32px 14px;
+  padding: 8px 32px 12px;
 }
 @media (max-width: 540px) {
   #lf-search-panel { padding: 10px 16px 12px; }
@@ -936,6 +986,7 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
     <track kind="chapters" srclang="en">
     Your browser can't play this video. <a id="vt-link">Download the video tour (MP4)</a>.
   </video>
+  <div class="vt-ctl"><label>Narrator <select id="vt-voice"></select></label> <a id="vt-download" download>Download this version</a></div>
   <div class="vt-chapters" id="vt-chapters" role="group" aria-label="Jump to a part of the tour"></div>
   <p class="vt-note">Recorded on December 25, 2026. The live charts update as new postings are collected, so numbers in the video may differ from the page.</p>
 </dialog>
@@ -1088,24 +1139,35 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
       </div>
       <div class="city-map-panel" id="city-map-panel" hidden>
         <div class="city-map-head">
-          <div>
-            <div class="city-map-title" id="city-map-title">Where the jobs are</div>
-            <div class="city-map-sub" id="city-map-sub"></div>
+          <div class="city-map-heading">
+            <h2 class="city-map-title" id="city-map-title">Where the jobs are</h2>
+            <p class="city-map-sub" id="city-map-sub"></p>
           </div>
-          <div class="city-legend" id="city-legend" aria-label="Bubble colour shows the domain with the most postings in that city"></div>
+          <div class="city-map-bar">
+            <button type="button" class="city-map-toggle" id="city-map-toggle" aria-pressed="false" aria-describedby="city-map-hint">Enable map interaction</button>
+            <div class="city-zoom-btns" role="group" aria-label="Map zoom controls">
+              <button type="button" class="city-zoom-btn" id="city-zoom-in"    aria-label="Zoom in"           title="Zoom in">+</button>
+              <button type="button" class="city-zoom-btn" id="city-zoom-out"   aria-label="Zoom out"          title="Zoom out">−</button>
+              <button type="button" class="city-zoom-btn" id="city-zoom-reset" aria-label="Reset zoom"        title="Reset to default view" style="font-size:13px;line-height:1.1">↺</button>
+            </div>
+          </div>
         </div>
-        <div class="city-map-wrap">
+        <div class="city-map-wrap" id="city-map-wrap" role="group" aria-labelledby="city-map-title" aria-describedby="city-map-summary">
           <div class="city-map-plot" id="city-map"></div>
-          <div class="city-zoom-btns" role="group" aria-label="Map zoom controls">
-            <button type="button" class="city-zoom-btn" id="city-zoom-in"    aria-label="Zoom in"           title="Zoom in">+</button>
-            <button type="button" class="city-zoom-btn" id="city-zoom-out"   aria-label="Zoom out"          title="Zoom out">−</button>
-            <button type="button" class="city-zoom-btn" id="city-zoom-reset" aria-label="Reset zoom"        title="Reset to default view" style="font-size:11px;line-height:1.1">↺</button>
-          </div>
         </div>
-        <p class="city-zoom-hint">Scroll or use + / − to zoom; drag to move when zoomed in.</p>
-        <div class="city-top" id="city-top"></div>
-        <div class="city-map-note" id="city-map-note"></div>
+        <div class="city-legend" id="city-legend"></div>
+        <p class="sr-only" id="city-map-summary"></p>
+        <p class="city-zoom-hint" id="city-map-hint"></p>
+        <p class="sr-only" id="city-map-status" role="status"></p>
       </div>
+      <div class="city-below" id="city-below" hidden>
+        <div class="city-top" id="city-top" role="group" aria-label="Top cities: choose one to filter, choose it again to clear"></div>
+        <details class="city-list" id="city-list">
+          <summary>See the cities as a table</summary>
+          <div class="city-list-wrap" id="city-list-wrap" tabindex="0" role="region" aria-label="Cities table"></div>
+        </details>
+      </div>
+      <div class="city-map-note" id="city-map-note" hidden></div>
     </div>
   </div>
 
@@ -1214,6 +1276,7 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
       </select>
     </div>
   </div>
+  <p class="listings-hint" id="listings-hint">To list jobs here, choose a city on the map, or search by company, location or skill at the top of the page.</p>
   <div id="lf-results" hidden>
   <div class="listings-table-wrap">
     <table class="listings-table">
@@ -2411,7 +2474,11 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
 
   function renderListings(filtered) {
     if (!el('listings-panel') || el('listings-panel').style.display === 'none') return;
-    if (!listingQuery) {
+    /* Jobs are listed for a search at the top of the page, for the city chosen on the map, or for both together */
+    var city = filterState.city, list = !!(listingQuery || city);
+    el('listings-title').textContent = 'Job Listings' + (city ? ' in ' + (cityLabels[city] || 'the chosen city') : '');
+    el('listings-hint').hidden = list;
+    if (!list) {
       el('lf-results').hidden = true;
       el('listings-controls').hidden = true;
       return;
@@ -2513,7 +2580,7 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
     return true;
   }
   function listingRows(base) {
-    if (!listingQuery) return [];
+    if (!listingQuery) return filterState.city ? base : [];   /* base already holds only the chosen city */
     return base.filter(function (p) { return listingMatch(p, listingQuery); });
   }
   function locationLabel(v) {
@@ -2633,6 +2700,17 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
       (nf ? ' (within ' + nf + ' dashboard filter' + (nf === 1 ? '' : 's') + ')' : '');
   }
 
+  /* Scroll to the Job Listings table, leaving room for the sticky filter bar */
+  function goToListings() {
+    var panel = el('listings-panel');
+    var sticky = document.querySelector('.filter-sticky');
+    var stickyH = sticky ? sticky.offsetHeight : 0;
+    var top = panel.getBoundingClientRect().top + window.pageYOffset - stickyH - 12;
+    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    var title = el('listings-title');
+    if (title) { title.setAttribute('tabindex', '-1'); setTimeout(function () { title.focus({ preventScroll: true }); }, 350); }
+  }
+
   function initListingSearch() {
     ['company', 'location', 'skill'].forEach(function (k) { combos[k] = makeCombo(k); });
     el('lf-form').addEventListener('submit', function (e) {
@@ -2653,14 +2731,7 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
       listingQuery = q; listingsState.page = 1;
       renderListings(getFiltered());
       writeHash();
-      /* Scroll to the Job Listings table, leaving room for the sticky filter bar */
-      var panel = el('listings-panel');
-      var sticky = document.querySelector('.filter-sticky');
-      var stickyH = sticky ? sticky.offsetHeight : 0;
-      var top = panel.getBoundingClientRect().top + window.pageYOffset - stickyH - 12;
-      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
-      var title = el('listings-title');
-      if (title) { title.setAttribute('tabindex', '-1'); setTimeout(function () { title.focus({ preventScroll: true }); }, 350); }
+      goToListings();
     });
     el('lf-reset').addEventListener('click', function () {
       ['company', 'location', 'skill'].forEach(function (k) { combos[k].select(null); });
@@ -3002,18 +3073,41 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
 
   /* ── City bubble map ──
      Nationwide when no state is selected; zooms to the selected state(s) otherwise.
-     One bubble per city (postings only carry a city, not an address), sized by postings,
-     coloured by the domain with the most postings there. Click a bubble to filter to that city. */
+     Postings only carry a city, not an address. Cities that would overlap at the current zoom are drawn as one
+     group (a numbered marker with a dark outline); zooming in splits groups into single cities. Marker area = postings, colour and shape = the
+     domain with the most postings. Click a city to filter to it, or a group to zoom in.
+     Scrolling over the map scrolls the page. Wheel zoom, pinch and drag work only after "Enable map interaction". */
   var placeCoords = null;      /* {ST: {normcity: [lat, lon]}} once loaded */
   var cityMapReady = false;
+  var cityMapOn = false;       /* map interaction (wheel, pinch, drag, arrow keys) turned on by the user */
   var cityMapScale = 1;        /* tracks the user's current zoom scale */
   var cityView = null;         /* the user's zoom/pan for the current state selection: { scale, lon, lat } */
   var CITY_MAX_SCALE = 40;
+  var CITY_GROUP_PX = 20;      /* cities closer than this on screen are drawn together */
   var cityResetN = 0;          /* bumped by Reset so Plotly drops the user's zoom (see uirevision) */
-  /* Plotly maps only zoom with the wheel while dragging pans the map, so panning stays on for
-     mouse users. On phones it waits until the map is zoomed in, so a finger can still scroll the page. */
-  function cityDragMode() { return !narrow() || cityMapScale > 1 ? 'pan' : false; }
   var cityMapPrevStateKey = ''; /* detects state-filter changes so zoom resets */
+  var cityD = null;            /* the last computed cities, so zooming redraws without filtering again */
+  var cityBand = 0;            /* zoom step the groups were made for */
+  var cityShownH = 0;
+  var cityDown = null, cityDragged = false;   /* a drag that happens to end on a city is not a click */
+  var citySort = { k: 'n', dir: -1 };
+  /* k evens out the area of the shapes, so a square and a circle of the same area mean the same number of postings */
+  var DOMAIN_SHAPES = {
+    CS:             { sym: 'circle',      k: 1,     svg: '<circle cx="6" cy="6" r="5"/>' },
+    MBA:            { sym: 'square',      k: 0.785, svg: '<rect x="1.5" y="1.5" width="9" height="9"/>' },
+    DATA_ANALYTICS: { sym: 'diamond',     k: 0.93,  svg: '<path d="M6 0 12 6 6 12 0 6z"/>' },
+    AI:             { sym: 'triangle-up', k: 1.81,  svg: '<path d="M6 .5 12 11H0z"/>' }
+  };
+  function domainMark(d) {
+    return '<svg class="city-mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" fill="' + (DOMAIN_COLORS[d] || '#64748B') + '">' +
+           (DOMAIN_SHAPES[d] || DOMAIN_SHAPES.CS).svg + '</svg>';
+  }
+  function topKeys(o, k) { return Object.keys(o).sort(function (a, b) { return o[b] - o[a]; }).slice(0, k); }
+  function domainMix(dom, n) {
+    return DOMAINS.filter(function (d) { return dom[d]; })
+      .map(function (d) { return dLabel(d) + ' ' + Math.round(100 * dom[d] / n) + '%'; }).join(' · ');
+  }
+  function plural(n, one, many) { return fmtFull(n) + ' ' + (n === 1 ? one : many); }
 
   function loadPlaces() {
     var tryUrl = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
@@ -3021,7 +3115,7 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
       .catch(function () { return tryUrl('geo/us_places.json'); })
       .then(function (j) {
         placeCoords = j.places || {};
-        el('city-map-panel').hidden = false;
+        el('city-map-panel').hidden = false; el('city-map-note').hidden = false; el('city-below').hidden = false;
         renderCityMap();
       })
       .catch(function () { /* map stays hidden; everything else still works */ });
@@ -3033,6 +3127,7 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
     return placeCoords[st] && placeCoords[st][c] || null;
   }
 
+  /* Count the cities under the current filters, then draw the map, chips, table and totals */
   function renderCityMap() {
     if (!placeCoords || !window.Plotly) return;
     var data = getFiltered({ ignoreCity: true });
@@ -3048,61 +3143,65 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
       if (p.company) c.co[p.company] = (c.co[p.company] || 0) + 1;
     });
     var keys = Object.keys(cities).sort(function (a, b) { return cities[b].n - cities[a].n; });
-    var max = keys.length ? cities[keys[0]].n : 1;
-    var sel = filterState.states.slice();
-    var zoomed = sel.length > 0;
-
-    var top = function (o, k) { return Object.keys(o).sort(function (a, b) { return o[b] - o[a]; }).slice(0, k); };
-    var lat = [], lon = [], size = [], color = [], text = [], cd = [];
-    keys.forEach(function (k) {
-      var c = cities[k], lead = top(c.dom, 1)[0];
-      var mix = DOMAINS.filter(function (d) { return c.dom[d]; })
-        .map(function (d) { return dLabel(d) + ' ' + Math.round(100 * c.dom[d] / c.n) + '%'; }).join(' · ');
-      lat.push(c.ll[0]); lon.push(c.ll[1]); size.push(c.n);
-      color.push(DOMAIN_COLORS[lead] || '#64748B');
-      cd.push(k);
-      text.push('<b>' + escHtml(cityLabels[k]) + '</b><br>' + fmtFull(c.n) + ' posting' + (c.n === 1 ? '' : 's') +
-                '<br>' + mix + '<br><span style="color:#64748B">Top employers: ' +
-                top(c.co, 3).map(function (n) { return escHtml(n.length > 32 ? n.slice(0, 31) + '…' : n); }).join(', ') + '</span>');
-    });
-
-    var maxPx = zoomed ? 38 : 30;
-    var traces = [];
-    if (zoomed) {
-      traces.push({
-        type: 'choropleth', locationmode: 'USA-states', locations: sel, z: sel.map(function () { return 1; }),
-        colorscale: [[0, '#EEF4FD'], [1, '#EEF4FD']], showscale: false, hoverinfo: 'skip',
-        marker: { line: { color: '#1F3864', width: 1.2 } }
-      });
-    }
-    traces.push({
-      type: 'scattergeo', locationmode: 'USA-states', lat: lat, lon: lon, customdata: cd,
-      text: text, hovertemplate: '%{text}<extra></extra>',
-      marker: {
-        size: size, sizemode: 'area', sizeref: 2 * max / (maxPx * maxPx), sizemin: zoomed ? 4 : 2.5,
-        color: color, opacity: 0.8, line: { color: '#fff', width: 0.6 }
-      }
-    });
-    if (filterState.city && cities[filterState.city]) {
-      var sc = cities[filterState.city];
-      traces.push({
-        type: 'scattergeo', lat: [sc.ll[0]], lon: [sc.ll[1]], hoverinfo: 'skip', customdata: [filterState.city],
-        marker: { size: [sc.n], sizemode: 'area', sizeref: 2 * max / (maxPx * maxPx), sizemin: zoomed ? 4 : 2.5,
-                  color: 'rgba(0,0,0,0)', line: { color: '#E07B39', width: 3 } }
-      });
-    }
-
+    keys.forEach(function (k) { cities[k].lead = topKeys(cities[k].dom, 1)[0]; });
+    cityD = { cities: cities, keys: keys, sel: filterState.states.slice(), total: data.length, stateOnly: stateOnly, unplaced: unplaced, noState: noState,
+              placed: keys.reduce(function (a, k) { return a + cities[k].n; }, 0) };
     /* Reset the user's zoom/pan when the state selection changes */
-    var stateKey = filterState.states.slice().sort().join(',');
-    if (stateKey !== cityMapPrevStateKey) {
-      cityMapPrevStateKey = stateKey;
-      cityMapScale = 1; cityView = null;
+    var stateKey = cityD.sel.slice().sort().join(',');
+    if (stateKey !== cityMapPrevStateKey) { cityMapPrevStateKey = stateKey; cityMapScale = 1; cityView = null; }
+    cityD.stateKey = stateKey;
+    drawCityMap();
+    renderCityText();
+    renderCityList();
+  }
+
+  /* On wide screens, size the map so all of it shows when the page opens, with the legend under it if there is room.
+     Its place on the page is measured once per window size, so opening the tour or adding filters does not resize it. */
+  var cityFit = {};
+  function cityMapHeight() {
+    var w = el('city-map').clientWidth || 600;
+    if (narrow()) return Math.max(230, Math.round(w * 0.68));
+    if (window.innerWidth <= 900) return Math.max(320, Math.min(540, Math.round(window.innerHeight * 0.62), Math.round(w * 0.6)));
+    var size = window.innerWidth + 'x' + window.innerHeight;
+    if (cityFit.size !== size) {
+      var extra = ['active-filters', 'tour-body', 'lf-msg'].reduce(function (sum, id) { return sum + el(id).offsetHeight; }, 0);
+      cityFit = { size: size, top: el('city-map').getBoundingClientRect().top + window.pageYOffset - extra };
     }
+    var room = window.innerHeight - cityFit.top - 10, withLegend = room - 44;
+    return Math.max(280, Math.min(540, withLegend >= 360 ? withLegend : room, Math.round(w * 0.6)));
+  }
+  function bandFor(scale) { return Math.round(Math.log(Math.max(1, scale)) / Math.log(1.5)); }
+
+  /* Join cities that sit within CITY_GROUP_PX of a bigger one at this zoom. The city being filtered always stays separate. */
+  function groupCities(pxPerDeg) {
+    var D = cityD, grid = {}, out = [], r = CITY_GROUP_PX / pxPerDeg;
+    var order = filterState.city && D.cities[filterState.city] ? [filterState.city].concat(D.keys.filter(function (k) { return k !== filterState.city; })) : D.keys;
+    order.forEach(function (k) {
+      var c = D.cities[k], y = c.ll[0], x = c.ll[1] * Math.cos(39 * Math.PI / 180), gx = Math.floor(x / r), gy = Math.floor(y / r), best = null, bd = r * r;
+      for (var i = -1; i <= 1; i++) for (var j = -1; j <= 1; j++) (grid[(gx + i) + ',' + (gy + j)] || []).forEach(function (g) {
+        var d = (g.x - x) * (g.x - x) + (g.y - y) * (g.y - y);
+        if (d < bd && g.key !== filterState.city) { bd = d; best = g; }
+      });
+      if (!best) {
+        best = { key: k, x: x, y: y, ll: c.ll, n: 0, dom: {}, members: 0 };
+        (grid[gx + ',' + gy] = grid[gx + ',' + gy] || []).push(best); out.push(best);
+      }
+      best.n += c.n; best.members++;
+      Object.keys(c.dom).forEach(function (d) { best.dom[d] = (best.dom[d] || 0) + c.dom[d]; });
+    });
+    return out.sort(function (a, b) { return b.n - a.n; });
+  }
+
+  function drawCityMap() {
+    if (!cityD) return;
+    var D = cityD, cities = D.cities, keys = D.keys, sel = D.sel, zoomed = sel.length > 0;
+    var w = el('city-map').clientWidth || 600, h = cityMapHeight();
+    cityShownH = h; cityBand = bandFor(cityMapScale);
     var geo = {
       showland: true, landcolor: '#F4F7FB', showlakes: false,
-      subunitcolor: '#CBD5E1', subunitwidth: 0.6, countrycolor: '#CBD5E1',
+      subunitcolor: '#B6C2D1', subunitwidth: 0.7, countrycolor: '#B6C2D1',
       bgcolor: 'rgba(0,0,0,0)'
-    };
+    }, pxPerDeg;
     if (zoomed) {
       /* State view: a Mercator map fitted to the selected states' cities. Unlike the Albers USA
          projection with fitbounds, it zooms and pans around the state instead of jumping back
@@ -3117,101 +3216,278 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
       geo.lataxis = { range: [la0 - pla, la1 + pla] };
       geo.lonaxis = { range: [lo0 - plo, lo1 + plo] };
       geo.showsubunits = true; geo.showcountries = true; geo.resolution = 50;
+      var cosLat = Math.cos((la0 + la1) / 2 * Math.PI / 180);
+      pxPerDeg = Math.min(w / ((lo1 - lo0 + 2 * plo) * cosLat), h / (la1 - la0 + 2 * pla));
     } else {
       geo.scope = 'usa';
       geo.projection = { type: 'albers usa' };
+      pxPerDeg = Math.min(w / 46, h / 29);
     }
     /* Keep the user's zoom and pan when other filters redraw the map */
     if (cityView) {
       geo.projection.scale = cityView.scale;
       if (cityView.lon != null) geo.center = { lon: cityView.lon, lat: cityView.lat };
     }
-    var dragmode = cityDragMode();
-    Plotly.react('city-map', traces,
-      layout({ height: narrow() ? 250 : 330, margin: { l: 0, r: 0, t: 0, b: 0 },
-               geo: geo, dragmode: dragmode, uirevision: 'city-' + stateKey + '-' + cityResetN }),
-      Object.assign({}, PLOTLY_CONFIG, { scrollZoom: !narrow() || cityMapScale > 1 }));
 
-    if (!cityMapReady) {
-      cityMapReady = true;
-      el('city-map').on('plotly_click', function (ev) {
-        var pt = ev && ev.points && ev.points[0];
-        var k = pt && pt.customdata;
-        if (!k || typeof k !== 'string' || k.indexOf('|') < 0) return;
-        filterState.city = (filterState.city === k) ? '' : k;
-        renderAll();
+    var marks = groupCities(pxPerDeg * Math.pow(1.5, cityBand));
+    var max = marks.length ? marks[0].n : 1, maxPx = narrow() ? 34 : 46, minPx = zoomed ? 7 : 6;   /* widths in pixels */
+    var base = { sizemode: 'area', sizeref: 2 * max / (maxPx * maxPx), sizemin: minPx / 2 };
+    function trace(list, isGroup) {
+      var t = { type: 'scattergeo', locationmode: 'USA-states', lat: [], lon: [], customdata: [], text: [], hovertext: [],
+                hovertemplate: '%{hovertext}<extra></extra>', hoverlabel: { align: 'left', bgcolor: '#fff', bordercolor: '#1F3864', font: { color: '#1A2332' } }, showlegend: false };
+      var size = [], color = [], sym = [], ink = [];
+      list.forEach(function (g) {
+        var lead = topKeys(g.dom, 1)[0], sh = DOMAIN_SHAPES[lead] || DOMAIN_SHAPES.CS, c = cities[g.key];
+        t.lat.push(g.ll[0]); t.lon.push(g.ll[1]);
+        size.push(g.n * sh.k); color.push(DOMAIN_COLORS[lead] || '#64748B'); sym.push(sh.sym);
+        ink.push(lead === 'AI' ? '#1A2332' : '#fff');
+        var emp = '<br><span style="color:#64748B">Top employers: ' + topKeys(c.co, 3).map(function (n) { return escHtml(n.length > 32 ? n.slice(0, 31) + '…' : n); }).join(', ') + '</span>';
+        t.customdata.push(isGroup ? 'group:' + g.key : g.key);
+        t.hovertext.push(isGroup
+          ? '<b>' + escHtml(cityLabels[g.key]) + ' and ' + plural(g.members - 1, 'nearby place', 'nearby places') + '</b><br>' + plural(g.n, 'posting', 'postings') +
+            ' together<br>' + domainMix(g.dom, g.n) + '<br>' + escHtml(cityLabels[g.key]) + ' alone: ' + fmtFull(c.n) + '<br><span style="color:#64748B">Click to zoom in</span>'
+          : '<b>' + escHtml(cityLabels[g.key]) + '</b><br>' + plural(g.n, 'posting', 'postings') + '<br>' + domainMix(g.dom, g.n) + emp);
+        var px = maxPx * Math.sqrt(g.n / max);
+        t.text.push(isGroup && px >= (lead === 'AI' ? 26 : 22) ? fmt(g.n) : '');
       });
-      el('city-top').addEventListener('click', function (e) {
-        var b = e.target.closest('button[data-city]');
-        if (!b) return;
-        filterState.city = (filterState.city === b.dataset.city) ? '' : b.dataset.city;
-        renderAll();
+      t.mode = isGroup ? 'markers+text' : 'markers';
+      if (isGroup) { t.textposition = 'middle center'; t.textfont = { size: 9.5, color: ink, family: 'DM Sans, sans-serif' }; }
+      t.marker = Object.assign({ size: size, color: color, symbol: sym, opacity: isGroup ? 0.95 : 0.85,
+                                 line: { color: isGroup ? '#1A2332' : '#fff', width: isGroup ? 1.3 : 0.7 } }, base);
+      return t;
+    }
+    var traces = [];
+    if (zoomed) {
+      traces.push({
+        type: 'choropleth', locationmode: 'USA-states', locations: sel, z: sel.map(function () { return 1; }),
+        colorscale: [[0, '#EEF4FD'], [1, '#EEF4FD']], showscale: false, hoverinfo: 'skip',
+        marker: { line: { color: '#1F3864', width: 1.2 } }
       });
-      el('city-legend').innerHTML = '<span>Colour = leading domain:</span>' + DOMAINS.map(function (d) {
-        return '<span><span class="sw" style="background:' + DOMAIN_COLORS[d] + '"></span>' + dLabel(d) + '</span>';
-      }).join('');
-
-      /* Remember every zoom or pan the user makes (wheel, buttons, dragging) */
-      el('city-map').on('plotly_relayout', function (ev) {
-        if (!ev || !Object.keys(ev).some(function (k) { return k.indexOf('geo.') === 0; })) return;
-        var g = el('city-map')._fullLayout.geo;
-        var sc = g.projection && g.projection.scale;
-        if (typeof sc !== 'number') return;
-        if (sc < 1 || sc > CITY_MAX_SCALE) {   /* keep the zoom between the default view and 40× */
-          var c = Math.max(1, Math.min(CITY_MAX_SCALE, sc));
-          return Plotly.relayout('city-map', { 'geo.projection.scale': c });
-        }
-        var prevScale = cityMapScale;
-        cityMapScale = sc;
-        cityView = { scale: sc, lon: g.center ? g.center.lon : null, lat: g.center ? g.center.lat : null };
-        if ((prevScale > 1) !== (sc > 1) && narrow()) renderCityMap();   /* phones: allow panning only once zoomed in */
+    }
+    var singles = marks.filter(function (g) { return g.members === 1; }), groups = marks.filter(function (g) { return g.members > 1; });
+    traces.push(trace(singles, false), trace(groups, true));
+    if (filterState.city && cities[filterState.city]) {
+      var sc = cities[filterState.city], ringPx = Math.max(minPx, maxPx * Math.sqrt(sc.n / max)) + 9;
+      traces.push({
+        type: 'scattergeo', lat: [sc.ll[0]], lon: [sc.ll[1]], hoverinfo: 'skip', customdata: [filterState.city], showlegend: false,
+        marker: { size: [ringPx], color: 'rgba(0,0,0,0)', line: { color: '#C2560F', width: 3 } }
       });
-
-      /* Zoom buttons: +, −, ↺ */
-      (function () {
-        var FACTOR = 1.5;
-        function getScale() {
-          var g = el('city-map')._fullLayout.geo, s = g && g.projection && g.projection.scale;
-          return typeof s === 'number' ? s : cityMapScale || 1;
-        }
-        function applyScale(s) {
-          s = Math.max(1, Math.min(CITY_MAX_SCALE, s));
-          var upd = { 'geo.projection.scale': s };
-          if (s === 1) { upd['geo.center.lon'] = null; upd['geo.center.lat'] = null; }   /* fully zoomed out = default view */
-          Plotly.relayout('city-map', upd);
-        }
-        el('city-zoom-in').addEventListener('click',    function () { applyScale(getScale() * FACTOR); });
-        el('city-zoom-out').addEventListener('click',   function () { applyScale(getScale() / FACTOR); });
-        el('city-zoom-reset').addEventListener('click', function () { cityMapScale = 1; cityView = null; cityResetN++; renderCityMap(); });
-      }());
     }
 
-    /* Header text */
-    var placed = keys.reduce(function (a, k) { return a + cities[k].n; }, 0);
-    if (!zoomed) {
-      el('city-map-title').textContent = 'Where the jobs are — nationwide';
-    } else if (sel.length === 1) {
-      el('city-map-title').textContent = titleCase(STATE_NAMES[sel[0]] || sel[0]);
-    } else {
-      el('city-map-title').textContent = sel.length + ' states selected';
+    el('city-map').style.height = h + 'px';
+    var draw = function () {
+      Plotly.react('city-map', traces,
+        layout({ height: h, margin: { l: 0, r: 0, t: 0, b: 0 }, geo: geo, dragmode: cityMapOn ? 'pan' : false,
+                 uirevision: 'city-' + D.stateKey + '-' + cityResetN }),
+        Object.assign({}, PLOTLY_CONFIG, { scrollZoom: cityMapOn, doubleClick: cityMapOn ? 'reset' : false }));
+    };
+    draw();
+    if (fillMapBox()) draw();
+    bindCityPlot();
+    cityLegend(max, maxPx, minPx, groups.length);
+    if (!cityMapReady) { cityMapReady = true; bindCityControls(); setCityMapOn(false); }
+  }
+
+  /* Plotly cuts the map off at the edges of its starting view, which leaves blank strips beside it once you zoom.
+     Let it draw across the whole box instead. Needed once per page; if Plotly's internals change, the strips just come back. */
+  var mapBoxFilled = false;
+  function fillMapBox() {
+    if (mapBoxFilled) return false;
+    mapBoxFilled = true;
+    var sub = (el('city-map')._fullLayout.geo || {})._subplot, proto = sub && Object.getPrototypeOf(sub), was = proto && proto.updateProjection;
+    if (typeof was !== 'function') return false;
+    proto.updateProjection = function (calc, full) {
+      var out = was.apply(this, arguments);
+      if (out || !this.bounds || !full._size) return out;
+      var z = full._size;
+      this.bounds = [[z.l, z.t], [z.l + z.w, z.t + z.h]];
+      if (this.projection.clipExtent) this.projection.clipExtent(this.bounds);
+    };
+    return !!sub.bounds;   /* already drawn once the old way: draw again */
+  }
+
+  /* Plotly drops its listeners when the map settings change, so check them after every draw */
+  function bindCityPlot() {
+    var gd = el('city-map');
+    if (gd._ev && gd._ev.listenerCount && gd._ev.listenerCount('plotly_click')) return;
+    gd.on('plotly_click', function (ev) {
+      var pt = ev && ev.points && ev.points[0], k = pt && pt.customdata;
+      if (!k || typeof k !== 'string' || k.indexOf('|') < 0 || cityDragged) return;
+      if (k.indexOf('group:') === 0) {
+        var ll = coordsFor(k.slice(6)), s = Math.min(CITY_MAX_SCALE, cityScale() * 2.5);
+        return void Plotly.relayout('city-map', { 'geo.projection.scale': s, 'geo.center.lon': ll[1], 'geo.center.lat': ll[0] });
+      }
+      pickCity(k);
+    });
+    /* Remember every zoom or pan the user makes (wheel, buttons, dragging) and regroup the cities for the new zoom */
+    gd.on('plotly_relayout', function (ev) {
+      if (!ev || !Object.keys(ev).some(function (k) { return k.indexOf('geo.') === 0; })) return;
+      var g = gd._fullLayout.geo, sc = g.projection && g.projection.scale;
+      if (typeof sc !== 'number') return;
+      if (sc < 1 || sc > CITY_MAX_SCALE) {   /* keep the zoom between the default view and 40× */
+        return void Plotly.relayout('city-map', { 'geo.projection.scale': Math.max(1, Math.min(CITY_MAX_SCALE, sc)) });
+      }
+      var c = g.center && typeof g.center.lon === 'number' ? safeCentre(g.center.lon, g.center.lat) : null;
+      if (c && (c[0] !== g.center.lon || c[1] !== g.center.lat)) return void Plotly.relayout('city-map', { 'geo.center.lon': c[0], 'geo.center.lat': c[1] });
+      cityMapScale = sc;
+      cityView = { scale: sc, lon: c ? c[0] : null, lat: c ? c[1] : null };
+      if (bandFor(sc) !== cityBand) drawCityMap();
+    });
+  }
+  /* The national projection has no coordinates far out at sea, and Plotly fails to redraw if the centre is there. Pull it back towards the middle. */
+  function safeCentre(lon, lat) {
+    var sub = el('city-map')._fullLayout.geo._subplot, pr = sub && sub.projection;
+    if (cityD.sel.length || !pr) return [lon, lat];
+    for (var t = 1; t > 0; t -= 0.05) {
+      var c = t === 1 ? [lon, lat] : [-96.6 + (lon + 96.6) * t, 38.7 + (lat - 38.7) * t];
+      if (pr(c)) return c;
     }
+    return [-96.6, 38.7];
+  }
+  function pickCity(k) { filterState.city = (filterState.city === k) ? '' : k; listingsState.page = 1; renderAll(); }
+  function cityScale() {
+    var g = el('city-map')._fullLayout.geo, s = g && g.projection && g.projection.scale;
+    return typeof s === 'number' ? s : cityMapScale || 1;
+  }
+
+  /* Turn wheel, pinch, drag and arrow keys on or off. Off is the default, and there are several ways back to it. */
+  function setCityMapOn(on, why) {
+    var was = cityMapOn, b = el('city-map-toggle');
+    cityMapOn = on;
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.textContent = on ? 'Done: turn off map interaction' : 'Enable map interaction';
+    el('city-map-wrap').classList.toggle('is-on', on);
+    el('city-map-hint').textContent = on
+      ? 'Map interaction is on. Scroll or pinch to zoom; drag to move. With the button focused, arrow keys move the map. Press Esc, choose Done or click elsewhere to stop.'
+      : 'Scrolling here moves the page. Use + / − to zoom, or enable map interaction to zoom by scrolling and drag the map.';
+    if (was !== on) {
+      el('city-map-status').textContent = on ? 'Map interaction on. Press Escape to turn it off.' : 'Map interaction off' + (why ? ' (' + why + ')' : '') + '. The page scrolls normally.';
+      if (!on) Plotly.purge('city-map');   /* Plotly leaves its wheel and touch handlers behind when zooming is switched off */
+      drawCityMap();
+    }
+  }
+
+  function bindCityControls() {
+    function applyScale(s) {
+      s = Math.max(1, Math.min(CITY_MAX_SCALE, s));
+      var upd = { 'geo.projection.scale': s };
+      if (s === 1) { upd['geo.center.lon'] = null; upd['geo.center.lat'] = null; }   /* fully zoomed out = default view */
+      Plotly.relayout('city-map', upd);
+    }
+    el('city-zoom-in').addEventListener('click',    function () { applyScale(cityScale() * 1.5); });
+    el('city-zoom-out').addEventListener('click',   function () { applyScale(cityScale() / 1.5); });
+    el('city-zoom-reset').addEventListener('click', function () { cityMapScale = 1; cityView = null; cityResetN++; drawCityMap(); });
+    el('city-map-toggle').addEventListener('click', function () { setCityMapOn(!cityMapOn); });
+    el('city-map-wrap').addEventListener('pointerdown', function (e) { cityDown = [e.clientX, e.clientY]; cityDragged = false; }, true);
+    window.addEventListener('pointerup', function (e) {
+      if (cityDown) cityDragged = Math.abs(e.clientX - cityDown[0]) + Math.abs(e.clientY - cityDown[1]) > 6;
+      cityDown = null;
+    }, true);
+    document.addEventListener('keydown', function (e) {
+      if (!cityMapOn) return;
+      if (e.key === 'Escape') { setCityMapOn(false); return; }
+      var step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+      if (!step || e.altKey || e.ctrlKey || e.metaKey || document.activeElement !== el('city-map-toggle')) return;
+      e.preventDefault();
+      var g = el('city-map')._fullLayout.geo, c = g.center || {}, s = cityScale();
+      var k = cityD.sel.length ? Math.max(0.5, (g.lonaxis.range[1] - g.lonaxis.range[0]) / 8) : 6;
+      if (typeof c.lon !== 'number') return;
+      var to = safeCentre(c.lon + step[0] * k / s, c.lat + step[1] * k * 0.6 / s);
+      Plotly.relayout('city-map', { 'geo.center.lon': to[0], 'geo.center.lat': to[1] });
+    });
+    /* Never leave the map switched on by accident */
+    document.addEventListener('pointerdown', function (e) { if (cityMapOn && !e.target.closest('#city-map-panel, #city-below')) setCityMapOn(false); });
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (es) {
+        if (cityMapOn && !es[es.length - 1].isIntersecting) setCityMapOn(false, 'the map is off screen');
+      }).observe(el('city-map-wrap'));
+    }
+    el('city-top').addEventListener('click', function (e) {
+      if (e.target.closest('button[data-jobs]')) { goToListings(); return; }
+      if (e.target.closest('button[data-clear]')) { var was = filterState.city; pickCity(was); refocus('city-top', was); return; }
+      var b = e.target.closest('button[data-city]'); if (!b) return;
+      pickCity(b.dataset.city); refocus('city-top', b.dataset.city);
+    });
+    el('city-list').addEventListener('toggle', renderCityList);
+    el('city-list-wrap').addEventListener('click', function (e) {
+      var s = e.target.closest('button[data-sort]'), b = e.target.closest('button[data-city]');
+      if (s) {
+        citySort = { k: s.dataset.sort, dir: citySort.k === s.dataset.sort ? -citySort.dir : (s.dataset.sort === 'n' ? -1 : 1) };
+        renderCityList();
+        el('city-list-wrap').querySelector('[data-sort="' + citySort.k + '"]').focus();
+      } else if (b) { pickCity(b.dataset.city); refocus('city-list-wrap', b.dataset.city); }
+    });
+    var t = null;
+    window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { if (cityMapHeight() !== cityShownH) drawCityMap(); }, 150); });
+  }
+  /* The chips and table are rebuilt after a click; put keyboard focus back where it was */
+  function refocus(id, city) {
+    var b = Array.prototype.filter.call(el(id).querySelectorAll('button[data-city]'), function (x) { return x.dataset.city === city; })[0];
+    (b || el(id).querySelector('button') || el('city-map-toggle')).focus({ preventScroll: true });
+  }
+
+  function cityLegend(max, maxPx, minPx, groups) {
+    var nice = function (n) { var p = Math.pow(10, Math.floor(Math.log(n) / Math.LN10)), m = n / p; return (m >= 5 ? 5 : m >= 2 ? 2 : 1) * p; };
+    var sizes = max < 10 ? [] : [nice(max / 50), nice(max / 6), nice(max)].filter(function (n, i, a) { return n >= 1 && a.indexOf(n) === i; });
+    el('city-legend').innerHTML =
+      '<div class="city-legend-row"><b>Color and shape: leading field</b>' + DOMAINS.map(function (d) {
+        return '<span>' + domainMark(d) + dLabel(d) + '</span>'; }).join('') + '</div>' +
+      '<div class="city-legend-row"><b>Size: number of postings</b>' + sizes.map(function (n) {
+        var d = Math.max(minPx, maxPx * Math.sqrt(n / max)), b = Math.ceil(d) + 2;
+        return '<span><svg width="' + b + '" height="' + b + '" aria-hidden="true"><circle cx="' + b / 2 + '" cy="' + b / 2 + '" r="' + d / 2 + '" fill="#E2E8F0" stroke="#64748B"/></svg>' + fmt(n) + '</span>';
+      }).join('') + '</div>' +
+      (groups ? '<div class="city-legend-row"><span><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#CBD5E1" stroke="#1A2332" stroke-width="1.6"/></svg>' +
+        'Dark outline: several nearby places. Click to zoom in.</span></div>' : '');
+  }
+
+  function renderCityText() {
+    var D = cityD, cities = D.cities, keys = D.keys, sel = D.sel;
+    el('city-map-title').textContent = !sel.length ? 'Where the jobs are — nationwide'
+      : sel.length === 1 ? titleCase(STATE_NAMES[sel[0]] || sel[0]) : sel.length + ' states selected';
     el('city-map-sub').textContent = keys.length
-      ? fmtFull(placed) + ' postings in ' + fmtFull(keys.length) + ' cit' + (keys.length === 1 ? 'y' : 'ies') + ' · bubble size = postings · click a bubble to filter'
+      ? plural(D.placed, 'posting', 'postings') + ' in ' + plural(keys.length, 'city', 'cities') + '. Click a city to filter the page to it.'
       : 'No postings with a city for the current filters.';
+    el('city-map-summary').textContent = keys.length
+      ? 'Map of ' + plural(D.placed, 'posting', 'postings') + ' in ' + plural(keys.length, 'city', 'cities') + '. Most postings: ' + keys.slice(0, 5).map(function (k) {
+          return cityLabels[k] + ' ' + fmtFull(cities[k].n) + ', mostly ' + dLabel(cities[k].lead); }).join('; ') + '. The same cities are in the table below the map.'
+      : 'No cities to show for the current filters.';
 
-    /* Top cities — a keyboard-friendly way in, and the answer to "where?" at a glance */
-    el('city-top').innerHTML = keys.length ? '<span>Top cities:</span>' + keys.slice(0, 6).map(function (k) {
-      var lead = top(cities[k].dom, 1)[0];
-      return '<button type="button" data-city="' + escHtml(k) + '"' + (filterState.city === k ? ' class="on" aria-pressed="true"' : '') + '>' +
-             '<span class="dot" style="background:' + (DOMAIN_COLORS[lead] || '#64748B') + '"></span>' +
-             escHtml(cityLabels[k]) + ' · ' + fmt(cities[k].n) + '</button>';
-    }).join('') : '';
+    /* Top cities, plus the chosen city if it isn't one of them */
+    var chips = keys.slice(0, 6);
+    if (filterState.city && cities[filterState.city] && chips.indexOf(filterState.city) < 0) chips.push(filterState.city);
+    el('city-top').innerHTML = chips.length ? '<span aria-hidden="true">Top cities:</span>' + chips.map(function (k) {
+      var on = filterState.city === k;
+      return '<button type="button" data-city="' + escHtml(k) + '" aria-pressed="' + on + '" title="' + (on ? 'Clear this city' : 'Filter to this city') + '">' +
+             domainMark(cities[k].lead) + escHtml(cityLabels[k]) + ' · ' + fmt(cities[k].n) + (on ? '<span aria-hidden="true">✕</span>' : '') + '</button>';
+    }).join('') + (filterState.city ? '<button type="button" class="city-clear" data-clear>Clear city selection</button><button type="button" class="city-clear" data-jobs>See its job listings ↓</button>' : '') : '';
 
-    var notes = [];
-    if (stateOnly) notes.push(fmtFull(stateOnly) + ' posting' + (stateOnly === 1 ? '' : 's') + ' list only a state, not a city');
-    if (unplaced) notes.push(fmtFull(unplaced) + ' couldn’t be placed (unrecognised place name)');
-    if (noState && !zoomed) notes.push(fmtFull(noState) + ' are remote or nationwide, with no state listed');
-    el('city-map-note').textContent = notes.length ? '+ ' + notes.join(' · ') + '.' : '';
+    /* Where every posting went: these add up to the total */
+    var row = function (n, head, sub) { return n ? '<li><b>' + fmtFull(n) + '</b><span>' + head + '<small>' + sub + '</small></span></li>' : ''; };
+    el('city-map-note').innerHTML = '<p class="city-count-total">' + plural(D.total, 'posting matches', 'postings match') + ' your filters' + (filterState.city ? ', before the city filter' : '') + '</p><ul class="city-counts">' +
+      row(D.placed, 'On the map', 'The posting names a city') +
+      row(sel.length ? 0 : D.noState, 'Remote or nationwide', 'No state listed, so not on the map') +
+      row(D.stateOnly, 'State only', 'Names a state but no city, so not on the map') +
+      row(D.unplaced, 'Place not recognized', 'The place name couldn’t be matched to a location') + '</ul>';
+  }
+
+  /* The same cities as a sortable table (built only when it is open) */
+  function renderCityList() {
+    if (!cityD || !el('city-list').open) return;
+    var D = cityD, N = 100, s = citySort;
+    var val = { city: function (k) { return cityLabels[k].toLowerCase(); }, n: function (k) { return D.cities[k].n; }, lead: function (k) { return dLabel(D.cities[k].lead); } }[s.k];
+    var rows = D.keys.slice(0, N).sort(function (a, b) { var x = val(a), y = val(b); return (x < y ? -1 : x > y ? 1 : 0) * s.dir || D.cities[b].n - D.cities[a].n; });
+    var th = function (k, t, cls) {
+      var on = s.k === k;
+      return '<th scope="col"' + (cls ? ' class="' + cls + '"' : '') + ' aria-sort="' + (on ? (s.dir > 0 ? 'ascending' : 'descending') : 'none') + '"><button type="button" data-sort="' + k + '">' + t +
+             '<span aria-hidden="true"> ' + (on ? (s.dir > 0 ? '▲' : '▼') : '↕') + '</span></button></th>';
+    };
+    el('city-list-wrap').innerHTML = '<table><caption>' + (D.keys.length > N ? 'The ' + N + ' cities with the most postings, of ' + fmtFull(D.keys.length) : plural(D.keys.length, 'city', 'cities')) +
+      '. Choose a city to filter the page to it.</caption><thead><tr>' + th('city', 'City') + th('n', 'Postings', 'num') + th('lead', 'Leading field') + '</tr></thead><tbody>' +
+      rows.map(function (k) {
+        var c = D.cities[k], on = filterState.city === k;
+        return '<tr' + (on ? ' class="on"' : '') + '><td><button type="button" class="city-pick" data-city="' + escHtml(k) + '" aria-pressed="' + on + '">' + escHtml(cityLabels[k]) + '</button></td><td class="num">' +
+               fmtFull(c.n) + '</td><td>' + domainMark(c.lead) + dLabel(c.lead) + ' ' + Math.round(100 * c.dom[c.lead] / c.n) + '%</td></tr>';
+      }).join('') + '</tbody></table>';
   }
   function titleCase(t) { return t.replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); }); }
 
@@ -3265,31 +3541,78 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
   }
 
   /* ── Video tour (narrated MP4 with chapters) ── */
-  var VT_CHAPTERS = {"intro": 0.0, "filters": 48.96, "search": 97.44, "map": 154.34, "summary": 213.4, "domain": 237.01, "trend": 262.73, "sources": 282.1, "skills": 298.98, "heatmap": 328.17, "more": 350.91};
+  var VT_CHAPTERS = {"intro": 0.0, "filters": 48.96, "search": 97.44, "map": 154.34, "summary": 225.21, "domain": 248.83, "trend": 274.54, "sources": 293.91, "skills": 310.79, "heatmap": 339.99, "more": 362.72};
   var VT_NAMES = {"intro": "Welcome", "filters": "Filters", "search": "Job search", "map": "Map", "summary": "Summary", "domain": "Domain and tier", "trend": "Trends and scores", "sources": "Source Tracker", "skills": "Top skills", "heatmap": "Skills heatmap", "more": "Downloads and more"};
+  /* Narrator menu. The first narrator is the tour that build.py --install writes (VT_CHAPTERS, VT_DUR, VT_MARKS); the others are in
+     VT_OTHERS. "marks" are the start times of the sentences, so switching narrator keeps the viewer's place by sentence. */
+  var VT_DUR = 402.466;
+  var VT_MARKS = [0.5, 5.977, 15.99, 25.912, 35.281, 42.443, 49.463, 57.84, 64.12, 67.261, 75.967, 80.608, 88.418, 97.945, 105.592, 112.486, 116.025, 122.728, 131.487, 139.98, 148.862, 154.845, 158.856, 167.071, 178.234, 189.22, 197.506, 207.256, 215.921, 225.714, 237.243, 249.326, 256.462, 267.708, 275.043, 284.83, 294.414, 300.66, 311.289, 320.607, 323.109, 330.367, 340.487, 351.306, 358.298, 363.224, 371.5, 379.953, 385.298, 392.988];
+  var VT_OTHERS = [
+    {"id": "heart", "label": "Heart (US, woman)", "dur": 414.425, "chapters": {"intro": 0.0, "filters": 52.24, "search": 101.38, "map": 160.0, "summary": 233.09, "domain": 257.67, "trend": 285.05, "sources": 305.25, "skills": 322.04, "heatmap": 351.23, "more": 372.92}, "marks": [0.5, 5.915, 16.443, 28.325, 37.838, 45.595, 52.737, 60.444, 67.512, 71.278, 79.938, 84.361, 92.518, 101.875, 110.191, 116.942, 120.714, 126.877, 136.069, 145.413, 154.542, 160.497, 164.318, 172.66, 184.52, 196.339, 205.054, 214.602, 223.402, 233.588, 245.655, 258.172, 266.032, 278.384, 285.546, 295.797, 305.751, 311.69, 322.535, 332.399, 334.638, 341.618, 351.728, 362.555, 369.046, 373.418, 382.186, 390.676, 397.484, 405.019]},
+    {"id": "michael", "label": "Michael (US, man)", "dur": 454.088, "chapters": {"intro": 0.0, "filters": 57.67, "search": 111.65, "map": 175.6, "summary": 256.22, "domain": 283.08, "trend": 312.8, "sources": 334.71, "skills": 352.2, "heatmap": 384.26, "more": 408.05}, "marks": [0.5, 6.273, 17.805, 31.117, 41.871, 50.346, 58.174, 66.778, 74.346, 78.504, 88.04, 92.916, 101.982, 112.147, 121.098, 128.299, 132.53, 139.532, 149.491, 159.716, 169.616, 176.103, 180.183, 189.056, 202.033, 215.243, 224.96, 235.75, 245.743, 256.719, 269.93, 283.58, 292.156, 305.581, 313.303, 324.627, 335.207, 341.45, 352.697, 363.476, 365.976, 373.825, 384.762, 396.619, 403.784, 408.548, 418.227, 427.772, 435.244, 443.751]},
+    {"id": "emma", "label": "Emma (UK, woman)", "dur": 386.629, "chapters": {"intro": 0.0, "filters": 48.79, "search": 95.55, "map": 150.41, "summary": 218.65, "domain": 241.12, "trend": 266.32, "sources": 285.27, "skills": 300.69, "heatmap": 327.89, "more": 348.12}, "marks": [0.5, 5.625, 15.709, 26.373, 35.24, 42.287, 49.287, 56.581, 63.314, 66.785, 75.199, 79.616, 87.067, 96.053, 103.617, 110.169, 113.978, 119.886, 128.308, 136.771, 145.133, 150.911, 154.606, 162.565, 173.669, 184.306, 192.34, 201.315, 209.469, 219.149, 230.037, 241.623, 249.088, 259.993, 266.824, 276.642, 285.766, 291.386, 301.189, 310.278, 312.793, 319.433, 328.391, 338.21, 344.32, 348.615, 356.704, 364.386, 370.712, 377.861]},
+    {"id": "george", "label": "George (UK, man)", "dur": 455.416, "chapters": {"intro": 0.0, "filters": 57.97, "search": 112.98, "map": 177.32, "summary": 257.62, "domain": 283.54, "trend": 313.37, "sources": 335.37, "skills": 353.61, "heatmap": 385.4, "more": 409.82}, "marks": [0.5, 6.715, 18.781, 31.346, 41.766, 50.379, 58.473, 67.194, 74.785, 79.038, 88.887, 94.156, 103.153, 113.481, 122.431, 130.069, 134.395, 141.643, 151.338, 161.252, 171.23, 177.824, 182.215, 191.181, 204.011, 216.929, 226.635, 237.279, 247.11, 258.125, 270.639, 284.036, 292.595, 305.613, 313.867, 325.235, 335.869, 342.42, 354.11, 364.825, 367.711, 375.245, 385.905, 397.638, 405.028, 410.32, 419.887, 429.559, 437.164, 445.526]}
+  ];
+  var VT_VOICES = [{ id: 'rickey', label: 'Rickey', file: 'dashboard-walkthrough', dur: VT_DUR, marks: VT_MARKS, chapters: VT_CHAPTERS }].concat(VT_OTHERS.map(function (x) {
+    return { id: x.id, label: x.label, file: 'dashboard-walkthrough-' + x.id, dur: x.dur, marks: x.marks, chapters: x.chapters };
+  }));
   /* the published site serves dashboard.html from the root; a local copy runs from dashboard/ */
   var VT_BASE = /\/dashboard\/[^\/]*$/.test(location.pathname) ? 'media/' : 'dashboard/media/';
+  var vtNow = null, vtPending = null;   /* the loaded narrator, and where to go once its video is ready */
+  function vtFind(id) { return VT_VOICES.filter(function (x) { return x.id === id; })[0] || VT_VOICES[0]; }
+  function vtSaved() { try { return localStorage.getItem('jobTourNarrator'); } catch (e) { return null; } }
+  function vtLength(s) { return Math.floor(s / 60) + ':' + ('0' + Math.floor(s % 60)).slice(-2); }
+  function vtPlay() { var pr = el('vt-video').play(); if (pr && pr.catch) pr.catch(function () {}); }
+  function vtMap(t, a, b) {   /* the same spot, the same way through the same sentence, in another narrator's video */
+    var A = [0].concat(a.marks, a.dur), B = [0].concat(b.marks, b.dur), i = 0;
+    while (i < A.length - 2 && t >= A[i + 1]) i++;
+    var part = Math.min(1, Math.max(0, (t - A[i]) / ((A[i + 1] - A[i]) || 1)));
+    return B[i] + part * (B[i + 1] - B[i]);
+  }
+  function vtSeek(t, play) {
+    var v = el('vt-video');
+    if (v.readyState >= 1 && !vtPending) { try { v.currentTime = t; } catch (e) {} }
+    else { vtPending = { t: t, play: play }; if (v.error) v.load(); }
+    if (play) vtPlay();   /* asked for during the click, which phones need before they will play sound */
+  }
+  function vtUse(voice) {
+    var v = el('vt-video'), tr = v.querySelectorAll('track'), base = VT_BASE + voice.file;
+    vtNow = voice; el('vt-voice').value = voice.id;
+    v.src = base + '.mp4'; tr[0].src = base + '.en.vtt'; tr[1].src = base + '.chapters.vtt';
+    el('vt-link').href = v.src; el('vt-download').href = v.src;
+    v.preload = 'metadata'; v.load();
+  }
   function openVideoTour(part) {
-    var d = el('vt-dialog'), v = el('vt-video');
-    if (!v.getAttribute('src')) {
-      v.src = VT_BASE + 'dashboard-walkthrough.mp4';
-      var tr = v.querySelectorAll('track'); tr[0].src = VT_BASE + 'dashboard-walkthrough.en.vtt'; tr[1].src = VT_BASE + 'dashboard-walkthrough.chapters.vtt';
-      el('vt-link').href = v.src;
-      var keys = Object.keys(VT_CHAPTERS);
-      el('vt-chapters').innerHTML = keys.map(function (k) { return '<button type="button" data-t="' + k + '">' + escHtml(VT_NAMES[k] || k) + '</button>'; }).join('');
-      el('vt-chapters').addEventListener('click', function (e) { var b = e.target.closest('[data-t]'); if (b) { v.currentTime = VT_CHAPTERS[b.dataset.t]; v.play(); } });
-      v.addEventListener('timeupdate', function () {
-        var cur = keys.filter(function (k) { return VT_CHAPTERS[k] <= v.currentTime + 0.05; }).pop();
-        el('vt-chapters').querySelectorAll('[data-t]').forEach(function (b) { b.setAttribute('aria-current', b.dataset.t === cur ? 'true' : 'false'); });
-      });
-    }
-    var start = VT_CHAPTERS[part] || 0;
-    var go = function () { try { v.currentTime = start; } catch (e) {} var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); };
-    if (v.readyState >= 1) go(); else { v.preload = 'metadata'; v.addEventListener('loadedmetadata', go, { once: true }); v.load(); }
+    var d = el('vt-dialog');
+    if (!vtNow) vtUse(vtFind(vtSaved()));
+    vtSeek(vtNow.chapters[part] || 0, true);
     if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
   }
-  function closeVideoTour() { var d = el('vt-dialog'); el('vt-video').pause(); if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); }
+  function closeVideoTour() { var d = el('vt-dialog'); if (vtPending) vtPending.play = false; el('vt-video').pause(); if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); }
   function initVideoTour() {
+    var v = el('vt-video'), menu = el('vt-voice'), list = el('vt-chapters'), keys = Object.keys(VT_CHAPTERS);
+    menu.innerHTML = VT_VOICES.map(function (x) { return '<option value="' + x.id + '">' + escHtml(x.label + ' · ' + vtLength(x.dur)) + '</option>'; }).join('');
+    menu.value = vtFind(vtSaved()).id;
+    list.innerHTML = keys.map(function (k) { return '<button type="button" data-t="' + k + '">' + escHtml(VT_NAMES[k] || k) + '</button>'; }).join('');
+    list.addEventListener('click', function (e) { var b = e.target.closest('[data-t]'); if (b) vtSeek(vtNow.chapters[b.getAttribute('data-t')], true); });
+    v.addEventListener('loadedmetadata', function () {
+      var want = vtPending; if (!want) return; vtPending = null;
+      try { v.currentTime = want.t; } catch (e) {}
+      if (want.play) vtPlay(); else v.pause();
+    });
+    v.addEventListener('timeupdate', function () {
+      if (!vtNow) return;
+      var cur = keys.filter(function (k) { return vtNow.chapters[k] <= v.currentTime + 0.05; }).pop();
+      list.querySelectorAll('[data-t]').forEach(function (b) { b.setAttribute('aria-current', b.getAttribute('data-t') === cur ? 'true' : 'false'); });
+    });
+    menu.addEventListener('change', function () {   /* remembered only when the visitor picks one */
+      var next = vtFind(menu.value);
+      try { localStorage.setItem('jobTourNarrator', next.id); } catch (e) {}
+      if (!vtNow) return;
+      var t = vtPending ? vtPending.t : v.currentTime, play = vtPending ? vtPending.play : !v.paused;
+      vtPending = { t: vtMap(t, vtNow, next), play: play };
+      vtUse(next); if (play) vtPlay();
+    });
     el('watch-tour').addEventListener('click', function () { openVideoTour('intro'); });
     el('vt-close').addEventListener('click', closeVideoTour);
     el('vt-dialog').addEventListener('close', function () { el('vt-video').pause(); });

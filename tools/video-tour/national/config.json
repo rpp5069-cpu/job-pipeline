@@ -3,7 +3,7 @@
   "snapshot": {
     "date": "December 25, 2026",
     "gh_pages_commit": "dd70e8adc304dfcaad473f1c06bc41d054e7d811",
-    "note": "Footage is captured from this gh-pages commit (the deployed site, data included). The date is printed on every page shot as the capture date of the figures."
+    "note": "Footage shows the updated dashboard page (dashboard/index.html, not yet published) with this gh-pages commit's data from that day. The date is printed on every page shot as the capture date of the figures."
   },
   "voice": {
     "engine": "kokoro-onnx",

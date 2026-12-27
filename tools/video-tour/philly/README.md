@@ -12,7 +12,7 @@ This folder rebuilds the narrated video tour of the Greater Philadelphia page (`
 | `config.json` | Settings: `tour_date`, `snapshot` (date and gh-pages commit for the footage), voice, audio mix, spoken substitutions, video and timing. |
 | `pronunciation.md` | Spoken-text swaps and words already checked. |
 | `baseline_timeline.json` | Times of every line in the current MP4 (start, end, word offsets). `baseline` lines are cut from the MP4 at these times. Captions and chapter times are generated from the timeline. |
-| `narration.py` | Generates Kokoro audio into `work/narration/`. Not used for the current tour: it would overwrite the custom clips. |
+| `narration.py` | Generates Kokoro audio into `work/narration/`. Used only for the other narrators, in a copy of the repository (see Narrator menu): here it would overwrite the custom clips. |
 | `capture.js` | Captures the footage (one still per beat) from the dashboard snapshot into `work/stills/`. |
 | `build.py` | Builds the MP4, the captions (`.en.vtt`), the chapters (`.chapters.vtt`) and the chapter times for the page. `--install` puts them in place. |
 | `verify_player.js` | Checks the Watch video buttons, the player, the MP4 download, audio and captions at desktop and phone widths. |
@@ -48,7 +48,7 @@ Point the scripts at Chrome with `CHROME_PATH`. PowerShell: `$env:CHROME_PATH = 
 
 Before building, put one clip per line in `work/narration/`, named `<line id>.wav` (48 kHz mono 16-bit), saying that line of `script.json`. Git ignores the folder.
 
-**Don't run `narration.py` for this tour.** It writes Kokoro audio into the same folder and would overwrite the custom clips.
+**Never run `narration.py` in this folder.** It writes Kokoro audio into the same folder and would overwrite the custom clips. The other narrators are built in a copy (see Narrator menu).
 
 ## Common jobs
 
@@ -99,6 +99,27 @@ node verify_player.js --url https://rpp5069-cpu.github.io/job-pipeline/philly.ht
 ```
 
 It checks, at desktop and phone widths, that every tab has a Watch video button, that the Entry vs. senior button opens the tour at its chapter, that the player and the MP4 download link use `philly-walkthrough.mp4` with the expected length, that audio plays, that the caption on screen is the script's line, and that the date beside the player is `tour_date`. Then run the page tests in `tests/dashboard.spec.js` (`-g "video tour"`).
+
+## Narrator menu
+
+The player on `dashboard/philly.html` offers five narrators. Each has its own MP4, captions, chapter file and chapter times. The footage and captions are the same in all five.
+
+| Narrator | Files in `dashboard/media` | Audio |
+|---|---|---|
+| Rickey (default) | `philly-walkthrough.*` | custom narration clips |
+| Heart (US, woman) | `philly-walkthrough-heart.*` | Kokoro `af_heart`, `en-us` |
+| Michael (US, man) | `philly-walkthrough-michael.*` | Kokoro `am_michael`, `en-us` |
+| Emma (UK, woman) | `philly-walkthrough-emma.*` | Kokoro `bf_emma`, `en-gb` |
+| George (UK, man) | `philly-walkthrough-george.*` | Kokoro `bm_george`, `en-gb` |
+
+**When the tour changes (script, footage, date or speed), rebuild all five versions.** `build.py --install` updates only Rickey's: the files, `TOUR_CHAPTERS`, `TOUR_DUR` and `TOUR_MARKS`. The other four would still show the old tour.
+
+To rebuild the other four, **work in a copy of the whole repository folder, including `work/`, outside this one. Never run `narration.py` in the real folder**: it writes to `work/narration` and would overwrite the custom clips.
+
+1. In the copy, remove the Git remote and empty `work/narration`. Nothing is committed or pushed from the copy.
+2. For each narrator, set `voice` and `lang` in `config.json` as in the table (`speed` stays the same), empty `work/narration`, then run `python narration.py --all` and `python build.py full --audio kokoro-all` (no `--install`). Run one build at a time and save its `work/out` files before starting the next.
+3. Copy each MP4, `.en.vtt` and `.chapters.vtt` into the real repository's `dashboard/media` under the names above.
+4. In `TOUR_OTHERS` in `dashboard/philly.html`, update each narrator's `dur` (`total` in `work/out/timeline.json`), `marks` (every line's `start` in that file) and `chapters` (`work/out/chapters.json`).
 
 ## Publishing
 

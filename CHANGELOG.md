@@ -2,6 +2,36 @@
 
 ## 2026-12-26
 
+### National dashboard: new city map, jobs by city, tighter layout
+
+- **City map:** each field has its own color and shape. Nearby places are grouped under one marker with a dark outline and separate as you zoom in. The map now draws across its whole box, so zooming no longer leaves blank strips at the sides.
+- **Map controls:** scrolling over the map now scrolls the page. **Enable map interaction** turns on scroll and pinch zoom, dragging and arrow keys; Done, Esc, clicking elsewhere or scrolling away turns it off. **Clear city selection** clears only the city.
+- **Jobs by city:** choosing a city now lists its jobs under Job Listings, with a **See its job listings** button.
+- **Layout:** shorter header, filters and search; the legend is under the map; the top cities and a new sortable table of cities are under both maps. The counts of postings that are not on the map moved under the state map.
+- The video window is centered on both pages.
+
+### National video tour updated for the new map
+
+All five national versions were rebuilt. The map section has new wording and scenes (lines `map-03` to `map-06`) and all footage was recaptured from the updated page. The data, snapshot (gh-pages `dd70e8a`) and tour date (December 25, 2026) are unchanged. The Greater Philadelphia tour did not change.
+
+### Narrator menu on both video tours
+
+Both tour players now have a Narrator menu: **Rickey** (default, custom narration clips), **Heart**, **Michael**, **Emma** and **George** (Kokoro voices). Footage, captions, snapshot and tour date are the same in all five.
+
+| Narrator | National dashboard | Greater Philadelphia |
+|---|---|---|
+| Rickey | 6:42 | 7:25 |
+| Heart | 6:54 | 7:48 |
+| Michael | 7:34 | 8:25 |
+| Emma | 6:26 | 7:10 |
+| George | 7:35 | 8:24 |
+
+- Switching narrator keeps the viewer's place by sentence. Each narrator has its own captions, chapter times and download link, and the Watch video buttons open the chosen narrator at that section.
+- The choice is remembered only after the visitor picks a narrator, and applies to both pages.
+- The Greater Philadelphia Heart version is the tour published before the custom narration clips (commit `f61e21f`), unchanged. The national one was rebuilt for the new map (above).
+- New files: `dashboard/media/<tour>-walkthrough-<narrator>.mp4`, `.en.vtt` and `.chapters.vtt`. Rickey's files keep their names.
+- **All five versions must be rebuilt when a tour changes.** See "Narrator menu" in each kit's README.
+
 ### Video tours rebuilt with custom narration clips
 
 Both narrated tours now use custom narration clips. Captions, snapshot (gh-pages `dd70e8a`) and tour date (December 25, 2026) are unchanged.

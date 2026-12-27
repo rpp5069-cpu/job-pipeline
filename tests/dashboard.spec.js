@@ -176,9 +176,11 @@ test.describe('City map zoom controls', () => {
     await expect(page.locator('#city-zoom-reset')).toHaveAttribute('aria-label', 'Reset zoom');
   });
 
-  test('zoom hint text is visible', async ({ page }) => {
+  test('zoom hint says how to zoom and how to turn map interaction on', async ({ page }) => {
     await loadIndex(page);
-    await expect(page.locator('.city-zoom-hint')).toContainText('Scroll or use + / −');
+    await expect(page.locator('#city-map-hint')).toBeVisible();
+    await expect(page.locator('#city-map-hint')).toContainText('Use + / − to zoom');
+    await expect(page.locator('#city-map-hint')).toContainText('enable map interaction');
   });
 
   test('bubble click filters the dashboard (city filter)', async ({ page }) => {
@@ -212,8 +214,8 @@ test.describe('City map zoom controls', () => {
 
 /* ══════════════════════════════════════════════════════════════
    index.html — City map zoom with states selected, and the scroll wheel
-   (states selected use a Mercator map fitted to their cities; panning,
-   which Plotly needs for wheel zoom, is on for mouse users)
+   (states selected use a Mercator map fitted to their cities; the wheel and
+   dragging work only after "Enable map interaction")
    ══════════════════════════════════════════════════════════════ */
 
 function getGeoView(page) {
@@ -230,6 +232,11 @@ async function wheelOverMap(page, dy) {
   await page.mouse.wheel(0, dy);
   await page.waitForTimeout(500);
 }
+async function enableMap(page) {
+  await page.locator('#city-map-toggle').click();
+  await expect(page.locator('#city-map-toggle')).toHaveAttribute('aria-pressed', 'true');
+  await page.waitForTimeout(400);
+}
 async function selectStates(page, states) {
   for (const st of states) {
     await page.locator(`g[data-state="${st}"]`).click();
@@ -244,6 +251,7 @@ test.describe('City map zoom with states selected, and the scroll wheel', () => 
   test('wheel zooms the nationwide map in and out', async ({ page }) => {
     await loadIndex(page);
     await page.locator('#city-map').scrollIntoViewIfNeeded();
+    await enableMap(page);
     const v0 = await getGeoView(page);
     expect(v0.drag).toBe('pan');
     await wheelOverMap(page, -300);
@@ -257,6 +265,7 @@ test.describe('City map zoom with states selected, and the scroll wheel', () => 
     test(`with ${states.join('+')} selected: wheel and buttons zoom around the state(s)`, async ({ page }) => {
       await loadIndex(page);
       await selectStates(page, states);
+      await enableMap(page);
       const v0 = await getGeoView(page);
       await wheelOverMap(page, -300);
       expect((await getGeoView(page)).k).toBeGreaterThan(v0.k * 1.2);
@@ -286,13 +295,141 @@ test.describe('City map zoom with states selected, and the scroll wheel', () => 
     const pt = await page.evaluate(() => {
       const sv = document.querySelector('#city-map .main-svg').getBoundingClientRect();
       const r = [...document.querySelectorAll('#city-map .scattergeo .point')].map(p => p.getBoundingClientRect())
-        .filter(r => r.width > 6 && r.x > sv.x + 60 && r.right < sv.right - 60 && r.y > sv.y + 20 && r.bottom < sv.bottom - 20)
+        .filter(r => r.width > 6 && r.x > sv.x + 20 && r.right < sv.right - 20 && r.y > sv.y + 20 && r.bottom < sv.bottom - 20)
         .sort((a, b) => b.width - a.width)[0];
       return [r.x + r.width / 2, r.y + r.height / 2];
     });
     await page.mouse.move(pt[0], pt[1]);
     await page.mouse.click(pt[0], pt[1]);
     await expect(page.locator('#af-chips')).toContainText('City');
+  });
+});
+
+/* ══════════════════════════════════════════════════════════════
+   index.html — Map interaction is off until the user turns it on
+   ══════════════════════════════════════════════════════════════ */
+
+test.describe('Map interaction switch', () => {
+  const pressed = (page, v) => expect(page.locator('#city-map-toggle')).toHaveAttribute('aria-pressed', v);
+  async function centreMap(page) {
+    await page.evaluate(() => document.getElementById('city-map').scrollIntoView({ block: 'center' }));
+    await page.waitForTimeout(300);
+  }
+
+  test('off: the wheel scrolls the page and leaves the map alone', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name === 'phone', 'mouse wheel is a desktop check');
+    await loadIndex(page); await centreMap(page);
+    const v0 = await getGeoView(page), y0 = await page.evaluate(() => scrollY);
+    expect(v0.drag).toBe(false);
+    await wheelOverMap(page, 240);
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(y0 + 100);
+    const v1 = await getGeoView(page);
+    expect([v1.k, v1.lon, v1.lat]).toEqual([v0.k, v0.lon, v0.lat]);
+  });
+
+  test('on: the wheel zooms the map and the page stays put; Done gives scrolling back', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name === 'phone', 'mouse wheel is a desktop check');
+    await loadIndex(page); await centreMap(page);
+    await enableMap(page); await centreMap(page);
+    const v0 = await getGeoView(page), y0 = await page.evaluate(() => scrollY);
+    await wheelOverMap(page, -300);
+    const v1 = await getGeoView(page);
+    expect(v1.k).toBeGreaterThan(v0.k * 1.2);
+    expect(await page.evaluate(() => scrollY)).toBe(y0);
+    await page.locator('#city-map-toggle').click(); await pressed(page, 'false'); await centreMap(page);
+    const v2 = await getGeoView(page), y2 = await page.evaluate(() => scrollY);
+    expect(v2.k).toBeCloseTo(v1.k, 0);   /* turning it off keeps the view */
+    await wheelOverMap(page, 240);
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(y2 + 100);
+    expect((await getGeoView(page)).k).toBeCloseTo(v2.k, 1);
+  });
+
+  test('cannot get stuck: Escape, a click elsewhere, or scrolling away turns it off', async ({ page }) => {
+    await loadIndex(page); await centreMap(page);
+    await enableMap(page);
+    await page.keyboard.press('Escape'); await pressed(page, 'false');
+    await expect(page.locator('#city-map-toggle')).toBeFocused();
+    await enableMap(page);
+    await page.locator('#geo-filter-count').click(); await pressed(page, 'false');
+    await enableMap(page);
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await pressed(page, 'false');
+  });
+
+  test('keyboard only: turn on, zoom, move, leave', async ({ page }) => {
+    await loadIndex(page);
+    await page.locator('#city-map-toggle').focus();
+    await page.keyboard.press('Enter'); await pressed(page, 'true');
+    await page.keyboard.press('Tab'); await expect(page.locator('#city-zoom-in')).toBeFocused();
+    await page.keyboard.press('Enter'); await page.keyboard.press('Enter'); await page.waitForTimeout(400);
+    const v0 = await getGeoView(page); expect(v0.scale).toBeGreaterThan(2);
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('ArrowRight'); await page.waitForTimeout(400);
+    expect((await getGeoView(page)).lon).toBeGreaterThan(v0.lon);
+    await page.keyboard.press('Escape'); await pressed(page, 'false');
+    await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => document.activeElement.closest('#city-map-wrap'))).toBeNull();   /* no focus trap */
+  });
+
+  test('city chips show they are chosen and switch off again', async ({ page }) => {
+    await loadIndex(page);
+    const chip = page.locator('#city-top button').first();
+    await chip.click();
+    await expect(chip).toHaveAttribute('aria-pressed', 'true'); await expect(chip).toContainText('✕'); await expect(chip).toBeFocused();
+    await expect(page.locator('#af-chips')).toContainText('City');
+    await chip.click();
+    await expect(chip).toHaveAttribute('aria-pressed', 'false'); await expect(chip).not.toContainText('✕');
+  });
+
+  test('choosing a city lists its jobs, and clearing it empties the list again', async ({ page }) => {
+    await loadIndex(page);
+    await expect(page.locator('#lf-results')).toBeHidden();
+    await expect(page.locator('#listings-hint')).toBeVisible();
+    await page.locator('#city-top button').first().click();
+    await expect(page.locator('#lf-results')).toBeVisible();
+    await expect(page.locator('#listings-hint')).toBeHidden();
+    const shown = await page.locator('#result-count').textContent();
+    await expect(page.locator('#listings-info')).toContainText('of ' + shown + ' postings');
+    await page.getByRole('button', { name: 'See its job listings' }).click();
+    await expect(page.locator('#listings-title')).toBeInViewport();
+    await page.getByRole('button', { name: 'Clear city selection' }).click();
+    await expect(page.locator('#lf-results')).toBeHidden();
+    await expect(page.locator('#listings-title')).toHaveText('Job Listings');
+  });
+
+  test('Clear city selection appears only while a city is chosen, and clears only the city', async ({ page }) => {
+    await loadIndex(page);
+    const clear = page.getByRole('button', { name: 'Clear city selection' });
+    await expect(clear).toHaveCount(0);
+    await page.evaluate(() => document.querySelector('#domain-toggle .toggle-btn[data-val="CS"]').click());
+    await page.locator('#city-top button').first().click();
+    await expect(page.locator('#af-chips')).toContainText('City');
+    await clear.click();
+    await expect(clear).toHaveCount(0);
+    await expect(page.locator('#city-top [aria-pressed="true"]')).toHaveCount(0);
+    await expect(page.locator('#af-chips')).not.toContainText('City');
+    await expect(page.locator('#af-chips')).toContainText('CS');   /* other filters stay */
+    expect(await page.evaluate(() => !!document.activeElement.closest('#city-below'))).toBe(true);
+  });
+
+  test('the table lists the cities, sorts, and filters like the map', async ({ page }) => {
+    await loadIndex(page);
+    await page.locator('#city-list summary').click();
+    const nums = () => page.locator('#city-list tbody td.num').allTextContents().then(a => a.map(t => +t.replace(/,/g, '')));
+    const down = await nums();
+    expect(down.length).toBeGreaterThan(3); expect(down).toEqual([...down].sort((a, b) => b - a));
+    await page.locator('#city-list [data-sort="n"]').click();
+    await expect(page.locator('#city-list th.num')).toHaveAttribute('aria-sort', 'ascending');
+    expect(await nums()).toEqual([...down].sort((a, b) => a - b));
+    await page.locator('#city-list .city-pick').first().click();
+    await expect(page.locator('#af-chips')).toContainText('City');
+  });
+
+  test('the counts under the state map add up to every matching posting', async ({ page }) => {
+    await loadIndex(page);
+    const n = await page.locator('#city-map-note .city-counts b').allTextContents();
+    const total = +(await page.locator('.city-count-total').textContent()).split(' ')[0].replace(/,/g, '');
+    expect(n.reduce((a, t) => a + +t.replace(/,/g, ''), 0)).toBe(total);
+    expect(total).toBe(mockData.postings.length);
   });
 });
 

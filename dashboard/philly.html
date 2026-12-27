@@ -111,11 +111,15 @@ tr:last-child td { border-bottom: none; }
 .skills-note { border: 1px solid #F2D9A4; background: #FFF8E8; border-radius: 6px; padding: 10px 14px; margin-bottom: 12px; font-size: 13px; line-height: 1.5; }
 .skills-note .btn { margin-left: 8px; }
 /* Video tour */
-#tour-dialog { border: 0; border-radius: 8px; padding: 0; width: min(960px, 96vw); background: #0F1B2D; color: #fff; }
+#tour-dialog { margin: auto; border: 0; border-radius: 8px; padding: 0; width: min(960px, 96vw); background: #0F1B2D; color: #fff; }
 #tour-dialog::backdrop { background: rgba(10,20,35,.7); }
 #tour-dialog .tour-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; font-size: 14px; }
 #tour-dialog .tour-bar button { background: none; color: #fff; border: 1px solid rgba(255,255,255,.35); border-radius: 4px; padding: 4px 10px; cursor: pointer; font-size: 12.5px; }
 #tour-dialog video { display: block; width: 100%; height: auto; background: #000; }
+#tour-dialog .vt-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 14px 0; font-size: 12.5px; }
+#tour-dialog .vt-ctl select { font-family: inherit; font-size: 12.5px; color: #fff; background: #1d2a40; border: 1px solid rgba(255,255,255,.3); border-radius: 8px; padding: 4px 8px; }
+#tour-dialog .vt-ctl select option { color: #0F1B2D; background: #fff; }
+#tour-dialog .vt-ctl a { color: #9CC3FF; }
 #tour-dialog .tour-chapters { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px 14px; }
 #tour-dialog .tour-chapters button { background: rgba(255,255,255,.08); color: #fff; border: 1px solid rgba(255,255,255,.25); border-radius: 14px; padding: 3px 10px; font-size: 12px; cursor: pointer; }
 #tour-dialog .tour-chapters button[aria-current="true"] { background: #fff; color: #0F1B2D; }
@@ -183,6 +187,7 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
     <track kind="chapters" srclang="en">
     Your browser can't play this video. <a id="tour-link">Download the video tour (MP4)</a>.
   </video>
+  <div class="vt-ctl"><label>Narrator <select id="tour-voice"></select></label> <a id="tour-download" download>Download this version</a></div>
   <div class="tour-chapters" id="tour-chapters" role="group" aria-label="Jump to a part of the tour"></div>
   <p class="tour-note">Recorded on December 25, 2026. The live charts update as new postings are collected, so numbers in the video may differ from the page.</p>
 </dialog>
@@ -1523,30 +1528,77 @@ nav.site-nav .site-nav-links a[aria-current="page"]{background:#0ABFBC;border-co
   }
   var TOUR_CHAPTERS = {"intro": 0.0, "overview": 61.89, "top": 99.42, "levels": 135.6, "skills": 199.45, "spread": 256.82, "flows": 284.61, "breakdown": 313.76, "heatmap": 338.93, "compare": 361.36, "map": 383.29, "employers": 405.4, "postings": 421.58};
   var TOUR_NAMES = {"intro": "Welcome", "overview": "Overview", "top": "Top jobs", "levels": "Entry vs. senior", "skills": "Skills", "spread": "Pay spread", "flows": "Pay flows", "breakdown": "Breakdown", "heatmap": "Heatmap", "compare": "Compare", "map": "Map", "employers": "Employers", "postings": "Postings"};
+  /* Narrator menu. The first narrator is the tour that build.py --install writes (TOUR_CHAPTERS, TOUR_DUR, TOUR_MARKS); the others are in
+     TOUR_OTHERS. "marks" are the start times of the sentences, so switching narrator keeps the viewer's place by sentence. */
+  var TOUR_DUR = 445.902;
+  var TOUR_MARKS = [0.5, 5.969, 16.882, 25.0, 35.396, 46.369, 53.718, 62.386, 75.102, 82.152, 92.637, 99.917, 105.701, 115.217, 122.3, 136.097, 142.417, 154.55, 166.201, 171.886, 177.391, 183.96, 199.948, 212.53, 223.599, 239.378, 250.147, 257.325, 264.293, 272.638, 278.823, 285.113, 291.777, 297.702, 306.35, 314.262, 324.588, 332.408, 339.429, 347.006, 356.501, 361.863, 368.17, 375.327, 383.793, 392.267, 398.36, 405.899, 414.206, 422.083, 428.341, 438.955];
+  var TOUR_OTHERS = [
+    {"id": "heart", "label": "Heart (US, woman)", "dur": 468.269, "chapters": {"intro": 0.0, "overview": 65.05, "top": 105.62, "levels": 144.5, "skills": 211.87, "spread": 271.39, "flows": 301.95, "breakdown": 331.33, "heatmap": 357.99, "compare": 380.56, "map": 402.58, "employers": 425.84, "postings": 443.01}, "marks": [0.5, 6.063, 17.491, 25.869, 36.68, 49.155, 56.467, 65.553, 79.312, 87.776, 98.587, 106.116, 111.981, 122.6, 129.805, 144.995, 152.056, 164.515, 177.182, 183.248, 188.766, 195.465, 212.37, 224.285, 235.847, 253.253, 264.128, 271.892, 280.104, 288.952, 296.029, 302.449, 309.403, 315.456, 323.707, 331.833, 343.245, 351.176, 358.492, 366.235, 375.979, 381.055, 388.072, 394.936, 403.077, 412.121, 418.601, 426.343, 435.729, 443.514, 449.614, 461.303]},
+    {"id": "michael", "label": "Michael (US, man)", "dur": 505.831, "chapters": {"intro": 0.0, "overview": 70.19, "top": 114.33, "levels": 156.36, "skills": 229.09, "spread": 293.54, "flows": 326.94, "breakdown": 359.0, "heatmap": 387.58, "compare": 412.0, "map": 435.51, "employers": 460.37, "postings": 478.84}, "marks": [0.5, 6.254, 18.686, 27.775, 39.412, 53.1, 61.042, 70.688, 85.816, 94.881, 106.654, 114.83, 121.177, 132.642, 140.234, 156.864, 164.171, 177.648, 191.272, 197.9, 204.12, 211.278, 229.586, 242.725, 255.256, 274.161, 285.784, 294.039, 303.121, 312.871, 320.543, 327.439, 335.045, 341.606, 350.772, 359.504, 371.519, 380.251, 388.081, 396.483, 407.038, 412.497, 419.958, 427.22, 436.013, 445.462, 452.483, 460.874, 470.942, 479.337, 485.883, 498.477]},
+    {"id": "emma", "label": "Emma (UK, woman)", "dur": 430.471, "chapters": {"intro": 0.0, "overview": 59.31, "top": 96.11, "levels": 131.82, "skills": 193.98, "spread": 248.56, "flows": 276.77, "breakdown": 303.78, "heatmap": 328.23, "compare": 349.11, "map": 369.64, "employers": 391.29, "postings": 407.03}, "marks": [0.5, 5.487, 16.471, 23.964, 33.879, 44.6, 51.438, 59.808, 72.577, 79.987, 89.69, 96.612, 102.375, 111.986, 118.393, 132.324, 138.978, 150.159, 161.695, 167.54, 172.993, 179.304, 194.483, 205.665, 216.19, 232.106, 242.062, 249.062, 256.665, 264.803, 271.221, 277.274, 283.865, 289.448, 296.782, 304.284, 314.725, 322.016, 328.729, 335.969, 344.805, 349.609, 356.157, 362.329, 370.141, 378.478, 384.507, 391.79, 400.373, 407.529, 413.362, 424.32]},
+    {"id": "george", "label": "George (UK, man)", "dur": 504.502, "chapters": {"intro": 0.0, "overview": 70.16, "top": 113.3, "levels": 154.71, "skills": 227.78, "spread": 291.53, "flows": 324.62, "breakdown": 357.02, "heatmap": 385.12, "compare": 410.51, "map": 434.37, "employers": 458.89, "postings": 477.55}, "marks": [0.5, 6.786, 19.752, 28.816, 40.239, 53.307, 61.265, 70.656, 85.541, 94.244, 105.762, 113.804, 120.327, 131.421, 139.086, 155.207, 162.895, 176.009, 189.659, 196.359, 202.996, 210.506, 228.282, 241.489, 253.864, 272.054, 283.746, 292.028, 301.048, 310.329, 318.109, 325.119, 332.798, 339.52, 348.708, 357.519, 369.22, 377.803, 385.618, 394.438, 404.962, 411.007, 418.578, 425.887, 434.871, 444.116, 451.298, 459.395, 469.407, 478.054, 484.781, 497.084]}
+  ];
+  var TOUR_VOICES = [{ id: 'rickey', label: 'Rickey', file: 'philly-walkthrough', dur: TOUR_DUR, marks: TOUR_MARKS, chapters: TOUR_CHAPTERS }].concat(TOUR_OTHERS.map(function (x) {
+    return { id: x.id, label: x.label, file: 'philly-walkthrough-' + x.id, dur: x.dur, marks: x.marks, chapters: x.chapters };
+  }));
   /* the published site serves philly.html from the root; a local copy runs from dashboard/ */
   var TOUR_BASE = /\/dashboard\/[^\/]*$/.test(location.pathname) ? 'media/' : 'dashboard/media/';
-  function openTour(tab) {
-    var d = el('tour-dialog'), v = el('tour-video');
+  var tourNow = null, tourPending = null;   /* the loaded narrator, and where to go once its video is ready */
+  function tourFind(id) { return TOUR_VOICES.filter(function (x) { return x.id === id; })[0] || TOUR_VOICES[0]; }
+  function tourSaved() { try { return localStorage.getItem('jobTourNarrator'); } catch (e) { return null; } }
+  function tourLength(s) { return Math.floor(s / 60) + ':' + ('0' + Math.floor(s % 60)).slice(-2); }
+  function tourPlay() { var pr = el('tour-video').play(); if (pr && pr.catch) pr.catch(function () {}); }
+  function tourMap(t, a, b) {   /* the same spot, the same way through the same sentence, in another narrator's video */
+    var A = [0].concat(a.marks, a.dur), B = [0].concat(b.marks, b.dur), i = 0;
+    while (i < A.length - 2 && t >= A[i + 1]) i++;
+    var part = Math.min(1, Math.max(0, (t - A[i]) / ((A[i + 1] - A[i]) || 1)));
+    return B[i] + part * (B[i + 1] - B[i]);
+  }
+  function tourSeek(t, play) {
+    var v = el('tour-video');
+    if (v.readyState >= 1 && !tourPending) { try { v.currentTime = t; } catch (e) {} }
+    else { tourPending = { t: t, play: play }; if (v.error) v.load(); }
+    if (play) tourPlay();   /* asked for during the click, which phones need before they will play sound */
+  }
+  function tourUse(voice) {
+    var v = el('tour-video'), tr = v.querySelectorAll('track'), base = TOUR_BASE + voice.file;
+    tourNow = voice; el('tour-voice').value = voice.id;
+    v.src = base + '.mp4'; tr[0].src = base + '.en.vtt'; tr[1].src = base + '.chapters.vtt';
+    el('tour-link').href = v.src; el('tour-download').href = v.src;
+    v.preload = 'metadata'; v.load();
+  }
+  function openTour(part) {
+    var d = el('tour-dialog');
     stopSpeech();
-    if (!v.getAttribute('src')) {
-      v.src = TOUR_BASE + 'philly-walkthrough.mp4';
-      var tr = v.querySelectorAll('track'); tr[0].src = TOUR_BASE + 'philly-walkthrough.en.vtt'; tr[1].src = TOUR_BASE + 'philly-walkthrough.chapters.vtt';
-      el('tour-link').href = v.src;
-      var keys = Object.keys(TOUR_CHAPTERS);
-      el('tour-chapters').innerHTML = keys.map(function (k) { return '<button type="button" data-t="' + k + '">' + escHtml(TOUR_NAMES[k] || k) + '</button>'; }).join('');
-      el('tour-chapters').addEventListener('click', function (e) { var b = e.target.closest('[data-t]'); if (b) { v.currentTime = TOUR_CHAPTERS[b.dataset.t]; v.play(); } });
-      v.addEventListener('timeupdate', function () {
-        var cur = keys.filter(function (k) { return TOUR_CHAPTERS[k] <= v.currentTime + 0.05; }).pop();
-        el('tour-chapters').querySelectorAll('[data-t]').forEach(function (b) { b.setAttribute('aria-current', b.dataset.t === cur ? 'true' : 'false'); });
-      });
-    }
-    var start = TOUR_CHAPTERS[tab] || 0;
-    var go = function () { try { v.currentTime = start; } catch (e) {} var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); };
-    if (v.readyState >= 1) go(); else { v.preload = 'metadata'; v.addEventListener('loadedmetadata', go, { once: true }); v.load(); }
+    if (!tourNow) tourUse(tourFind(tourSaved()));
+    tourSeek(tourNow.chapters[part] || 0, true);
     if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
   }
-  function closeTour() { var d = el('tour-dialog'); el('tour-video').pause(); if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); }
+  function closeTour() { var d = el('tour-dialog'); if (tourPending) tourPending.play = false; el('tour-video').pause(); if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); }
   function initTour() {
+    var v = el('tour-video'), menu = el('tour-voice'), list = el('tour-chapters'), keys = Object.keys(TOUR_CHAPTERS);
+    menu.innerHTML = TOUR_VOICES.map(function (x) { return '<option value="' + x.id + '">' + escHtml(x.label + ' · ' + tourLength(x.dur)) + '</option>'; }).join('');
+    menu.value = tourFind(tourSaved()).id;
+    list.innerHTML = keys.map(function (k) { return '<button type="button" data-t="' + k + '">' + escHtml(TOUR_NAMES[k] || k) + '</button>'; }).join('');
+    list.addEventListener('click', function (e) { var b = e.target.closest('[data-t]'); if (b) tourSeek(tourNow.chapters[b.getAttribute('data-t')], true); });
+    v.addEventListener('loadedmetadata', function () {
+      var want = tourPending; if (!want) return; tourPending = null;
+      try { v.currentTime = want.t; } catch (e) {}
+      if (want.play) tourPlay(); else v.pause();
+    });
+    v.addEventListener('timeupdate', function () {
+      if (!tourNow) return;
+      var cur = keys.filter(function (k) { return tourNow.chapters[k] <= v.currentTime + 0.05; }).pop();
+      list.querySelectorAll('[data-t]').forEach(function (b) { b.setAttribute('aria-current', b.getAttribute('data-t') === cur ? 'true' : 'false'); });
+    });
+    menu.addEventListener('change', function () {   /* remembered only when the visitor picks one */
+      var next = tourFind(menu.value);
+      try { localStorage.setItem('jobTourNarrator', next.id); } catch (e) {}
+      if (!tourNow) return;
+      var t = tourPending ? tourPending.t : v.currentTime, play = tourPending ? tourPending.play : !v.paused;
+      tourPending = { t: tourMap(t, tourNow, next), play: play };
+      tourUse(next); if (play) tourPlay();
+    });
     el('watch-tour').addEventListener('click', function () { openTour('intro'); });
     el('tour-close').addEventListener('click', closeTour);
     el('tour-dialog').addEventListener('close', function () { el('tour-video').pause(); });

@@ -717,7 +717,7 @@
   {
    "id": "map-03",
    "chapter": "map",
-   "caption": "On the right, each bubble is a city. A bigger bubble means more postings, and its colour shows the field with the most postings there.",
+   "caption": "On the right, each marker is a city, or a group of nearby places if it has a dark outline. A bigger marker means more postings, and its color and shape show the leading field.",
    "audio": "baseline",
    "beats": [
     {
@@ -727,7 +727,7 @@
      ]
     },
     {
-     "on": "colour",
+     "on": "color",
      "do": [
       "hl:#city-legend"
      ]
@@ -737,7 +737,7 @@
   {
    "id": "map-04",
    "chapter": "map",
-   "caption": "Scroll, or use the plus and minus buttons, to zoom, and drag to move around. The reset button returns to the full view.",
+   "caption": "Scrolling over the map moves the page. Use the plus and minus buttons to zoom, or turn on map interaction to scroll and drag. The reset button returns to the full view.",
    "audio": "baseline",
    "beats": [
     {
@@ -753,10 +753,10 @@
      ]
     },
     {
-     "on": "drag",
+     "on": "turn",
      "do": [
       "click:#city-zoom-in",
-      "hl:#city-map"
+      "hl:#city-map-toggle"
      ]
     },
     {
@@ -770,7 +770,7 @@
   {
    "id": "map-05",
    "chapter": "map",
-   "caption": "Under the map, the top cities are listed. Click one, or click a bubble, to filter to that city.",
+   "caption": "Below the maps are the top cities. Click one, or a city on the map, to filter the page and list its jobs. Click a group to zoom in.",
    "audio": "baseline",
    "beats": [
     {
@@ -781,8 +781,24 @@
      ]
     },
     {
-     "on": "bubble,",
+     "on": "map,",
      "do": [
+      "hl:#city-map"
+     ]
+    },
+    {
+     "on": "list",
+     "do": [
+      "click:#city-top button",
+      "scroll:#listings-panel",
+      "hl:#listings-panel"
+     ]
+    },
+    {
+     "on": "group",
+     "do": [
+      "click:#city-top [data-clear]",
+      "scroll:#geo-filter-panel",
       "hl:#city-map"
      ]
     }
@@ -791,7 +807,7 @@
   {
    "id": "map-06",
    "chapter": "map",
-   "caption": "The note at the bottom counts postings that list only a state, or couldn't be placed on the map.",
+   "caption": "Under the state map, the counts show how many postings are on the map, and how many are remote, list only a state, or have a place name we couldn't match.",
    "audio": "baseline",
    "beats": [
     {
