@@ -18,8 +18,18 @@ D.Eng. research, Penn State Great Valley.
 | Greater Philadelphia collection (daily except Mondays, Dec 9–30, 2026) | `.github/workflows/philly_collection.yml`, `scripts/collect_philly.py` |
 | Dashboard pages and deploy to GitHub Pages | `dashboard/`, `.github/workflows/deploy-dashboard.yml` |
 
-Jooble posting text is not republished: `scripts/strip_jooble_text.py` removes it from the files on GitHub Pages,
-and the cumulative dataset keeps no descriptions.
+**Data in this repository's public downloads.** The files published on GitHub Pages omit Jooble snippet text
+(`scripts/strip_jooble_text.py` removes it), and the cumulative dataset keeps no descriptions. The weekly
+**release files** (`MASTER_*.json`) are the unfiltered collection output: they include Jooble snippets of about 300
+characters, and full USAJOBS posting text. Jooble's terms on redistributing snippets have not been confirmed, so please
+check them before reusing or re-sharing the Jooble text in those files.
+
+## Architecture and status
+
+- **This repository** holds the weekly collection notebook run by GitHub Actions, the Python scripts, the dashboard and the tests.
+- **GCP stages:** the website describes a GCP pipeline (Cloud Run → Pub/Sub → Dataflow → BigQuery → Vertex AI AutoML). The code for those stages is not in this repository, and where it lives is not yet documented here. This repository's description covers the GitHub Actions pipeline.
+- **Status:** the weekly workflow runs in GitHub Actions. Its first run was on 2026-06-24, and it has run 50 times (scheduled and manual). Recent successful runs took about 6 to 9.5 minutes. This describes scheduled activity; this README does not document users, adoption or impact.
+- **ROAR variant:** a Penn State ROAR HPC adaptation is [described on the website](https://rickeypatel.com/engineering/roar.html). Its code is not public and is not part of this repository.
 
 ## National dashboard map
 
@@ -42,3 +52,17 @@ and the cumulative dataset keeps no descriptions.
 Python 3.11. The dashboard pages are static HTML that read `data/all.json`, so any local web server works
 once that file is in `data/`. Collection needs USAJOBS and Jooble API keys, which are kept as repository
 secrets and never committed.
+
+## Tests
+
+- `python -m pytest tests`: 22 Python tests. They passed on 2026-12-27 on Python 3.13 with `requests` and `pandas` installed. On Windows, set `PYTHONUTF8=1`: one test reads the notebook with the default encoding and fails without it.
+- `npm test`: Playwright checks for the dashboard. Not verified in this pass.
+- The GitHub Actions workflows in this repository do not run these tests.
+
+## What runs without keys
+
+The tests need no API keys. Collection needs USAJOBS and Jooble keys. The dashboard reads `data/all.json`; a key-free way to produce that file from the release files has not been verified, and the release files contain the Jooble snippets described above.
+
+## Reuse and data
+
+No license has been chosen for this repository, and public availability does not grant permission to reuse its code, data or documents. Please contact me before reusing anything. The data comes from USAJOBS, Jooble and O\*NET, and each source has its own terms.
