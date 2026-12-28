@@ -21,13 +21,13 @@ D.Eng. research, Penn State Great Valley.
 **Data in this repository's public downloads.** The files published on GitHub Pages omit Jooble snippet text
 (`scripts/strip_jooble_text.py` removes it), and the cumulative dataset keeps no descriptions. The weekly
 **release files** (`MASTER_*.json`) are the unfiltered collection output: they include Jooble snippets of about 300
-characters, and full USAJOBS posting text. Whether Jooble snippets may be redistributed is under review, so please
-do not reuse or re-share the Jooble text in those files until this note is updated.
+characters, and full USAJOBS posting text. Jooble's terms on redistributing snippets have not been confirmed, so please
+check them before reusing or re-sharing the Jooble text in those files.
 
 ## Architecture and status
 
 - **This repository** holds the weekly collection notebook run by GitHub Actions, the Python scripts, the dashboard and the tests.
-- **GCP stages:** the project description and the website describe a GCP pipeline (Cloud Run → Pub/Sub → Dataflow → BigQuery → Vertex AI AutoML). The code for those stages is not in this repository, and where it lives is not yet documented here.
+- **GCP stages:** the website describes a GCP pipeline (Cloud Run → Pub/Sub → Dataflow → BigQuery → Vertex AI AutoML). The code for those stages is not in this repository, and where it lives is not yet documented here. This repository's description covers the GitHub Actions pipeline.
 - **Status:** the weekly workflow runs in GitHub Actions. Its first run was on 2026-06-24, and it has run 50 times (scheduled and manual). Recent successful runs took about 6 to 9.5 minutes. This describes scheduled activity; this README does not document users, adoption or impact.
 - **ROAR variant:** a Penn State ROAR HPC adaptation is [described on the website](https://rickeypatel.com/engineering/roar.html). Its code is not public and is not part of this repository.
 
