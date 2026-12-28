@@ -2,7 +2,7 @@
 
 A weekly pipeline that collects U.S. job postings in computer science, MBA, data analytics and AI from
 USAJOBS and Jooble, maps their skills to O\*NET 24.2, and publishes an interactive dashboard on GitHub Pages.
-D.Eng. research, Penn State Great Valley.
+Independent project by Rickey Patel.
 
 - **National dashboard:** https://rpp5069-cpu.github.io/job-pipeline/dashboard.html
 - **Greater Philadelphia page:** https://rpp5069-cpu.github.io/job-pipeline/philly.html
