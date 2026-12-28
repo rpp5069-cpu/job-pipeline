@@ -2,7 +2,8 @@
 
 A weekly pipeline that collects U.S. job postings in computer science, MBA, data analytics and AI from
 USAJOBS and Jooble, maps their skills to O\*NET 24.2, and publishes an interactive dashboard on GitHub Pages.
-Independent project by Rickey Patel.
+Built and operated by Rickey Patel as part of Research Assistant work for Dr. Satish M. Srinivasan at Penn State
+Great Valley, in collaboration with Dr. Ricky Reyna.
 
 - **National dashboard:** https://rpp5069-cpu.github.io/job-pipeline/dashboard.html
 - **Greater Philadelphia page:** https://rpp5069-cpu.github.io/job-pipeline/philly.html
