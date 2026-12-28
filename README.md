@@ -18,8 +18,11 @@ D.Eng. research, Penn State Great Valley.
 | Greater Philadelphia collection (daily except Mondays, Dec 9–30, 2026) | `.github/workflows/philly_collection.yml`, `scripts/collect_philly.py` |
 | Dashboard pages and deploy to GitHub Pages | `dashboard/`, `.github/workflows/deploy-dashboard.yml` |
 
-Jooble posting text is not republished: `scripts/strip_jooble_text.py` removes it from the files on GitHub Pages,
-and the cumulative dataset keeps no descriptions.
+**Data in this repository's public downloads.** The files published on GitHub Pages omit Jooble snippet text
+(`scripts/strip_jooble_text.py` removes it), and the cumulative dataset keeps no descriptions. The weekly
+**release files** (`MASTER_*.json`) are the unfiltered collection output: they include Jooble snippets of about 300
+characters, and full USAJOBS posting text. Whether Jooble snippets may be redistributed is under review, so please
+do not reuse or re-share the Jooble text in those files until this note is updated.
 
 ## Architecture and status
 
@@ -58,7 +61,7 @@ secrets and never committed.
 
 ## What runs without keys
 
-The tests need no API keys. Collection needs USAJOBS and Jooble keys. The dashboard reads `data/all.json`; a key-free way to produce that file from the release files has not been verified.
+The tests need no API keys. Collection needs USAJOBS and Jooble keys. The dashboard reads `data/all.json`; a key-free way to produce that file from the release files has not been verified, and the release files contain the Jooble snippets described above.
 
 ## Reuse and data
 
