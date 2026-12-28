@@ -55,7 +55,7 @@ secrets and never committed.
 
 ## Tests
 
-- `python -m pytest tests`: 22 Python tests. They passed on 2026-12-27 on Python 3.13 with `requests` and `pandas` installed. On Windows, set `PYTHONUTF8=1`: one test reads the notebook with the default encoding and fails without it.
+- `python -m pytest tests`: 22 Python tests. On a clean checkout in GitHub Actions (Python 3.11) 17 pass and 5 are skipped: the 5 archive tests in `tests/test_collect_philly.py` need a local file (`C:\Projects\archive\philly_all_occupations_2026-12-16.json`) that is not in this repository. With that file present, all 22 passed on 2026-12-27 on Python 3.13 with `requests` and `pandas` installed. On Windows, set `PYTHONUTF8=1`: one test reads the notebook with the default encoding and fails without it.
 - `npm test`: Playwright checks for the dashboard. Not verified in this pass.
 - The `Tests` workflow (`.github/workflows/tests.yml`) runs the Python tests with Python 3.11 on pull requests and on pushes to `main` that touch `tests/`, `scripts/` or the notebook. The Playwright checks are not run in CI.
 
