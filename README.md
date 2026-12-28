@@ -57,7 +57,7 @@ secrets and never committed.
 
 - `python -m pytest tests`: 22 Python tests. They passed on 2026-12-27 on Python 3.13 with `requests` and `pandas` installed. On Windows, set `PYTHONUTF8=1`: one test reads the notebook with the default encoding and fails without it.
 - `npm test`: Playwright checks for the dashboard. Not verified in this pass.
-- The GitHub Actions workflows in this repository do not run these tests.
+- The `Tests` workflow (`.github/workflows/tests.yml`) runs the Python tests with Python 3.11 on pull requests and on pushes to `main` that touch `tests/`, `scripts/` or the notebook. The Playwright checks are not run in CI.
 
 ## What runs without keys
 

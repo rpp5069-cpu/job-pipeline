@@ -1,0 +1,24 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths:
+      - 'tests/**'
+      - 'scripts/**'
+      - 'CS_MBA_AI_USAJobs_Jooble_Master_Combiner_v3_Dashboard.ipynb'
+      - '.github/workflows/tests.yml'
+
+jobs:
+  python-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install requests pandas pytest
+      - name: Python tests
+        run: python -m pytest -q tests
