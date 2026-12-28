@@ -1,0 +1,8 @@
+# Python 3.10 or newer. Versions used for the approved December 22, 2026 tour.
+kokoro-onnx==0.6.1
+onnxruntime==1.29.0
+soundfile==0.14.0
+numpy==2.5.3
+pillow==13.0.0
+fonttools==4.67.0
+brotli
